@@ -70,7 +70,7 @@ refresh=function()
 end
 local function build()
     p=U.panel(1116,680) B.panel=p
-    F.art.heading(p,315,T("Session goals"),25)
+    F.art.heading(p,315,T("Session goals"),"masthead")
     p.goal=U.button(p,342,16,322,44,"",function() S.next(B.work,"rateGoal") refresh() end)
     p.window=U.button(p,675,16,133,44,"",function() B.n=B.n==5 and 10 or B.n==10 and 20 or 5 refresh() end)
     p.refresh=U.button(p,819,16,131,44,T("Refresh"),refresh)
@@ -79,20 +79,20 @@ local function build()
     for i,k in ipairs({"Covered","Time","Rate / h","Net vs goal","Goal met"}) do
         local x=24+(i-1)*215
         U.rect(p,x,88,206,86,{.012,.026,.046})
-        U.label(p,x+13,93,180,33,T(k),16,muted)
-        p.values[i]=U.label(p,x+13,126,185,38,"",18,amber)
+        U.label(p,x+13,93,180,33,T(k),"copy",muted)
+        p.values[i]=U.label(p,x+13,126,185,38,"","subhead",amber)
     end
-    p.axis=U.label(p,26,181,1054,39,"",16,muted)
+    p.axis=U.label(p,26,181,1054,39,"","copy",muted)
     for i=1,20 do
         local b=U.button(p,28,228,50,266,"",function(self) pick(self.i) end)
         b.i=i b.rule=U.rect(b,0,106,46,2,muted,"ARTWORK")
         b.fill=U.rect(b,0,0,36,85,amber,"ARTWORK")
-        b.sign=U.label(b,0,211,50,25,"",17,nil,"CENTER")
-        b.index=U.label(b,0,237,50,25,"",14,muted,"CENTER")
+        b.sign=U.label(b,0,211,50,25,"","entry",nil,"CENTER")
+        b.index=U.label(b,0,237,50,25,"","label",muted,"CENTER")
         p.bars[i]=b
     end
-    p.detail=U.label(p,26,501,1060,49,"",18)
-    p.note=U.label(p,26,546,1060,55,"",16,muted)
+    p.detail=U.label(p,26,501,1060,49,"","subhead")
+    p.note=U.label(p,26,546,1060,55,"","copy",muted)
     p.ledger=U.button(p,24,610,174,46,T("Ledger"),function() W.open(W.hub,F.ledger,"Analytics") end)
     p.runs=U.button(p,210,610,249,46,T("Session groups"),function() W.open(W.hub,F.runView) end)
     p.review=U.previewButton(p,871,610,221,46,T("Review"),function()

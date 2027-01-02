@@ -116,40 +116,40 @@ local function shift(n)
 end
 local function build()
     p=U.panel(1136,688) B.panel=p
-    F.art.heading(p,423,T("Material allocation"),25)
+    F.art.heading(p,423,T("Material allocation"),"masthead")
     p.prices=U.button(p,448,16,139,44,T("Prices"),function() B.prices=not B.prices refresh() end)
     p.prices.helpText="Load Gold for current manual shortage prices. A question mark means cost or coverage is unknown."
     p.budget=U.button(p,599,16,194,44,T("Project budget"),function() W.open(W.hub,F.budgetBook,"all") end)
     p.refresh=U.button(p,805,16,153,44,T("Refresh"),refresh)
     p.back=U.button(p,970,16,142,44,T("Back"),function() W.back("Field") end)
-    U.label(p,24,83,368,43,T("Project priority"),21)
-    p.title=U.label(p,440,83,668,43,"",20)
-    U.label(p,24,128,380,32,"Simulation only    /    First project uses stock first",15,muted)
+    U.label(p,24,83,368,43,T("Project priority"),"banner")
+    p.title=U.label(p,440,83,668,43,"","headline")
+    U.label(p,24,128,380,32,"Simulation only    /    First project uses stock first","lead",muted)
     for i,col in ipairs({{"Item",12,213},{"Assigned / need",242,175},{"Short",427,87},{"Cost",524,130}}) do
-        U.label(p,440+col[2],128,col[3],32,T(col[1]),15,muted,i==1 and "LEFT" or "RIGHT")
+        U.label(p,440+col[2],128,col[3],32,T(col[1]),"lead",muted,i==1 and "LEFT" or "RIGHT")
     end
     p.projects,p.items={},{}
     for i=1,6 do
         local y=170+(i-1)*66
         local b=U.button(p,24,y,389,60,"",function(self) B.selected,B.page=self.index,1 draw() end)
-        b.title=U.label(b,14,1,357,30,"",17)
-        b.note=U.label(b,14,31,357,25,"",15,muted)
+        b.title=U.label(b,14,1,357,30,"","entry")
+        b.note=U.label(b,14,31,357,25,"","lead",muted)
         p.projects[i]=b
         local r=U.button(p,440,y,672,60,"",openStock)
-        r.title=U.label(r,12,1,228,28,"",17)
-        r.note=U.label(r,12,29,239,24,"",14,muted)
-        r.use=U.label(r,256,0,161,60,"",17,nil,"RIGHT")
-        r.missing=U.label(r,427,0,87,60,"",17,amber,"RIGHT")
-        r.money=U.label(r,524,0,130,60,"",16,muted,"RIGHT")
+        r.title=U.label(r,12,1,228,28,"","entry")
+        r.note=U.label(r,12,29,239,24,"","label",muted)
+        r.use=U.label(r,256,0,161,60,"","entry",nil,"RIGHT")
+        r.missing=U.label(r,427,0,87,60,"","entry",amber,"RIGHT")
+        r.money=U.label(r,524,0,130,60,"","copy",muted,"RIGHT")
         r.fill=U.rect(r,12,54,1,3,muted,"ARTWORK")
         p.items[i]=r
     end
     p.raise=U.button(p,24,578,123,45,T("Move up"),function() shift(-1) end)
     p.lower=U.button(p,156,578,136,45,T("Move down"),function() shift(1) end)
     p.next=U.button(p,301,578,112,45,T("Next"),function() B.selected=B.selected<=6 and 7 or 1 B.page=1 draw() end)
-    p.total=U.label(p,440,578,492,45,"",16,amber)
+    p.total=U.label(p,440,578,492,45,"","copy",amber)
     p.more=U.button(p,949,578,163,45,T("More"),function() B.page=3-B.page draw() end)
-    p.info=U.label(p,24,630,1088,44,"",16,muted)
+    p.info=U.label(p,24,630,1088,44,"","copy",muted)
 end
 owner=R.register("Allocation",{wanted=function() return W.active==B end,start=function(o)
     for _,ev in ipairs({"BAG_UPDATE","BAG_UPDATE_DELAYED","@projects","PLAYER_ENTERING_WORLD","PLAYER_MONEY"}) do R.on(o,ev,stale) end

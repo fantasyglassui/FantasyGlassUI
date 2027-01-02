@@ -84,7 +84,7 @@ refresh=function()
 end
 local function build()
     p=U.panel(1136,688) B.panel=p
-    F.art.heading(p,312,T("Raid health"),25)
+    F.art.heading(p,312,T("Raid health"),"masthead")
     p.source=U.button(p,333,16,136,44,"",function() B.sample=not B.sample refresh() end)
     p.refresh=U.button(p,479,16,143,44,T("Refresh"),refresh)
     p.low=U.button(p,632,16,196,44,"",function() S.next(B.work,"low") draw() end)
@@ -94,20 +94,20 @@ local function build()
         local b=U.button(p,24+(i-1)*109,88,103,43,"",selectGroup)
         b.index=i-1 p.groups[i]=b
     end
-    p.count=U.label(p,24,136,844,46,"",17,muted)
+    p.count=U.label(p,24,136,844,46,"","entry",muted)
     p.next=U.button(p,884,139,228,40,"",function() B.page=B.page%math.ceil(#B.sorted/10)+1 draw() end)
     for i=1,10 do
         local b=U.box(p,24+552*math.floor((i-1)/5),189+71*((i-1)%5),536,64)
         U.rect(b,0,0,536,64,{.018,.033,.055})
         b.edge=U.rect(b,0,0,4,64,amber,"ARTWORK")
-        b.name=U.label(b,20,3,226,40,"",18)
-        b.role=U.label(b,250,3,134,40,"",16,muted)
-        b.value=U.label(b,386,3,130,40,"",18,amber,"RIGHT")
+        b.name=U.label(b,20,3,226,40,"","subhead")
+        b.role=U.label(b,250,3,134,40,"","copy",muted)
+        b.value=U.label(b,386,3,130,40,"","subhead",amber,"RIGHT")
         U.rect(b,20,47,496,6,{.11,.16,.21},"BORDER")
         b.fill=U.rect(b,20,47,1,6,amber,"ARTWORK")
         p.rows[i]=b
     end
-    p.note=U.label(p,24,545,1086,57,"",16,muted)
+    p.note=U.label(p,24,545,1086,57,"","copy",muted)
     p.back=U.button(p,24,615,160,48,T("Cancel"),function() W.back("Layout") end)
     p.duty=U.button(p,196,615,225,48,T("Role overview"),function() W.open(W.hub,F.duty,B.sample and "" or "live") end)
     p.review=U.previewButton(p,888,615,224,48,T("Review"),function()

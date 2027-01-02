@@ -29,6 +29,17 @@ end
 function U.font(fs,n,s)
     F.type.set(fs,n or "label",s)
 end
+-- (17.0 in Fantasy Glass UI: studio text grows with Text size) A label's text is fitted to its box each time it
+-- changes (F.type.refit): at a larger Text size a text that no longer fits shrinks back toward its size at 100.
+local rawText,rawFormatted
+local function fittedText(a,...)
+    rawText(a,...)
+    if a.uiFit and a.uiFull and a.uiFull>a.uiFloor then F.type.refit(a) end
+end
+local function fittedFormatted(a,...)
+    rawFormatted(a,...)
+    if a.uiFit and a.uiFull and a.uiFull>a.uiFloor then F.type.refit(a) end
+end
 function U.label(p,x,y,w,h,s,n,c,align)
     local a=p:CreateFontString(nil,"OVERLAY","GameFontHighlight")
     U.created=U.created+1
@@ -36,8 +47,10 @@ function U.label(p,x,y,w,h,s,n,c,align)
     a:SetSize(w,h)
     a:SetJustifyH(align or "LEFT")
     a:SetJustifyV("MIDDLE")
+    rawText,rawFormatted=rawText or a.SetText,rawFormatted or a.SetFormattedText
+    a.SetText,a.SetFormattedText,a.uiFit=fittedText,fittedFormatted,true
     U.font(a,n or "label")
-    if p.headings and n and (type(n)=="number" and n>=19 or F.type.kind(n)=="heading") then p.headings[#p.headings+1]={a,n} end
+    if p.headings and n and ((F.type.base(n) or 0)>=19 or F.type.kind(n)=="heading") then p.headings[#p.headings+1]={a,n} end
     a:SetTextColor(unpack(c or {1,1,1}))
     a:SetText(s or "")
     return a
@@ -126,12 +139,14 @@ function U.hint(p,b)
         if t.SetFrameLevel and p.GetFrameLevel then t:SetFrameLevel(p:GetFrameLevel()+8) end
         t.ground=U.rect(t,0,0,width,92,{.01,.018,.032})
         t.edge=U.rect(t,0,0,4,92,{1,.81,.4},"BORDER")
-        t.text=U.label(t,17,4,width-34,84,"",16)
+        t.text=U.label(t,17,4,width-34,84,"","copy")
+        t.text.uiFit=nil    -- the hint's box is sized to its text: it never shrinks
     end
     local a,z=F.client.number(p.GetTop,p),F.client.number(b.GetTop,b)
     local lower=a and z and a-z>p:GetHeight()/2
-    local size=enlarged and 19 or 16
-    U.font(t.text,size)
+    local step=enlarged and "section" or "copy"
+    U.font(t.text,step)
+    local size=F.type.size(step)
     t.text:SetText(message)
     local cap=math.max(50,math.min(224,p:GetHeight()/2-16))
     local measured=F.client.number(t.text.GetStringHeight,t.text)

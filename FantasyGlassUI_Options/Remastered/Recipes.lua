@@ -61,15 +61,15 @@ refresh=function()
 end
 local function build()
     p=U.panel(1112,676) B.panel=p
-    F.art.heading(p,400,T("Recipe steps"),25)
+    F.art.heading(p,400,T("Recipe steps"),"masthead")
     p.stock=U.button(p,452,16,182,44,"",function() B.scratch=not B.scratch refresh() end)
     p.allocation=U.button(p,645,16,157,44,T("Allocation"),function() W.open(W.hub,F.allocation) end)
     p.refresh=U.button(p,813,16,137,44,T("Refresh"),refresh)
     p.back=U.button(p,961,16,127,44,T("Back"),function() W.back("Field") end)
-    U.label(p,24,86,387,46,T("Production order"),21)
-    p.title=U.label(p,457,86,624,46,"",21)
-    p.value=U.label(p,457,139,624,41,"",18,muted)
-    p.hint=U.label(p,457,180,624,41,"",18,amber)
+    U.label(p,24,86,387,46,T("Production order"),"banner")
+    p.title=U.label(p,457,86,624,46,"","banner")
+    p.value=U.label(p,457,139,624,41,"","subhead",muted)
+    p.hint=U.label(p,457,180,624,41,"","subhead",amber)
     p.steps,p.inputs={},{}
     for i=1,6 do
         p.steps[i]=U.button(p,24,147+(i-1)*66,400,58,"",function(b)
@@ -81,8 +81,8 @@ local function build()
             if not self.key or B.source~=P.data("Workbench") then return clear() end
             W.open(W.hub,F.stock,tostring(self.key))
         end)
-        b.title=U.label(b,15,0,330,52,"",17)
-        b.amount=U.label(b,350,0,266,52,"",16,muted,"RIGHT")
+        b.title=U.label(b,15,0,330,52,"","entry")
+        b.amount=U.label(b,350,0,266,52,"","copy",muted,"RIGHT")
         p.inputs[i]=b
     end
     p.compare=U.button(p,184,554,240,45,T("Recipe comparison"),function() W.open(W.hub,F.alternatives) end)
@@ -90,7 +90,7 @@ local function build()
     p.more=U.button(p,457,554,118,45,T("More"),function() B.offset=B.offset+5 if B.offset>=#B.rows[B.index].inputs then B.offset=0 end draw() end)
     p.budget=U.button(p,648,554,210,45,T("Project budget"),function() W.open(W.hub,F.budgetBook,"chain") end)
     p.basket=U.button(p,872,554,216,45,T("Merchant basket"),function() W.open(W.hub,F.basket,"chain") end)
-    p.note=U.label(p,24,610,1060,47,"",16,muted)
+    p.note=U.label(p,24,610,1060,47,"","copy",muted)
 end
 owner=R.register("RecipeView",{wanted=function() return W.active==B end,start=function(o)
     for _,ev in ipairs({"BAG_UPDATE","BAG_UPDATE_DELAYED","@projects","PLAYER_ENTERING_WORLD"}) do R.on(o,ev,function() clear() end) end

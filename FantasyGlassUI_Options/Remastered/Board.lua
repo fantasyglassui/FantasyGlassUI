@@ -55,7 +55,7 @@ local function build()
     B.panel=p
     local tint={.65,.86,.97}
     W.art(p,"gem_lantern",22,14,42,42,tint)
-    U.label(p,74,12,134,46,T("Workbench"),21)
+    U.label(p,74,12,134,46,T("Workbench"),"banner")
     p.supplies=U.button(p,211,16,120,42,T("Supplies"),function()
         W.open(W.hub,F.supplies,"project")
     end)
@@ -76,24 +76,24 @@ local function build()
     p.range=U.button(p,512,16,164,42,"",function() B.all=not B.all B.chain=false B.page=1 refresh() end)
     p.cost=U.button(p,686,16,138,42,T("Prices"),function() B.prices=not B.prices refresh() end)
     U.button(p,834,16,110,42,T("Back"),function() W.back() end)
-    p.title=U.label(p,24,70,360,62,"",20,tint)
-    p.summary=U.label(p,392,68,552,64,"",16,nil,"RIGHT")
-    U.label(p,34,140,140,26,T("Item"),14,tint)
-    U.label(p,184,140,490,26,"Accessible bags   /   Current requirements",14,tint)
-    U.label(p,772,140,154,26,T("Coverage"),14,tint,"CENTER")
+    p.title=U.label(p,24,70,360,62,"","headline",tint)
+    p.summary=U.label(p,392,68,552,64,"","copy",nil,"RIGHT")
+    U.label(p,34,140,140,26,T("Item"),"label",tint)
+    U.label(p,184,140,490,26,"Accessible bags   /   Current requirements","label",tint)
+    U.label(p,772,140,154,26,T("Coverage"),"label",tint,"CENTER")
     p.rows={}
     for i=1,5 do
         local b=U.box(p,24,172+(i-1)*58,920,54)
         U.rect(b,0,0,920,54,{.025,.045,.075})
-        b.id=U.label(b,10,0,136,54,"",16,tint)
-        b.label=U.label(b,160,0,560,54,"",15)
+        b.id=U.label(b,10,0,136,54,"","copy",tint)
+        b.label=U.label(b,160,0,560,54,"","lead")
         U.rect(b,754,39,142,5,{.17,.22,.27},"BORDER")
         b.fill=U.rect(b,754,39,142,5,{.33,.87,.78},"ARTWORK")
-        b.state=U.label(b,740,0,170,36,"",15,nil,"CENTER")
+        b.state=U.label(b,740,0,170,36,"","lead",nil,"CENTER")
         p.rows[i]=b
     end
     U.button(p,24,468,98,40,T("Previous"),function() B.page=B.page-1 refresh() end)
-    p.pager=U.label(p,125,470,64,38,"",16,tint,"CENTER")
+    p.pager=U.label(p,125,470,64,38,"","copy",tint,"CENTER")
     p.next=U.button(p,192,468,86,40,T("Next"),function() B.page=B.page+1 refresh() end)
     p.chain=U.button(p,286,468,90,40,T("Chain"),function()
         B.chain=not B.chain
@@ -123,8 +123,8 @@ local function build()
         local b=U.button(p,404+(i-1)*137,526,130,46,T(pair[1]),function() edit(op) end)
         p[op]=b
     end
-    U.label(p,24,580,920,38,"New · ID qty name      Material · ID qty      Batch · target yield      Quote · ID copper      Output · ID or off",15,tint)
-    p.tip=U.label(p,24,620,920,42,"",15)
+    U.label(p,24,580,920,38,"New · ID qty name      Material · ID qty      Batch · target yield      Quote · ID copper      Output · ID or off","lead",tint)
+    p.tip=U.label(p,24,620,920,42,"","lead")
 end
 owner=R.register("ProjectsView",{
     wanted=function() return W.active==B end,

@@ -65,7 +65,7 @@ draw=function()
 end
 local function build()
     p=U.panel(1130,676) B.panel=p
-    F.art.heading(p,434,T("Performance profiler"),24)
+    F.art.heading(p,434,T("Performance profiler"),"poster")
     p.duration=U.button(p,458,16,105,44,"",function()
         if not A.current then B.duration=({[15]=30,[30]=60,[60]=15})[B.duration] draw() end
     end)
@@ -85,27 +85,27 @@ local function build()
     for i,title in ipairs({"Time / frames","Frame p95","Late frames","Timed queue"}) do
         local x=24+273*(i-1)
         U.rect(p,x,88,262,92,{.014,.027,.047},"BORDER")
-        U.label(p,x+14,93,230,33,T(title),15,muted)
-        p.values[i]=U.label(p,x+14,125,234,48,"",20)
+        U.label(p,x+14,93,230,33,T(title),"lead",muted)
+        p.values[i]=U.label(p,x+14,125,234,48,"","headline")
     end
-    p.status=U.label(p,24,187,1082,38,"",17)
+    p.status=U.label(p,24,187,1082,38,"","entry")
     local cols={{"Owner",10,218},{"Events",235,93},{"Combined",332,119},{"Jobs",459,80},{"Cancelled",548,113},{"Wait",671,86},{"Peak ms",763,140},{"Total ms",913,152}}
-    for i,col in ipairs(cols) do U.label(p,24+col[2],231,col[3],34,T(col[1]),15,muted,i==1 and "LEFT" or "RIGHT") end
+    for i,col in ipairs(cols) do U.label(p,24+col[2],231,col[3],34,T(col[1]),"lead",muted,i==1 and "LEFT" or "RIGHT") end
     p.rows={}
     for i=1,6 do
         local row=U.box(p,24,272+(i-1)*43,1082,39)
         U.rect(row,0,0,1082,39,{.03,.068,.105})
         row.cells={}
-        for j,col in ipairs(cols) do row.cells[j]=U.label(row,col[2],0,col[3],38,"",16,j==8 and amber or nil,j==1 and "LEFT" or "RIGHT") end
+        for j,col in ipairs(cols) do row.cells[j]=U.label(row,col[2],0,col[3],38,"","copy",j==8 and amber or nil,j==1 and "LEFT" or "RIGHT") end
         row.bar=U.rect(row,10,36,1,3,muted,"ARTWORK")
         p.rows[i]=row
     end
-    p.note=U.label(p,24,533,1082,45,"",16,amber)
+    p.note=U.label(p,24,533,1082,45,"","copy",amber)
     p.compare=U.button(p,24,593,199,48,T("Compare"),function() reset() p.note:SetText(compare() or "Analytics unavailable.") end)
     p.compare.helpText="Load Analytics to compare the latest two recordings with matching frame and queue targets."
     p.benchmarks=U.button(p,235,593,179,48,T("Benchmarks"),function() W.open(W.hub,F.benchmarks) end)
-    U.label(p,430,576,371,87,"p95 covers all client frames. Time covers measured queue jobs. Wait is in frames.",15,muted)
-    p.page=U.label(p,816,594,104,45,"",16,nil,"CENTER")
+    U.label(p,430,576,371,87,"p95 covers all client frames. Time covers measured queue jobs. Wait is in frames.","lead",muted)
+    p.page=U.label(p,816,594,104,45,"","copy",nil,"CENTER")
     p.next=U.button(p,938,593,168,48,T("Next"),function() B.page=B.page%B.pages+1 draw() end)
 end
 function B.open(hub)

@@ -173,7 +173,7 @@ refresh=function()
 end
 local function build()
     p=U.panel(1136,688) B.panel=p
-    F.art.heading(p,366,T("Material sources"),24)
+    F.art.heading(p,366,T("Material sources"),"poster")
     p.gold=U.button(p,393,16,164,44,"",function()
         B.gold=not B.gold p.gold.caption:SetText("Gold    /    "..S.display("enabled",B.gold))
         if B.selected then draw() end
@@ -181,36 +181,36 @@ local function build()
     p.refresh=U.button(p,569,16,157,44,T("Refresh"),refresh)
     p.vault=U.button(p,738,16,205,44,T("Account bank"),function() W.open(W.hub,F.vault) end)
     p.back=U.button(p,955,16,157,44,T("Back"),function() W.back("Field") end)
-    p.status=U.label(p,26,81,533,48,"",17,muted)
-    p.title=U.label(p,593,81,516,48,"",19)
-    U.label(p,34,135,511,39,T("Short").."      /      "..T("Included").."      /      "..T("Remaining"),16,muted,"RIGHT")
+    p.status=U.label(p,26,81,533,48,"","entry",muted)
+    p.title=U.label(p,593,81,516,48,"","section")
+    U.label(p,34,135,511,39,T("Short").."      /      "..T("Included").."      /      "..T("Remaining"),"copy",muted,"RIGHT")
     p.rows={}
     for i=1,6 do
         local b=U.button(p,24,182+(i-1)*60,534,53,"",function(self) B.selected=self.row draw() end)
-        b.name=U.label(b,13,0,282,53,"",17)
-        b.qty=U.label(b,301,0,217,53,"",16,amber,"RIGHT") p.rows[i]=b
+        b.name=U.label(b,13,0,282,53,"","entry")
+        b.qty=U.label(b,301,0,217,53,"","copy",amber,"RIGHT") p.rows[i]=b
     end
-    p.page=U.label(p,26,556,85,44,"",16)
+    p.page=U.label(p,26,556,85,44,"","copy")
     p.reset=U.button(p,120,556,215,44,T("Reset"),function()
         for _,r in ipairs(B.locations) do r.include=nil end draw()
     end)
     p.next=U.button(p,346,556,212,44,T("Next"),function()
         B.page=B.page%math.ceil(#B.list/6)+1 B.selected=B.list[1+6*(B.page-1)] draw()
     end)
-    p.goal=U.label(p,593,130,518,52,"",16,muted)
+    p.goal=U.label(p,593,130,518,52,"","copy",muted)
     U.rect(p,590,185,522,87,{.012,.022,.04})
-    p.slots=U.label(p,605,192,492,70,"",17)
+    p.slots=U.label(p,605,192,492,70,"","entry")
     p.stack=U.button(p,590,287,255,47,"",function()
         local a=B.selected a.pos=a.pos%#a.stacks+1 draw()
     end)
     p.use=U.button(p,857,287,255,47,"",use)
-    p.price=U.label(p,593,365,517,53,"",18)
-    p.total=U.label(p,593,422,517,68,"",21,amber)
+    p.price=U.label(p,593,365,517,53,"","subhead")
+    p.total=U.label(p,593,422,517,68,"","banner",amber)
     p.single=U.button(p,590,552,522,48,T("Inspect tab"),function()
         if not selected() or not valid() or not I.recheck(selected(),true) then return stale() end
         W.open(W.hub,F.vault,{id=B.selected.id,tab=selected().account.tab})
     end)
-    p.note=U.label(p,24,610,1088,64,"",16,muted)
+    p.note=U.label(p,24,610,1088,64,"","copy",muted)
 end
 -- A pending scan has its own queued work. Only observe completed readings.
 watch=function(_,dt)

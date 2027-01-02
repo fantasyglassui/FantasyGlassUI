@@ -74,7 +74,7 @@ end
 local function build()
     p=U.panel(1060,666)
     V.panel=p
-    F.art.heading(p,352,T("Overview"),25)
+    F.art.heading(p,352,T("Overview"),"masthead")
     p.load=U.button(p,382,16,170,44,T("Load packs"),function()
         local n=0
         for _,key in ipairs(P.names) do if P.require(key) then n=n+1 end end
@@ -95,12 +95,12 @@ local function build()
             local status=F.command(c[2],c[4] or "")
             if status and W.active==V then p.note:SetText(status) end
         end)
-        b.name=U.label(b,14,6,234,32,T(info[1]),18)
-        b.state=U.label(b,249,6,236,32,"",14,{.76,.87,1},"RIGHT")
-        b.detail=U.label(b,14,35,470,73,"",15)
+        b.name=U.label(b,14,6,234,32,T(info[1]),"subhead")
+        b.state=U.label(b,249,6,236,32,"","label",{.76,.87,1},"RIGHT")
+        b.detail=U.label(b,14,35,470,73,"","lead")
         p.cards[i]=b
     end
-    p.note=U.label(p,26,597,1008,52,"",15,{.79,.9,1})
+    p.note=U.label(p,26,597,1008,52,"","lead",{.79,.9,1})
 end
 owner=R.register("Overview",{
     wanted=function() return W.active==V end,

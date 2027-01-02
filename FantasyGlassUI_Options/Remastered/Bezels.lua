@@ -35,26 +35,26 @@ draw=function()
 end
 local function build()
     p=U.panel(1152,702) B.panel=p
-    F.art.heading(p,435,T("Portrait gallery"),25)
+    F.art.heading(p,435,T("Portrait gallery"),"masthead")
     p.flip=U.button(p,476,16,184,44,"",function() B.reverse=not B.reverse draw() end)
     p.frames=U.button(p,671,16,252,44,T("Unit Frame Designer"),function() stage() W.open(W.hub,F.frameDesigner,"Portrait") end)
     p.cancel=U.button(p,934,16,193,44,T("Cancel"),function() W.back("Studio") end)
     p.cards,p.controls,p.family={},{},{}
     for i,k in ipairs(keys) do
         local b=U.button(p,24+185*(i-1),83,177,69,"",function(self) S.next(B.work,self.key) draw() end)
-        U.label(b,10,3,157,30,T(S.fields[k].label),14,muted)
-        b.key=k b.value=U.label(b,10,32,157,32,"",17,amber)
+        U.label(b,10,3,157,30,T(S.fields[k].label),"label",muted)
+        b.key=k b.value=U.label(b,10,32,157,32,"","entry",amber)
         p.controls[i]=b
     end
     for i=1,9 do
         local x,y=25+(i-1)%3*373,166+math.floor((i-1)/3)*144
-        p.family[i]=U.label(p,x,y,349,34,"",15,muted)
+        p.family[i]=U.label(p,x,y,349,34,"","lead",muted)
         local box=U.box(p,x,y+36,350,99)
         local card=F.units.card(box)
         W.move(card,box,0,0)
         p.cards[i]=card
     end
-    p.note=U.label(p,24,605,829,76,"",16,muted)
+    p.note=U.label(p,24,605,829,76,"","copy",muted)
     p.review=U.previewButton(p,883,618,243,51,T("Review"),function() stage() W.back("Review") end)
 end
 function B.open(hub)

@@ -122,7 +122,7 @@ end
 local function build()
     p=U.panel(1080,655)
     B.panel=p
-    F.art.heading(p,418,T("Equipment comparison"),24)
+    F.art.heading(p,418,T("Equipment comparison"),"poster")
     p.matrix=U.button(p,441,16,145,44,T("Gear review"),function() W.open(W.hub,F.gearView,B.bank and "bank" or nil) end)
     p.scope=U.button(p,595,16,104,44,"",function() B.bank=not B.bank refresh(B.slot) end)
     p.refresh=U.button(p,707,16,100,44,T("Refresh"),function() refresh(B.slot) end)
@@ -139,24 +139,24 @@ local function build()
     local function panel(x,heading)
         local t={}
         U.rect(p,x,205,505,246,{.012,.027,.049})
-        t.heading=U.label(p,x+19,212,470,43,T(heading),17,muted)
+        t.heading=U.label(p,x+19,212,470,43,T(heading),"entry",muted)
         t.icon=p:CreateTexture(nil,"ARTWORK")
         t.icon:SetSize(42,42)
         W.move(t.icon,p,x+19,268)
-        t.name=U.label(p,x+72,253,416,68,"",19)
-        t.location=U.label(p,x+19,319,465,32,"",15,muted)
-        t.level=U.label(p,x+19,353,465,45,"",22)
-        t.extra=U.label(p,x+19,399,465,34,"",16,muted)
+        t.name=U.label(p,x+72,253,416,68,"","section")
+        t.location=U.label(p,x+19,319,465,32,"","lead",muted)
+        t.level=U.label(p,x+19,353,465,45,"","feature")
+        t.extra=U.label(p,x+19,399,465,34,"","copy",muted)
         return t
     end
     p.left,p.right=panel(24,"Equipped"),panel(550,"Bag candidate")
-    p.slot=U.label(p,221,212,287,42,"",16,muted,"RIGHT")
-    p.delta=U.label(p,25,466,516,60,"",19)
+    p.slot=U.label(p,221,212,287,42,"","copy",muted,"RIGHT")
+    p.delta=U.label(p,25,466,516,60,"","section")
     p.previous=U.button(p,550,475,144,46,T("Previous"),function() browse(-1) end)
-    p.page=U.label(p,704,475,185,46,"",16,muted,"CENTER")
+    p.page=U.label(p,704,475,185,46,"","copy",muted,"CENTER")
     p.next=U.button(p,904,475,150,46,T("Next"),function() browse(1) end)
-    p.note=U.label(p,26,537,1026,48,"",16)
-    U.label(p,26,586,1026,42,"Slot type only. Compare rings and trinkets separately. No equip, sale or transfer actions.",15,muted)
+    p.note=U.label(p,26,537,1026,48,"","copy")
+    U.label(p,26,586,1026,42,"Slot type only. Compare rings and trinkets separately. No equip, sale or transfer actions.","lead",muted)
 end
 owner=R.register("GearComparison",{
     wanted=function() return W.active==B end,

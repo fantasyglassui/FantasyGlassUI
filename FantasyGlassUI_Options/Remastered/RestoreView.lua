@@ -91,26 +91,26 @@ selectSource=function(slot)
 end
 local function build()
     p=U.panel(1112,680) B.panel=p
-    F.art.heading(p,377,T("Restore fields"),25)
+    F.art.heading(p,377,T("Restore fields"),"masthead")
     p.slot=U.button(p,415,16,181,44,"",function() selectSource(B.slot%5+1) end)
     p.slot.helpText="Switch between three points, Checkpoint and Undo. Changing source clears your selection."
     p.group=U.button(p,607,16,173,44,"",function() B.group,B.page=(B.group+1)%6,1 draw() end)
     p.reset=U.button(p,791,16,146,44,T("Clear"),function() B.checked={} draw() end)
     p.back=U.button(p,948,16,140,44,T("Back"),function() W.open(W.hub,V) end)
     local cols={{"Use",17,78},{"Setting",106,372},{"Current draft",490,266},{"Saved value",771,278}}
-    for _,v in ipairs(cols) do U.label(p,24+v[2],81,v[3],36,T(v[1]),16,muted) end
+    for _,v in ipairs(cols) do U.label(p,24+v[2],81,v[3],36,T(v[1]),"copy",muted) end
     p.rows={}
     for i=1,7 do
         local b=U.button(p,24,126+(i-1)*58,1064,51,"",function(self)
             if self.key then choose(self.key,not B.checked[self.key]) draw() end
         end)
         b.cells={}
-        for j,v in ipairs(cols) do b.cells[j]=U.label(b,v[2],0,v[3],51,"",17,j==4 and amber or nil) end
+        for j,v in ipairs(cols) do b.cells[j]=U.label(b,v[2],0,v[3],51,"","entry",j==4 and amber or nil) end
         p.rows[i]=b
     end
-    p.note=U.label(p,24,535,1064,50,"",16,muted)
+    p.note=U.label(p,24,535,1064,50,"","copy",muted)
     p.prev=U.button(p,24,602,145,48,T("Previous"),function() B.page=B.page-1 draw() end)
-    p.page=U.label(p,181,602,100,48,"",17,nil,"CENTER")
+    p.page=U.label(p,181,602,100,48,"","entry",nil,"CENTER")
     p.next=U.button(p,292,602,131,48,T("Next"),function() B.page=B.page+1 draw() end)
     p.select=U.button(p,498,602,298,48,T("Select filtered"),function()
         for _,r in ipairs(B.filter) do choose(r.key,true) end

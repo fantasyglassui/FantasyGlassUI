@@ -55,21 +55,21 @@ plot=function()
 end
 local function build()
     p=U.panel(1136,682) B.panel=p
-    F.art.heading(p,394,T("Layout fit"),25)
+    F.art.heading(p,394,T("Layout fit"),"masthead")
     p.scene=U.button(p,435,16,218,44,"",function() B.scene=B.scene%4+1 plot() end)
     p.reload=U.button(p,664,16,193,44,T("Refresh"),plot)
     p.cancel=U.button(p,868,16,243,44,T("Cancel"),function() W.back("Layout") end)
     p.controls,p.displays,p.regions={},{},{}
     for i,k in ipairs(keys) do
         local b=U.button(p,24+274*(i-1),80,265,62,"",function(self) S.next(B.work,self.key) plot() end)
-        b.key=k U.label(b,12,3,241,26,T(S.fields[k].label),15,muted)
-        b.value=U.label(b,12,29,241,27,"",18,amber)
+        b.key=k U.label(b,12,3,241,26,T(S.fields[k].label),"lead",muted)
+        b.value=U.label(b,12,29,241,27,"","subhead",amber)
         p.controls[i]=b
     end
     for i=1,6 do
         local b=U.button(p,24,165+(i-1)*60,382,53,"",function(self) B.index=self.index plot() end)
-        b.index=i b.name=U.label(b,13,0,260,53,"",17)
-        b.score=U.label(b,277,0,90,53,"",17,amber,"RIGHT")
+        b.index=i b.name=U.label(b,13,0,260,53,"","entry")
+        b.score=U.label(b,277,0,90,53,"","entry",amber,"RIGHT")
         p.displays[i]=b
     end
     p.surface=U.box(p,nil,nil,672,317)
@@ -79,11 +79,11 @@ local function build()
     for j,kind in ipairs(types) do
         local f=U.box(p.surface,nil,nil,1,1)
         U.rect(f,0,0,1,1,kind[3]):SetAllPoints(f)
-        f.label=U.label(f,0,0,1,1,"",14,nil,"CENTER") f.label:SetAllPoints(f)
+        f.label=U.label(f,0,0,1,1,"","label",nil,"CENTER") f.label:SetAllPoints(f)
         p.regions[j]=f
     end
-    p.detail=U.label(p,436,492,674,77,"",16,amber)
-    p.info=U.label(p,24,563,640,89,"Sample occupancy only. Scores count visible panels. * marks an adjustment or hidden panel. Amber bands include the edge margin.",16,muted)
+    p.detail=U.label(p,436,492,674,77,"","copy",amber)
+    p.info=U.label(p,24,563,640,89,"Sample occupancy only. Scores count visible panels. * marks an adjustment or hidden panel. Amber bands include the edge margin.","copy",muted)
     p.arrange=U.button(p,696,597,184,49,T("Arrange"),function() stage() W.open(W.hub,F.arrange) end)
     p.review=U.previewButton(p,893,597,218,49,T("Review"),function() stage() W.back("Review") end)
 end

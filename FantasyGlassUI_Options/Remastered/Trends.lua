@@ -70,14 +70,14 @@ end
 local function build()
     p=U.panel(1080,678)
     B.panel=p
-    F.art.heading(p,424,T("Interval trends"),26)
+    F.art.heading(p,424,T("Interval trends"),"marquee")
     p.sample=U.button(p,547,16,146,44,T("Sample"),function() source(true) end)
     p.saved=U.button(p,704,16,169,44,T("Intervals"),function() source(false) end)
     p.ledger=U.button(p,885,16,171,44,T("Ledger"),function() W.open(W.hub,F.ledger,"Analytics") end)
-    p.label=U.label(p,24,79,271,48,"",20)
-    U.label(p,287,79,460,48,"Net copper    /    Oldest to newest",16,muted)
+    p.label=U.label(p,24,79,271,48,"","headline")
+    U.label(p,287,79,460,48,"Net copper    /    Oldest to newest","copy",muted)
     p.less=U.button(p,822,79,54,44,"-",function() B.n=math.max(1,B.n-1) draw() end)
-    p.size=U.label(p,878,79,122,44,"",17,muted,"CENTER")
+    p.size=U.label(p,878,79,122,44,"","entry",muted,"CENTER")
     p.more=U.button(p,1002,79,54,44,"+",function() B.n=math.min(10,B.n+1) draw() end)
     p.bars={}
     for i=1,20 do
@@ -86,23 +86,23 @@ local function build()
         b.group=U.rect(b,6,194,32,3,muted,"ARTWORK")
         U.rect(b,0,97,44,1,muted,"BORDER")
         b.bar=U.rect(b,11,0,22,1,up,"ARTWORK")
-        b.symbol=U.label(b,0,3,44,24,"",16,nil,"CENTER")
-        U.label(b,0,168,44,25,tostring(i),14,muted,"CENTER")
+        b.symbol=U.label(b,0,3,44,24,"","copy",nil,"CENTER")
+        U.label(b,0,168,44,25,tostring(i),"label",muted,"CENTER")
         p.bars[i]=b
     end
-    p.empty=U.label(p,28,148,1020,185,"",18,muted,"CENTER")
-    p.detail=U.label(p,24,351,1032,51,"",17)
+    p.empty=U.label(p,28,148,1020,185,"","subhead",muted,"CENTER")
+    p.detail=U.label(p,24,351,1032,51,"","entry")
     for i,k in ipairs({"prior","recent"}) do
         local b=U.box(p,24+(i-1)*525,405,507,132)
         p[k]=b
         U.rect(b,0,0,507,132,{.02,.036,.065})
         U.rect(b,0,0,5,132,i==1 and {.79,.71,1} or up,"BORDER")
-        U.label(b,22,7,463,33,T(i==1 and "Prior" or "Recent"),16,muted)
-        b.rate=U.label(b,22,39,463,44,"",22)
-        b.caption=U.label(b,22,83,466,44,"",15,muted)
+        U.label(b,22,7,463,33,T(i==1 and "Prior" or "Recent"),"copy",muted)
+        b.rate=U.label(b,22,39,463,44,"","feature")
+        b.caption=U.label(b,22,83,466,44,"","lead",muted)
     end
-    p.delta=U.label(p,24,542,1032,50,"",20)
-    U.label(p,24,588,831,68,"?  Unknown balance     ×  Untimed     0  Flat\nRates use covered seconds only. Compare two complete windows of equal record count.",15,muted)
+    p.delta=U.label(p,24,542,1032,50,"","headline")
+    U.label(p,24,588,831,68,"?  Unknown balance     ×  Untimed     0  Flat\nRates use covered seconds only. Compare two complete windows of equal record count.","lead",muted)
     p.back=U.button(p,885,600,171,46,T("Back"),function() W.back("Field") end)
 end
 owner=R.register("Trends",{wanted=function() return W.active==B end,

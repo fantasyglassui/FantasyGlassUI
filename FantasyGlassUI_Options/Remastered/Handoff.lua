@@ -74,30 +74,30 @@ refresh=function()
 end
 local function build()
     p=U.panel(1152,700) B.panel=p
-    F.art.heading(p,383,T("Upgrade review"),25)
+    F.art.heading(p,383,T("Upgrade review"),"masthead")
     p.refresh=U.button(p,431,16,166,44,T("Refresh"),refresh)
     p.all=U.button(p,608,16,235,44,"",selectAll)
     p.cancel=U.button(p,856,16,126,44,T("Cancel"),function() W.back("Home") end)
     p.checks=U.button(p,993,16,135,44,T("Checks"),function() W.open(W.hub,F.preflight) end)
-    U.label(p,24,83,291,42,T("Settings source"),18,muted)
-    p.title=U.label(p,362,83,754,42,"",18,amber)
+    U.label(p,24,83,291,42,T("Settings source"),"subhead",muted)
+    p.title=U.label(p,362,83,754,42,"","subhead",amber)
     p.sources,p.rows,p.packs={},{},{}
-    U.label(p,365,128,274,32,T("Setting"),15,muted)
-    U.label(p,654,128,186,32,T("Draft"),15,muted)
-    U.label(p,873,128,195,32,T("Saved"),15,muted)
+    U.label(p,365,128,274,32,T("Setting"),"lead",muted)
+    U.label(p,654,128,186,32,T("Draft"),"lead",muted)
+    U.label(p,873,128,195,32,T("Saved"),"lead",muted)
     for i=1,6 do
         local b=U.button(p,24,139+(i-1)*52,304,46,"",function(self) selectRecord(self.index) end)
-        b.title=U.label(b,12,0,100,46,"",15)
-        b.state=U.label(b,115,0,175,46,"",15,muted,"RIGHT")
+        b.title=U.label(b,12,0,100,46,"","lead")
+        b.state=U.label(b,115,0,175,46,"","lead",muted,"RIGHT")
         p.sources[i]=b
         local c=U.button(p,350,169+(i-1)*47,778,42,"",function(self) B.picks[self.key]=not B.picks[self.key] draw() end)
-        c.label=U.label(c,14,0,273,42,"",16)
-        c.before=U.label(c,304,0,203,42,"",16,muted)
-        c.after=U.label(c,523,0,195,42,"",16)
-        c.mark=U.label(c,728,0,37,42,"",18,amber,"CENTER")
+        c.label=U.label(c,14,0,273,42,"","copy")
+        c.before=U.label(c,304,0,203,42,"","copy",muted)
+        c.after=U.label(c,523,0,195,42,"","copy")
+        c.mark=U.label(c,728,0,37,42,"","subhead",amber,"CENTER")
         p.rows[i]=c
     end
-    p.empty=U.label(p,364,215,740,129,"",17,muted,"CENTER")
+    p.empty=U.label(p,364,215,740,129,"","entry",muted,"CENTER")
     p.next=U.button(p,24,463,154,43,"",function()
         B.first=B.first+6 if B.first>#B.records then B.first=1 end selectRecord(B.first)
     end)
@@ -106,9 +106,9 @@ local function build()
     for i=1,4 do
         local x=24+(i-1)*279
         U.rect(p,x,529,267,59,{.016,.031,.059})
-        p.packs[i]=U.label(p,x+8,529,251,59,"",15,nil,"CENTER")
+        p.packs[i]=U.label(p,x+8,529,251,59,"","lead",nil,"CENTER")
     end
-    p.info=U.label(p,25,606,1090,66,"",16,muted)
+    p.info=U.label(p,25,606,1090,66,"","copy",muted)
 end
 function B.open(hub)
     if not p then build() end

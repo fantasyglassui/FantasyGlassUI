@@ -115,7 +115,7 @@ draw=function()
 end
 local function build()
     p=U.panel(1136,688) B.panel=p
-    F.art.heading(p,410,T("Runtime report"),25)
+    F.art.heading(p,410,T("Runtime report"),"masthead")
     p.mark=U.button(p,440,16,202,44,T("Set baseline"),function() sample("baseline") end)
     p.refresh=U.button(p,653,16,157,44,T("Refresh"),function() sample("refresh") end)
     p.reset=U.button(p,821,16,130,44,T("Reset"),function() sample("reset") end)
@@ -125,29 +125,29 @@ local function build()
         local x=24+(i-1)*219
         U.rect(p,x,92,211,91,{.018,.032,.055},"BORDER")
         p.edges[i]=U.rect(p,x,92,211,2,muted,"ARTWORK")
-        U.label(p,x+9,98,193,36,T(k),15,muted,"CENTER")
-        p.values[i]=U.label(p,x+7,132,197,42,"",22,nil,"CENTER")
+        U.label(p,x+9,98,193,36,T(k),"lead",muted,"CENTER")
+        p.values[i]=U.label(p,x+7,132,197,42,"","feature",nil,"CENTER")
     end
-    p.period=U.label(p,25,194,439,49,"",19)
-    p.widgets=U.label(p,468,194,273,49,"",16,muted,"RIGHT")
-    U.label(p,771,194,337,49,T("Queue activity"),19)
+    p.period=U.label(p,25,194,439,49,"","section")
+    p.widgets=U.label(p,468,194,273,49,"","copy",muted,"RIGHT")
+    U.label(p,771,194,337,49,T("Queue activity"),"section")
     U.rect(p,24,248,722,36,{.029,.052,.081},"BORDER")
-    U.label(p,40,247,218,37,T("Owner"),15,muted)
-    for j,k in ipairs(names) do U.label(p,276+151*(j-1),247,143,37,T(k),15,muted,"RIGHT") end
-    p.empty=U.label(p,44,349,679,74,T("No activity in this interval"),17,muted,"CENTER")
+    U.label(p,40,247,218,37,T("Owner"),"lead",muted)
+    for j,k in ipairs(names) do U.label(p,276+151*(j-1),247,143,37,T(k),"lead",muted,"RIGHT") end
+    p.empty=U.label(p,44,349,679,74,T("No activity in this interval"),"entry",muted,"CENTER")
     for i,k in ipairs(labels) do
         local y=286+(i-1)*43
         local row={values={}}
         if i%2==0 then row.band=U.rect(p,24,y,722,42,{.015,.027,.044},"BORDER") end
-        row.name=U.label(p,40,y,223,39,"",16)
+        row.name=U.label(p,40,y,223,39,"","copy")
         row.track=U.rect(p,40,y+38,1,2,amber,"ARTWORK")
-        for j=1,3 do row.values[j]=U.label(p,276+151*(j-1),y,143,40,"",16,nil,"RIGHT") end
+        for j=1,3 do row.values[j]=U.label(p,276+151*(j-1),y,143,40,"","copy",nil,"RIGHT") end
         p.rows[i]=row
         local ry=248+(i-1)*39
-        U.label(p,773,ry,206,38,T(k),16,muted)
-        p.queue[i]=U.label(p,982,ry,123,38,"",17,nil,"RIGHT")
+        U.label(p,773,ry,206,38,T(k),"copy",muted)
+        p.queue[i]=U.label(p,982,ry,123,38,"","entry",nil,"RIGHT")
     end
-    p.kb=U.label(p,765,490,348,48,"",17,nil,"CENTER")
+    p.kb=U.label(p,765,490,348,48,"","entry",nil,"CENTER")
     p.sort=U.button(p,24,557,169,44,"",function() B.sort=B.sort%3+1 B.page=1 draw() end)
     p.sort.helpText=T("Change the ranking column")
     p.next=U.button(p,203,557,158,44,"",function() B.page=B.page%math.max(1,math.ceil(#B.report.rows/6))+1 draw() end)
@@ -158,7 +158,7 @@ local function build()
         sample("refresh")
     end)
     p.memory.helpText=T("Read loaded packages only on request.")
-    p.note=U.label(p,26,611,612,61,"",16,muted)
+    p.note=U.label(p,26,611,612,61,"","copy",muted)
     -- (17.0 speed) the Cost report (memory, CPU where the game offers it, the heaviest features) into chat
     p.cost=U.button(p,649,617,218,44,T("Cost"),function() F.say(table.concat(F.profiler.cost(),"\n")) end)
     p.cost.helpText=T("Features are timed while this page is open.")

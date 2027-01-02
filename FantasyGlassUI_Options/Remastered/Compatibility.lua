@@ -83,33 +83,33 @@ draw=function()
 end
 local function build()
     p=U.panel(1120,674) B.panel=p
-    F.art.heading(p,443,T("Client compatibility"),24)
+    F.art.heading(p,443,T("Client compatibility"),"poster")
     p.filter=U.button(p,460,16,167,44,T("Issues only"),function() B.filter=not B.filter refresh() end)
     p.refresh=U.button(p,638,16,138,44,T("Refresh"),refresh)
     p.profiler=U.button(p,787,16,138,44,T("Profiler"),function() W.open(W.hub,F.profileView) end)
     p.checks=U.button(p,936,16,160,44,T("Client checks"),function() W.open(W.hub,F.clientChecks) end)
-    p.build=U.label(p,24,84,512,41,"",17)
-    p.summary=U.label(p,549,84,547,41,"",17,muted,"RIGHT")
+    p.build=U.label(p,24,84,512,41,"","entry")
+    p.summary=U.label(p,549,84,547,41,"","entry",muted,"RIGHT")
     for _,h in ipairs({{"Feature",40,330},{"Function",412,181},{"Event",608,184},{"Command",815,276}}) do
-        U.label(p,h[2],133,h[3],34,T(h[1]),15,muted)
+        U.label(p,h[2],133,h[3],34,T(h[1]),"lead",muted)
     end
     p.rows={}
-    p.none=U.label(p,24,212,1072,82,"",18,muted,"CENTER")
+    p.none=U.label(p,24,212,1072,82,"","subhead",muted,"CENTER")
     p.bands={}
     for i=1,6 do
         local b=U.box(p,24,175+(i-1)*65,1072,59)
         p.bands[i]=U.rect(b,0,0,1072,59,{.019,.042,.069})
-        b.title=U.label(b,16,0,354,33,"",17)
-        b.api=U.label(b,388,0,184,33,"",16)
-        b.status=U.label(b,584,0,194,33,"",16)
-        b.command=U.label(b,791,0,274,59,"",16,muted)
-        b.info=U.label(b,16,32,758,26,"",13,muted)
+        b.title=U.label(b,16,0,354,33,"","entry")
+        b.api=U.label(b,388,0,184,33,"","copy")
+        b.status=U.label(b,584,0,194,33,"","copy")
+        b.command=U.label(b,791,0,274,59,"","copy",muted)
+        b.info=U.label(b,16,32,758,26,"","small",muted)
         p.rows[i]=b
     end
     p.modules=U.button(p,24,596,213,46,T("Module health"),function() W.open(W.hub,F.stability) end)
-    p.notice=U.label(p,250,578,535,40,"",16,muted,"CENTER")
-    U.label(p,250,618,535,36,T("Session totals for Fantasy Glass UI only."),14,muted,"CENTER")
-    p.page=U.label(p,790,596,120,46,"",16,nil,"CENTER")
+    p.notice=U.label(p,250,578,535,40,"","copy",muted,"CENTER")
+    U.label(p,250,618,535,36,T("Session totals for Fantasy Glass UI only."),"label",muted,"CENTER")
+    p.page=U.label(p,790,596,120,46,"","copy",nil,"CENTER")
     p.next=U.button(p,924,596,172,46,T("Next"),function() B.page=B.page%math.max(1,math.ceil(#B.rows/6))+1 draw() end)
 end
 function B.open(hub)

@@ -125,7 +125,7 @@ local function save()
 end
 local function build()
     p=U.panel(1080,660) B.panel=p
-    F.art.heading(p,332,T("Compass"),26)
+    F.art.heading(p,332,T("Compass"),"marquee")
     for i,key in ipairs({"Places","Planner","Pin","Refresh","Back"}) do
         local b=U.button(p,367+139*(i-1),16,131,44,T(key),function(self)
             if self.key=="Back" then return W.back("Layout") end
@@ -135,27 +135,27 @@ local function build()
         p[key]=b b.key=key
     end
     p.Planner.helpText="Show saved Planner stops in order of map distance. Your route stays in its saved order."
-    p.area=U.label(p,24,80,380,42,"",19,nil,"CENTER")
+    p.area=U.label(p,24,80,380,42,"","section",nil,"CENTER")
     for _,t in ipairs({{"N",214,148},{"E",370,300},{"S",214,453},{"W",58,300}}) do
-        U.label(p,t[2]-18,t[3]-14,36,28,t[1],17,muted,"CENTER")
+        U.label(p,t[2]-18,t[3]-14,36,28,t[1],"entry",muted,"CENTER")
     end
     p.dot=U.rect(p,208,294,12,12,{1,.51,.09},"OVERLAY")
-    p.info=U.label(p,24,483,382,43,"",21,amber,"CENTER")
+    p.info=U.label(p,24,483,382,43,"","banner",amber,"CENTER")
     p.rows={}
     for i=1,5 do
         local b=U.button(p,426,87+76*(i-1),630,67,"",function(self) B.selected=self.row draw() end)
-        b.label=U.label(b,18,2,478,33,"",17)
-        b.info=U.label(b,18,33,478,29,"",15,muted)
-        b.dir=U.label(b,506,0,104,67,"",20,amber,"RIGHT")
+        b.label=U.label(b,18,2,478,33,"","entry")
+        b.info=U.label(b,18,33,478,29,"","lead",muted)
+        b.dir=U.label(b,506,0,104,67,"","headline",amber,"RIGHT")
         p.rows[i]=b
     end
     p.save=U.button(p,426,477,174,46,"",save)
     p.itinerary=U.button(p,611,477,186,46,T("Route progress"),function() W.open(W.hub,F.itinerary) end)
-    p.page=U.label(p,803,477,108,46,"",16,muted,"CENTER")
+    p.page=U.label(p,803,477,108,46,"","copy",muted,"CENTER")
     p.next=U.button(p,918,477,138,46,T("Next"),function()
         B.page=B.page%math.ceil(#B.data/5)+1 B.selected=B.data[(B.page-1)*5+1] draw()
     end)
-    p.note=U.label(p,26,531,1028,47,"",16,muted)
+    p.note=U.label(p,26,531,1028,47,"","copy",muted)
     p.guide=U.button(p,24,587,362,48,"",function() S.next(B.work,"miniGuide") draw() end)
     p.guide.helpText="Show a read-only pin guide beside the minimap when space allows. It yields to other companions and hides in combat."
     p.style=U.button(p,400,587,390,48,"",function() S.next(B.work,"pinStyle") draw() end)

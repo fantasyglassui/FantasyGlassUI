@@ -71,12 +71,12 @@ local function review()
 end
 local function build()
     p=U.panel(1136,683) B.panel=p
-    F.art.heading(p,399,T("Pair review"),25)
+    F.art.heading(p,399,T("Pair review"),"masthead")
     p.applied=U.button(p,445,16,263,44,T("Applied pair"),applied)
     p.legacy=U.button(p,720,16,211,44,T("Migration"),function() W.open(W.hub,F.migration,p.input:GetText()) end)
     p.back=U.button(p,943,16,169,44,T("Cancel"),function() W.back("Home") end)
     U.rect(p,24,84,838,46,{.015,.032,.058})
-    p.hint=U.label(p,37,84,798,46,"Paste a 16.2.1 SUIL1! layout here",16,muted)
+    p.hint=U.label(p,37,84,798,46,"Paste a 16.2.1 SUIL1! layout here","copy",muted)
     p.input=U.box(p,37,84,810,46,"EditBox") p.input:SetFontObject(GameFontHighlight)
     p.input:SetAutoFocus(false) p.input:SetMaxLetters(98305)
     p.source=U.button(p,24,84,838,46,"",function()
@@ -93,20 +93,20 @@ local function build()
     p.sides={}
     for i=1,2 do
         local f=U.box(p,nil,nil,528,338) W.move(f,p,24+(i-1)*559,152)
-        U.label(f,4,0,520,40,T(i==1 and "Current draft" or "Converted pair"),19)
+        U.label(f,4,0,520,40,T(i==1 and "Current draft" or "Converted pair"),"section")
         local map=U.box(f,nil,nil,518,236) f.map=map
         U.rect(map,0,0,518,236,{.012,.026,.05}):SetAllPoints(map)
         map.units={}
         for j=1,2 do
             local b=U.box(map,nil,nil,1,1)
             U.rect(b,0,0,1,1,j==1 and {.1,.44,.54} or {.4,.26,.52}):SetAllPoints(b)
-            b.text=U.label(b,0,0,1,1,"",13,nil,"CENTER") b.text:SetAllPoints(b)
+            b.text=U.label(b,0,0,1,1,"","small",nil,"CENTER") b.text:SetAllPoints(b)
             map.units[j]=b
         end
-        f.info=U.label(f,4,287,520,46,"",17,muted) p.sides[i]=f
+        f.info=U.label(f,4,287,520,46,"","entry",muted) p.sides[i]=f
     end
-    p.status=U.label(p,27,495,1084,63,"",17,amber)
-    p.note=U.label(p,27,563,548,94,"",16,muted)
+    p.status=U.label(p,27,495,1084,63,"","entry",amber)
+    p.note=U.label(p,27,563,548,94,"","copy",muted)
     p.accept=U.button(p,592,587,267,51,T("Accept differences"),function(self)
         B.accept=not B.accept self:highlight(B.accept)
         if B.accept then p.review:Show() else p.review:Hide() end

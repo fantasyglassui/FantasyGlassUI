@@ -75,7 +75,7 @@ local function adjust(n)
 end
 local function build()
     p=U.panel(1144,700) B.panel=p
-    F.art.heading(p,335,T("Batch costs"),25)
+    F.art.heading(p,335,T("Batch costs"),"masthead")
     p.project=U.button(p,356,16,329,44,"",function()
         if not B.result then return end
         B.index,B.page,B.n=B.index%#B.names+1,1,nil refresh()
@@ -85,7 +85,7 @@ local function build()
     p.back=U.button(p,997,16,123,44,T("Back"),function() W.back("Field") end)
     -- The pending quantity never changes the project record.
     p.less=U.button(p,24,85,62,46,"-",function() adjust((B.n or 1)-1) end)
-    U.label(p,100,85,99,46,T("Batches"),16,muted)
+    U.label(p,100,85,99,46,T("Batches"),"copy",muted)
     U.rect(p,202,85,84,46,{.012,.025,.048})
     p.input=U.box(p,214,85,62,46,"EditBox")
     p.input:SetFontObject(GameFontHighlight) p.input:SetAutoFocus(false) p.input:SetMaxLetters(10)
@@ -98,7 +98,7 @@ local function build()
     end)
     p.input:SetScript("OnEscapePressed",function(self) self:ClearFocus() self:SetText(B.result and tostring(B.n) or "") end)
     p.input:SetScript("OnEditFocusLost",function(self) self:SetText(B.result and tostring(B.n) or "") end)
-    p.volume=U.label(p,293,85,247,46,"",16,nil,"CENTER")
+    p.volume=U.label(p,293,85,247,46,"","copy",nil,"CENTER")
     p.plus=U.button(p,547,85,62,46,"+",function() adjust((B.n or 1)+1) end)
     p.target=U.button(p,623,85,216,46,"",function() adjust(B.target) end)
     p.capacity=U.button(p,851,85,269,46,"",function()
@@ -109,24 +109,24 @@ local function build()
         if n>10000 then p.info:SetText("Preview limited to 10000 batches.") end
     end)
     local cols={{"Material",15,252},{"Bags",272,116},{"Required",396,106},{"Missing",513,113},{"Purchase cost",634,211},{"Replacement",853,218}}
-    for i,c in ipairs(cols) do U.label(p,24+c[2],141,c[3],34,T(c[1]),15,muted,i>1 and "RIGHT" or "LEFT") end
+    for i,c in ipairs(cols) do U.label(p,24+c[2],141,c[3],34,T(c[1]),"lead",muted,i>1 and "RIGHT" or "LEFT") end
     p.items,p.values={},{}
     for i=1,6 do
         local b=U.button(p,24,180+(i-1)*57,1096,52,"",inspect)
-        b.title=U.label(b,15,0,252,27,"",16) b.id=U.label(b,15,25,252,24,"",13,muted)
+        b.title=U.label(b,15,0,252,27,"","copy") b.id=U.label(b,15,25,252,24,"","small",muted)
         for j,k in ipairs({"held","need","short","buy","full"}) do
             local c=cols[j+1]
-            b[k]=U.label(b,c[2],0,c[3],52,"",16,j==3 and amber or nil,"RIGHT")
+            b[k]=U.label(b,c[2],0,c[3],52,"","copy",j==3 and amber or nil,"RIGHT")
         end
         p.items[i]=b
     end
     for i,k in ipairs({"Purchase cost","Replacement","Break-even / unit","Output value","Margin"}) do
         local x=24+(i-1)*221
         U.rect(p,x,536,212,76,{.013,.03,.055})
-        U.label(p,x+12,541,190,29,T(k),15,muted)
-        p.values[i]=U.label(p,x+12,570,190,36,"",18,amber)
+        U.label(p,x+12,541,190,29,T(k),"lead",muted)
+        p.values[i]=U.label(p,x+12,570,190,36,"","subhead",amber)
     end
-    p.info=U.label(p,24,623,896,61,"",16,muted)
+    p.info=U.label(p,24,623,896,61,"","copy",muted)
     p.more=U.button(p,940,630,180,45,"",function() if B.result then B.page=3-B.page draw() end end)
 end
 owner=R.register("BatchCosts",{wanted=function() return W.active==B end,start=function(o)

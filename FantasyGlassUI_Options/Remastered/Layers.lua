@@ -75,8 +75,8 @@ draw=function()
 end
 local function build()
     p=U.panel(1140,668) B.panel=p
-    F.art.heading(p,404,T("Collection layers"),25)
-    p.source=U.label(p,438,16,503,44,"",17,muted,"RIGHT")
+    F.art.heading(p,404,T("Collection layers"),"masthead")
+    p.source=U.label(p,438,16,503,44,"","entry",muted,"RIGHT")
     p.cancel=U.button(p,968,16,148,44,T("Cancel"),function() W.back("Home") end)
     p.choose=U.button(p,24,85,347,48,"",choose)
     p.choose.helpText="Cycle through existing collections."
@@ -93,7 +93,7 @@ local function build()
         B.name,B.op=nil,"detach" update()
     end)
     local cols={{"Setting",17,211,"field"},{"Current",239,214,"now"},{"Shared",463,214,"group"},{"Source",688,144,"kind"},{"Result",845,230,"result"}}
-    for _,c in ipairs(cols) do U.label(p,24+c[2],148,c[3],40,T(c[1]),16,muted) end
+    for _,c in ipairs(cols) do U.label(p,24+c[2],148,c[3],40,T(c[1]),"copy",muted) end
     p.rows={}
     for i=1,5 do
         local b=U.button(p,24,192+(i-1)*65,1092,57,"",function(self)
@@ -101,10 +101,10 @@ local function build()
             local k=B.snap.fields[self.i] B.own[k]=not B.own[k] or nil update()
         end)
         b.i=i
-        for _,c in ipairs(cols) do b[c[4]]=U.label(b,c[2],0,c[3],57,"",16,c[4]=="result" and amber or nil) end
+        for _,c in ipairs(cols) do b[c[4]]=U.label(b,c[2],0,c[3],57,"","copy",c[4]=="result" and amber or nil) end
         p.rows[i]=b
     end
-    p.note=U.label(p,26,526,1080,58,"",17,muted)
+    p.note=U.label(p,26,526,1080,58,"","entry",muted)
     p.follow=U.button(p,24,598,215,46,T("Follow all"),function() B.own={} update() end)
     p.review=U.button(p,866,598,250,46,"",review)
 end

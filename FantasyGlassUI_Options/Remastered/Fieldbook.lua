@@ -163,7 +163,7 @@ local function build()
     p=U.panel(944,628)
     B.panel=p
     local light={.66,.85,.96}
-    U.label(p,24,12,130,50,T("Fieldbook"),21)
+    U.label(p,24,12,130,50,T("Fieldbook"),"banner")
     p.gear=U.button(p,152,18,95,42,T("Compare"),function()
         if B.page=="Quests" then return W.open(W.hub,F.objectiveView,B.selected and B.selected.id) end
         local r=B.selected
@@ -216,14 +216,14 @@ local function build()
         b.icon=b:CreateTexture(nil,"ARTWORK")
         b.icon:SetSize(44,44)
         W.move(b.icon,b,12,12)
-        b.label=U.label(b,68,2,438,38,"",16)
-        b.source=U.label(b,68,40,434,24,"",13,light)
+        b.label=U.label(b,68,2,438,38,"","copy")
+        b.source=U.label(b,68,40,434,24,"","small",light)
         p.rows[i]=b
     end
-    p.empty=U.label(p,42,250,480,92,"",17,light,"CENTER")
+    p.empty=U.label(p,42,250,480,92,"","entry",light,"CENTER")
     U.rect(p,552,146,368,372,{.012,.024,.047},"BORDER")
-    p.name=U.label(p,570,158,332,76,"",18,light)
-    p.description=U.label(p,570,236,332,212,"",15)
+    p.name=U.label(p,570,158,332,76,"","subhead",light)
+    p.description=U.label(p,570,236,332,212,"","lead")
     p.description:SetJustifyV("TOP")
     p.more=U.button(p,564,458,87,46,T("More"),function() B.detailIndex=B.detailIndex+1 details() end)
     p.use=U.button(p,657,458,142,46,"",accept)
@@ -234,9 +234,9 @@ local function build()
         if r.quest then W.open(W.hub,F.compass,r) else W.open(W.hub,F.supplies,r.id.." 1") end
     end)
     U.button(p,24,550,162,48,T("Previous"),function() B.index=B.index-1 B.selected=nil draw() end)
-    p.pager=U.label(p,188,550,180,48,"",16,nil,"CENTER")
+    p.pager=U.label(p,188,550,180,48,"","copy",nil,"CENTER")
     U.button(p,378,550,162,48,T("Next"),function() B.index=B.index+1 B.selected=nil draw() end)
-    p.feedback=U.label(p,556,532,362,82,"",15,light)
+    p.feedback=U.label(p,556,532,362,82,"","lead",light)
 end
 owner=R.register("Fieldbook",{
     wanted=function() return W.active==B end,

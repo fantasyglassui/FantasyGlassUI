@@ -115,8 +115,8 @@ end
 local function build()
     p=U.panel(1096,664)
     B.panel=p
-    F.art.heading(p,447,T("Recovery points"),25)
-    p.character=U.label(p,457,14,399,48,"",16,muted,"RIGHT")
+    F.art.heading(p,447,T("Recovery points"),"masthead")
+    p.character=U.label(p,457,14,399,48,"","copy",muted,"RIGHT")
     p.fields=U.button(p,873,16,199,44,T("Restore fields"),function()
         W.open(W.hub,F.restoreView,tostring(B.index))
     end)
@@ -126,7 +126,7 @@ local function build()
         local b=U.button(p,24,91+(i-1)*85,295,76,"",function() selectPoint(index) end)
         b.caption:SetHeight(36)
         b.caption:SetText(T(name))
-        b.sub=U.label(b,8,35,279,31,"",14,muted,"CENTER")
+        b.sub=U.label(b,8,35,279,31,"","label",muted,"CENTER")
         p.slots[i]=b
     end
     for i=1,5 do
@@ -138,15 +138,15 @@ local function build()
         end)
     end
     U.rect(p,341,161,732,348,{.012,.026,.049})
-    p.title=U.label(p,359,169,700,46,"",19)
-    for i=1,5 do p.lines[i]=U.label(p,359,218+(i-1)*42,692,40,"",16,muted) end
+    p.title=U.label(p,359,169,700,46,"","section")
+    for i=1,5 do p.lines[i]=U.label(p,359,218+(i-1)*42,692,40,"","copy",muted) end
     p.prev=U.button(p,359,445,130,44,T("Previous"),function() B.pending=false B.page=B.page-1 draw() end)
-    p.page=U.label(p,496,445,104,44,"",15,muted,"CENTER")
+    p.page=U.label(p,496,445,104,44,"","lead",muted,"CENTER")
     p.next=U.button(p,605,445,124,44,T("Next"),function() B.pending=false B.page=B.page+1 draw() end)
     p.capture=U.button(p,820,445,233,44,"",capture)
-    p.note=U.label(p,26,518,1044,52,"",16)
+    p.note=U.label(p,26,518,1044,52,"","copy")
     p.back=U.button(p,24,585,151,48,T("Back"),function() W.back("Home") end)
-    U.label(p,197,575,638,65,"Personal settings only. Guides, collections, specialist records and files on disk require a separate backup.",15,muted)
+    U.label(p,197,575,638,65,"Personal settings only. Guides, collections, specialist records and files on disk require a separate backup.","lead",muted)
     p.review=U.button(p,847,585,226,48,T("Review"),function()
         local d,_,changes=propose()
         if not d or #changes==0 then draw() return end

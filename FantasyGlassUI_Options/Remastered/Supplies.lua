@@ -133,7 +133,7 @@ end
 local function build()
     p=U.panel(1038,666)
     B.panel=p
-    U.label(p,26,12,150,52,T("Supplies"),24)
+    U.label(p,26,12,150,52,T("Supplies"),"poster")
     p.market=U.button(p,178,16,126,44,T("Market"),function()
         W.open(W.hub,F.market,B.id and (B.id.." "..B.need) or "")
     end)
@@ -148,7 +148,7 @@ local function build()
         refresh()
     end)
     p.back=U.button(p,831,16,181,44,T("Back"),function() W.back("Field") end)
-    U.label(p,28,78,618,34,"Item ID, quantity and optional total fee in copper. Example 551 3 100",15,light)
+    U.label(p,28,78,618,34,"Item ID, quantity and optional total fee in copper. Example 551 3 100","lead",light)
     U.rect(p,26,116,439,46,{.01,.02,.04},"BORDER")
     p.input=U.box(p,40,116,412,46,"EditBox")
     p.input:SetAutoFocus(false)
@@ -164,19 +164,19 @@ local function build()
             W.back("Review")
         end
     end)
-    p.title=U.label(p,30,182,980,45,"",21)
-    p.summary=U.label(p,30,231,978,37,"",17)
+    p.title=U.label(p,30,182,980,45,"","banner")
+    p.summary=U.label(p,30,231,978,37,"","entry")
     U.rect(p,40,277,958,8,{.075,.126,.184},"BORDER")
     p.fill=U.rect(p,40,277,1,8,light,"ARTWORK")
     p.cards={}
     for i,name in ipairs({"Bags","Bank","Earlier holdings","Prices","Current step","Saved pin"}) do
         local c=U.box(p,26+(i-1)%2*498,308+math.floor((i-1)/2)*93,488,84)
         c.bg=U.rect(c,0,0,488,84,{0,0,0})
-        c.name=U.label(c,15,4,458,26,T(name),14)
-        c.value=U.label(c,15,28,458,50,"",15)
+        c.name=U.label(c,15,4,458,26,T(name),"label")
+        c.value=U.label(c,15,28,458,50,"","lead")
         p.cards[i]=c
     end
-    p.note=U.label(p,26,595,988,55,"",15,light)
+    p.note=U.label(p,26,595,988,55,"","lead",light)
 end
 owner=R.register("Supplies",{
     wanted=function() return W.active==B end,

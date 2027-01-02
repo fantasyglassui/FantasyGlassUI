@@ -63,7 +63,7 @@ local function reset()
 end
 local function build()
     p=U.panel(1152,682) B.panel=p
-    F.art.heading(p,359,T("Benchmarks"),25)
+    F.art.heading(p,359,T("Benchmarks"),"masthead")
     p.record=U.button(p,402,16,169,44,T("Profiler"),function() W.open(W.hub,F.profileView) end)
     p.compare=U.button(p,582,16,152,44,T("Compare"),function()
         local a,why=P.require("Analytics")
@@ -74,16 +74,16 @@ local function build()
     end)
     p.mode=U.button(p,745,16,235,44,"",function() B.events=not B.events draw() end)
     p.back=U.button(p,991,16,137,44,T("Back"),function() W.back("Home") end)
-    p.first=U.label(p,24,81,535,49,"",17,muted)
-    p.last=U.label(p,565,81,561,49,"",17,amber)
-    U.label(p,24,143,425,40,T("Frame intervals"),20)
+    p.first=U.label(p,24,81,535,49,"","entry",muted)
+    p.last=U.label(p,565,81,561,49,"","entry",amber)
+    U.label(p,24,143,425,40,T("Frame intervals"),"headline")
     p.bands={}
     for i=1,8 do
         local y=190+(i-1)*45
         local r={}
-        r.title=U.label(p,24,y,87,41,"",16)
-        r.first=U.label(p,112,y,80,41,"",15,muted,"RIGHT")
-        r.last=U.label(p,383,y,84,41,"",15,amber,"RIGHT")
+        r.title=U.label(p,24,y,87,41,"","copy")
+        r.first=U.label(p,112,y,80,41,"","lead",muted,"RIGHT")
+        r.last=U.label(p,383,y,84,41,"","lead",amber,"RIGHT")
         U.rect(p,203,y+9,168,9,{.09,.13,.18},"BORDER")
         U.rect(p,203,y+23,168,9,{.09,.13,.18},"BORDER")
         r.left=U.rect(p,203,y+9,1,9,muted,"ARTWORK")
@@ -91,21 +91,21 @@ local function build()
         p.bands[i]=r
     end
     for _,c in ipairs({{"Owner",500,235},{"Previous",743,112},{"Latest",866,116},{"Change",995,119}}) do
-        U.label(p,c[2],141,c[3],39,T(c[1]),16,muted,c[2]==500 and "LEFT" or "RIGHT")
+        U.label(p,c[2],141,c[3],39,T(c[1]),"copy",muted,c[2]==500 and "LEFT" or "RIGHT")
     end
     p.rows={}
     for i=1,7 do
         local r=U.box(p,nil,nil,627,44)
         W.move(r,p,495,190+(i-1)*50)
-        r.name=U.label(r,5,0,232,44,"",16)
-        r.first=U.label(r,248,0,112,44,"",16,muted,"RIGHT")
-        r.last=U.label(r,371,0,116,44,"",16,amber,"RIGHT")
-        r.change=U.label(r,500,0,119,44,"",16,nil,"RIGHT")
+        r.name=U.label(r,5,0,232,44,"","copy")
+        r.first=U.label(r,248,0,112,44,"","copy",muted,"RIGHT")
+        r.last=U.label(r,371,0,116,44,"","copy",amber,"RIGHT")
+        r.change=U.label(r,500,0,119,44,"","copy",nil,"RIGHT")
         p.rows[i]=r
     end
-    p.message=U.label(p,24,552,868,48,"",18)
+    p.message=U.label(p,24,552,868,48,"","subhead")
     p.next=U.button(p,930,552,191,46,T("Next"),function() B.page=B.page%math.ceil(#B.result.rows/7)+1 draw() end)
-    p.info=U.label(p,24,606,856,58,"",16,muted)
+    p.info=U.label(p,24,606,856,58,"","copy",muted)
     p.pressure=U.button(p,900,613,221,44,T("Queue pressure"),function() W.open(W.hub,F.pressure) end)
 end
 function B.open(hub)

@@ -124,7 +124,7 @@ refresh=function()
 end
 local function build()
     p=U.panel(1142,700) B.panel=p
-    F.art.heading(p,408,T("Shopping route"),25)
+    F.art.heading(p,408,T("Shopping route"),"masthead")
     p.prices=U.button(p,374,16,179,44,T("Prices"),function()
         B.prices=not B.prices
         local chosen,source,route=B.chosen,B.work,B.route
@@ -139,29 +139,29 @@ local function build()
     p.back=U.button(p,873,16,114,44,T("Back"),function() W.back("Field") end)
     p.costs=U.button(p,728,16,133,44,T("Batch costs"),function() W.open(W.hub,F.batches) end)
     p.edit=U.button(p,999,16,119,44,T("Edit"),function() B.plan=nil B.page=1 draw() end)
-    p.title=U.label(p,26,82,525,48,"",19)
-    p.detail=U.label(p,596,82,516,48,"",18,muted)
+    p.title=U.label(p,26,82,525,48,"","section")
+    p.detail=U.label(p,596,82,516,48,"","subhead",muted)
     p.items,p.stops,p.preview={},{},{}
     for i=1,6 do
         local y=139+(i-1)*64
         local b=U.button(p,24,y,536,58,"",function(self) B.selected=self.row.id draw() end)
-        b.title=U.label(b,14,1,398,30,"",16) b.text=U.label(b,14,29,398,26,"",14,muted)
-        b.dest=U.label(b,419,0,96,58,"",18,amber,"RIGHT") p.items[i]=b
+        b.title=U.label(b,14,1,398,30,"","copy") b.text=U.label(b,14,29,398,26,"","label",muted)
+        b.dest=U.label(b,419,0,96,58,"","subhead",amber,"RIGHT") p.items[i]=b
         local c=U.button(p,582,y,536,58,"",function(self)
             local k=B.selected
             if B.chosen[k]==self.row then B.chosen[k]=nil else B.chosen[k]=self.row end
             draw()
         end)
-        c.title=U.label(c,14,1,504,30,"",16) c.text=U.label(c,14,29,504,26,"",14,muted)
+        c.title=U.label(c,14,1,504,30,"","copy") c.text=U.label(c,14,29,504,26,"","label",muted)
         p.stops[i]=c
-        p.preview[i]=U.label(p,35,y,1068,56,"",17)
+        p.preview[i]=U.label(p,35,y,1068,56,"","entry")
     end
     p.next=U.button(p,24,537,199,44,"",function()
         B.page=B.page%math.ceil((B.plan and #B.plan.steps or #B.batch.rows)/6)+1 draw()
     end)
-    p.total=U.label(p,235,537,665,44,"",16,amber,"CENTER")
+    p.total=U.label(p,235,537,665,44,"","copy",amber,"CENTER")
     p.more=U.button(p,922,537,196,44,"",function() B.start=B.start%math.ceil(#B.route/6)+1 draw() end)
-    p.note=U.label(p,24,595,817,85,"",16,muted)
+    p.note=U.label(p,24,595,817,85,"","copy",muted)
     p.review=U.button(p,864,612,254,52,"",review)
 end
 owner=R.register("ShoppingRoute",{wanted=function() return W.active==B end,start=function(o)

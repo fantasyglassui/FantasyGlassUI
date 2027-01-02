@@ -163,7 +163,7 @@ end
 local function build()
     p=U.panel(1104,684)
     V.panel=p
-    F.art.heading(p,350,T("Travel journal"),25)
+    F.art.heading(p,350,T("Travel journal"),"masthead")
     p.tabs={}
     for i,name in ipairs({"Places","Guide","Share"}) do
         local key=name
@@ -172,19 +172,19 @@ local function build()
     p.rows={}
     for i=1,5 do
         local row=U.button(p,24,88+(i-1)*73,626,66,"",function(b) choose(b.id) end)
-        row.num=U.label(row,10,0,54,66,"",19,nil,"CENTER")
-        row.label=U.label(row,74,1,535,40,"",15)
-        row.detail=U.label(row,74,40,535,22,"",13,muted)
+        row.num=U.label(row,10,0,54,66,"","section",nil,"CENTER")
+        row.label=U.label(row,74,1,535,40,"","lead")
+        row.detail=U.label(row,74,40,535,22,"","small",muted)
         p.rows[i]=row
     end
-    p.empty=U.label(p,44,201,582,80,"",17,muted,"CENTER")
+    p.empty=U.label(p,44,201,582,80,"","entry",muted,"CENTER")
     p.previous=U.button(p,24,456,135,42,T("Previous"),function() choose(math.max(1,V.selected[V.tab]-5)) end)
-    p.pager=U.label(p,160,456,122,42,"",16,nil,"CENTER")
+    p.pager=U.label(p,160,456,122,42,"","copy",nil,"CENTER")
     p.next=U.button(p,284,456,130,42,T("Next"),function() choose(math.min(#rows(),V.selected[V.tab]+5)) end)
     p.pin=U.button(p,424,456,226,42,T("Save current pin"),function() edit("pin") end)
     U.rect(p,670,88,410,408,{.014,.028,.052},"BORDER")
-    p.selected=U.label(p,686,99,378,72,"",17)
-    p.description=U.label(p,686,172,378,67,"",15,muted)
+    p.selected=U.label(p,686,99,378,72,"","entry")
+    p.description=U.label(p,686,172,378,67,"","lead",muted)
     p.actions={}
     for i=1,8 do
         p.actions[i]=U.button(p,686+(i-1)%2*194,247+math.floor((i-1)/2)*60,184,51,"",function(b)
@@ -197,10 +197,10 @@ local function build()
     p.share=U.box(p,24,88,626,408)
     for i,info in ipairs({{"Location","place"},{"Current selection","step"},{"Guide code","scope"}}) do
         local y=8+(i-1)*130
-        U.label(p.share,16,y,590,36,T(info[1]),18,muted)
-        p.share[info[2]]=U.label(p.share,16,y+39,590,75,"",17)
+        U.label(p.share,16,y,590,36,T(info[1]),"subhead",muted)
+        p.share[info[2]]=U.label(p.share,16,y+39,590,75,"","entry")
     end
-    p.hint=U.label(p,26,503,1050,33,"",15,muted)
+    p.hint=U.label(p,26,503,1050,33,"","lead",muted)
     U.rect(p,24,540,1056,45,{.012,.021,.042},"BORDER")
     p.input=U.box(p,36,540,1032,45,"EditBox")
     p.input:SetAutoFocus(false)
@@ -217,7 +217,7 @@ local function build()
         draw()
         if msg then p.note:SetText(msg) end
     end)
-    p.note=U.label(p,319,594,557,80,"",15,muted)
+    p.note=U.label(p,319,594,557,80,"","lead",muted)
     p.save=U.button(p,886,610,194,48,T("Save journal"),save)
 end
 owner=R.register("TravelJournal",{

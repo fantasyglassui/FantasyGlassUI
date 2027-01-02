@@ -83,14 +83,14 @@ end
 local function build()
     p=U.panel(1110,652)
     B.panel=p
-    F.art.heading(p,425,T("Cooldown studio"),25)
+    F.art.heading(p,425,T("Cooldown studio"),"masthead")
     p.sample=U.button(p,468,16,136,44,T("Sample"),function() read(true) end)
     p.snapshot=U.button(p,614,16,147,44,T("Snapshot"),function() read(false) end)
     p.snapshot.helpText="Read the twelve draft action slots once. No timer is a guarantee that the game will accept an action."
     p.refresh=U.button(p,771,16,138,44,T("Refresh"),function() read(B.sample) end)
     p.cancel=U.button(p,919,16,167,44,T("Cancel"),function() W.back("Layout") end)
-    U.label(p,24,86,381,48,T("Action monitor"),21)
-    p.title=U.label(p,451,86,475,48,"",17,muted)
+    U.label(p,24,86,381,48,T("Action monitor"),"banner")
+    p.title=U.label(p,451,86,475,48,"","entry",muted)
     p.sort=U.button(p,937,86,149,42,"",function() B.ending=not B.ending B.page=1 draw() end)
     p.options,p.rows={},{}
     local tips={"Controls the live cooldown text and bar. Enable the HUD and Action monitor separately.",
@@ -104,22 +104,22 @@ local function build()
             if not B.data then read(B.sample) else draw() end
         end)
         b.key,b.helpText=key,tips[i]
-        U.label(b,16,0,241,59,T(S.fields[key].label),16)
-        b.value=U.label(b,253,0,127,59,"",16,muted,"RIGHT")
+        U.label(b,16,0,241,59,T(S.fields[key].label),"copy")
+        b.value=U.label(b,253,0,127,59,"","copy",muted,"RIGHT")
         p.options[i]=b
     end
     for i=1,6 do
         local b=U.box(p,451,150+(i-1)*56,635,49)
         U.rect(b,0,0,635,49,{.014,.027,.046})
-        b.label=U.label(b,14,0,94,49,"",16)
-        b.note=U.label(b,108,0,301,33,"",15,muted)
+        b.label=U.label(b,14,0,94,49,"","copy")
+        b.note=U.label(b,108,0,301,33,"","lead",muted)
         b.track=U.rect(b,108,33,301,5,{.15,.2,.27},"BORDER")
         b.bar=U.rect(b,108,33,1,5,muted,"ARTWORK")
-        b.time=U.label(b,436,0,175,49,"",22,nil,"RIGHT")
+        b.time=U.label(b,436,0,175,49,"","feature",nil,"RIGHT")
         p.rows[i]=b
     end
     p.advance=U.button(p,450,503,165,45,"+ 1 s",function() B.offset=(B.offset+1)%71 draw() end)
-    p.page=U.label(p,708,503,172,45,"",16,muted,"CENTER")
+    p.page=U.label(p,708,503,172,45,"","copy",muted,"CENTER")
     p.next=U.button(p,918,503,168,45,T("Next"),function() B.page=B.page%math.ceil(#B.list/6)+1 draw() end)
     p.casts=U.button(p,228,503,193,45,T("Cast studio"),function()
         for _,k in ipairs(keys) do S.edit(W.hub.draft,k,B.work.values[k]) end
@@ -129,7 +129,7 @@ local function build()
         for _,k in ipairs(keys) do S.edit(W.hub.draft,k,B.work.values[k]) end
         W.open(W.hub,F.actionView)
     end)
-    U.label(p,24,563,832,62,"Sample uses fictional timers. Snapshot shows the last observation. Enable cooldown text, the action monitor and the HUD for live timers.",16,muted)
+    U.label(p,24,563,832,62,"Sample uses fictional timers. Snapshot shows the last observation. Enable cooldown text, the action monitor and the HUD for live timers.","copy",muted)
     p.review=U.previewButton(p,876,574,210,49,T("Review"),function()
         for _,k in ipairs(keys) do S.edit(W.hub.draft,k,B.work.values[k]) end
         W.back("Review")

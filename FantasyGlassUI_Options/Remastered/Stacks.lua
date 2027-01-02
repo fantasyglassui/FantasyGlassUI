@@ -114,41 +114,41 @@ local function refresh()
 end
 local function build()
     p=U.panel(1136,675) B.panel=p
-    F.art.heading(p,295,T("Stack review"),25)
+    F.art.heading(p,295,T("Stack review"),"masthead")
     p.scope=U.button(p,324,16,163,44,"",function() B.bank=not B.bank refresh() end)
     p.filter=U.button(p,497,16,193,44,"",function() B.mode=B.mode%3+1 filter() end)
     p.sort=U.button(p,700,16,142,44,"",function() B.qty=not B.qty filter() end)
     p.refresh=U.button(p,852,16,132,44,T("Refresh"),refresh)
     p.back=U.button(p,994,16,118,44,T("Back"),function() W.back("Field") end)
-    U.label(p,38,86,237,42,T("Item"),17,muted)
-    U.label(p,288,86,129,42,T("Quantity"),16,muted,"RIGHT")
-    U.label(p,420,86,110,42,T("Stacks"),16,muted,"RIGHT")
+    U.label(p,38,86,237,42,T("Item"),"entry",muted)
+    U.label(p,288,86,129,42,T("Quantity"),"copy",muted,"RIGHT")
+    U.label(p,420,86,110,42,T("Stacks"),"copy",muted,"RIGHT")
     p.rows,p.slots={},{}
     for i=1,7 do
         local b=U.button(p,24,138+(i-1)*59,522,52,"",function(self) B.selected,B.slot=self.row,1 draw() end)
-        b.name=U.label(b,14,0,266,52,"",17)
-        b.qty=U.label(b,285,0,108,52,"",17,muted,"RIGHT")
-        b.slots=U.label(b,399,0,106,52,"",17,amber,"RIGHT")
+        b.name=U.label(b,14,0,266,52,"","entry")
+        b.qty=U.label(b,285,0,108,52,"","entry",muted,"RIGHT")
+        b.slots=U.label(b,399,0,106,52,"","entry",amber,"RIGHT")
         p.rows[i]=b
     end
-    p.title=U.label(p,577,82,533,47,"",20)
-    p.summary=U.label(p,577,135,533,46,"",16,muted)
+    p.title=U.label(p,577,82,533,47,"","headline")
+    p.summary=U.label(p,577,135,533,46,"","copy",muted)
     for i=1,5 do
         local f=U.box(p,nil,nil,534,49) W.move(f,p,577,193+(i-1)*57)
         U.rect(f,0,0,534,49,{.022,.046,.076})
-        f.location=U.label(f,12,0,266,49,"",16)
-        f.qty=U.label(f,280,0,106,49,"",16,muted,"RIGHT")
-        f.variant=U.label(f,389,0,130,49,"",16,amber,"RIGHT")
+        f.location=U.label(f,12,0,266,49,"","copy")
+        f.qty=U.label(f,280,0,106,49,"","copy",muted,"RIGHT")
+        f.variant=U.label(f,389,0,130,49,"","copy",amber,"RIGHT")
         p.slots[i]=f
     end
     p.more=U.button(p,577,491,534,48,"",function() B.slot=B.slot%math.ceil(#B.selected.stacks/5)+1 draw() end)
-    p.page=U.label(p,29,563,313,38,"",16,muted)
+    p.page=U.label(p,29,563,313,38,"","copy",muted)
     p.next=U.button(p,358,558,188,47,T("Next"),function()
         B.page=B.page%math.ceil(#B.list/7)+1 B.selected,B.slot=B.list[(B.page-1)*7+1],1 draw()
     end)
     p.stock=U.button(p,577,558,261,47,T("Stock finder"),function() handoff(F.stock) end)
     p.market=U.button(p,850,558,261,47,T("Market"),function() handoff(F.market) end)
-    p.note=U.label(p,24,610,1087,55,"",15,muted)
+    p.note=U.label(p,24,610,1087,55,"","lead",muted)
 end
 owner=R.register("Stacks",{wanted=function() return W.active==B end,start=function(o)
     for _,ev in ipairs({"BAG_UPDATE","BAG_UPDATE_DELAYED","PLAYERBANKSLOTS_CHANGED","BANK_TABS_CHANGED","BANKFRAME_CLOSED","PLAYER_ENTERING_WORLD"}) do

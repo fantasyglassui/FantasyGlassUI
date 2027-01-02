@@ -118,12 +118,12 @@ end
 local function build()
     p=U.panel(1120,660)
     B.panel=p
-    F.art.heading(p,432,T("Client report"),25)
+    F.art.heading(p,432,T("Client report"),"masthead")
     p.refresh=U.button(p,453,16,170,44,T("Refresh"),function() refresh(false) end)
     p.compat=U.button(p,635,16,231,44,T("Compatibility"),function() W.open(W.hub,F.compatibility) end)
     p.runtime=U.button(p,878,16,218,44,T("Runtime report"),function() W.open(W.hub,F.runtimeView) end)
-    p.result=U.label(p,28,80,518,47,"",22)
-    p.build=U.label(p,554,80,540,47,"",16,quiet,"RIGHT")
+    p.result=U.label(p,28,80,518,47,"","feature")
+    p.build=U.label(p,554,80,540,47,"","copy",quiet,"RIGHT")
     p.stats={}
     for i,k in ipairs(fields) do
         local x=24+((i-1)%3)*362
@@ -131,19 +131,19 @@ local function build()
         local b={}
         b.bg=U.rect(p,x,y,348,75,quiet,"BORDER")
         b.line=U.rect(p,x,y,3,75,quiet,"ARTWORK")
-        b.value=U.label(p,x+235,y+8,97,59,"",23,nil,"RIGHT")
-        U.label(p,x+18,y+8,215,59,T(k),16,quiet)
+        b.value=U.label(p,x+235,y+8,97,59,"","hero",nil,"RIGHT")
+        U.label(p,x+18,y+8,215,59,T(k),"copy",quiet)
         p.stats[i]=b
     end
-    p.latest=U.label(p,29,323,407,48,"",16)
+    p.latest=U.label(p,29,323,407,48,"","copy")
     p.install=U.button(p,446,324,222,45,T("Installation review"),function() W.open(W.hub,F.installView) end)
     p.health=U.button(p,680,324,198,45,T("Module health"),function() W.open(W.hub,F.stability) end)
     p.trial=U.button(p,890,324,206,45,T("Client checks"),function() W.open(W.hub,F.clientChecks) end)
     p.coverage={}
-    for i=1,3 do p.coverage[i]=U.label(p,29+(i-1)*362,374,345,42,"",16) end
+    for i=1,3 do p.coverage[i]=U.label(p,29+(i-1)*362,374,345,42,"","copy") end
     p.rule=U.rect(p,25,421,1070,1,quiet,"ARTWORK")
-    p.status=U.label(p,29,427,1060,36,"",16,quiet)
-    U.label(p,29,464,1060,37,T("Local report only. No character names or chat."),16)
+    p.status=U.label(p,29,427,1060,36,"","copy",quiet)
+    U.label(p,29,464,1060,37,T("Local report only. No character names or chat."),"copy")
     p.well=U.rect(p,24,506,811,54,quiet,"BORDER")
     p.copy=U.box(p,38,508,779,50,"EditBox")
     p.copy:SetFontObject(GameFontHighlight)
@@ -152,7 +152,7 @@ local function build()
     p.copy:SetScript("OnEscapePressed",erase)
     p.prepare=U.button(p,848,506,248,54,T("Prepare report"),function() refresh(true) end)
     p.prepare.uiKind="primary"
-    U.label(p,29,575,1062,60,T("Press Ctrl+C to copy. Closing this window clears the text."),16,quiet)
+    U.label(p,29,575,1062,60,T("Press Ctrl+C to copy. Closing this window clears the text."),"copy",quiet)
 end
 function B.open(hub)
     if not p then build() end

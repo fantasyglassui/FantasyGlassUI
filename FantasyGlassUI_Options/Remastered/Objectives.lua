@@ -152,7 +152,7 @@ local function route()
 end
 local function build()
     p=U.panel(1120,685) B.panel=p
-    F.art.heading(p,418,T("Quest objectives"),25)
+    F.art.heading(p,418,T("Quest objectives"),"masthead")
     p.favs=U.button(p,460,16,172,44,T("Favorites"),function()
         B.only=not B.only if B.list then filter() else refresh() end
     end)
@@ -162,21 +162,21 @@ local function build()
     p.rows,p.objectives={},{}
     for i=1,6 do
         local b=U.button(p,24,92+(i-1)*75,448,67,"",function(self) B.selected,B.detail=self.row,1 draw() end)
-        b.label=U.label(b,15,2,416,34,"",17)
-        b.status=U.label(b,15,35,417,26,"",15,muted)
+        b.label=U.label(b,15,2,416,34,"","entry")
+        b.status=U.label(b,15,35,417,26,"","lead",muted)
         p.rows[i]=b
     end
-    p.title=U.label(p,507,86,589,52,"",21)
-    p.stats=U.label(p,507,138,589,36,"",15,muted)
+    p.title=U.label(p,507,86,589,52,"","banner")
+    p.stats=U.label(p,507,138,589,36,"","lead",muted)
     for i=1,4 do
         local b=U.box(p,506,187+(i-1)*84,590,77)
         U.rect(b,0,0,590,77,{.013,.031,.05})
-        b.text=U.label(b,18,1,419,64,"",16)
-        b.value=U.label(b,444,1,125,64,"",16,amber,"RIGHT")
+        b.text=U.label(b,18,1,419,64,"","copy")
+        b.value=U.label(b,444,1,125,64,"","copy",amber,"RIGHT")
         b.bar=U.rect(b,18,66,1,4,muted,"ARTWORK")
         p.objectives[i]=b
     end
-    p.page=U.label(p,24,553,86,43,"",16,muted)
+    p.page=U.label(p,24,553,86,43,"","copy",muted)
     p.next=U.button(p,132,553,148,44,T("Next"),function()
         B.page=B.page%math.ceil(#B.list/6)+1 B.selected=B.list[(B.page-1)*6+1] B.detail=1 draw()
     end)
@@ -184,7 +184,7 @@ local function build()
     p.more=U.button(p,506,553,159,44,T("More"),function() B.detail=B.detail%math.ceil(#B.lines/4)+1 draw() end)
     p.mark=U.button(p,678,553,194,44,T("Mark here"),function() local q=current() if q then W.open(W.hub,F.compass,q) end end)
     p.route=U.button(p,885,553,211,44,T("Add to route"),route)
-    p.note=U.label(p,24,600,631,77,"",16,muted)
+    p.note=U.label(p,24,600,631,77,"","copy",muted)
     p.maps=U.button(p,667,614,206,44,T("Quest maps"),function() W.open(W.hub,F.questMap) end)
     p.watch=U.button(p,885,614,211,44,T("Quest watch"),function() W.open(W.hub,F.watchView) end)
 end

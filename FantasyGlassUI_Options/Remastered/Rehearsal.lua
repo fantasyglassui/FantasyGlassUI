@@ -62,22 +62,22 @@ local function build()
     local p=U.panel(920,662)
     Scene.panel=p
     local pale={.69,.84,.99}
-    p.head=U.label(p,28,14,770,43,"",19)
+    p.head=U.label(p,28,14,770,43,"","section")
     U.button(p,790,16,102,42,T("Back"),function() finish(false) end)
-    p.counter=U.label(p,28,54,838,30,"",14,pale)
+    p.counter=U.label(p,28,54,838,30,"","label",pale)
     p.cards={}
     for n=1,6 do
         local card=F.units.card(p)
         L.place(card,p,n==2 and 498 or 28,n<=2 and 96 or 264+(n-3)*72)
         p.cards[n]=card
     end
-    p.empty=U.label(p,28,320,394,88,"",21,pale,"CENTER")
-    p.action=U.label(p,28,198,394,42,"",18)
-    p.target=U.label(p,498,198,394,42,"",18)
+    p.empty=U.label(p,28,320,394,88,"","banner",pale,"CENTER")
+    p.action=U.label(p,28,198,394,42,"","subhead")
+    p.target=U.label(p,498,198,394,42,"","subhead")
     p.timeline=U.rect(p,498,241,394,4,pale,"ARTWORK")
     U.rect(p,498,264,394,280,{.017,.034,.055},"BORDER")
-    p.title=U.label(p,520,278,350,54,"",18,pale)
-    p.copy=U.label(p,520,330,350,128,"",17)
+    p.title=U.label(p,520,278,350,54,"","subhead",pale)
+    p.copy=U.label(p,520,330,350,128,"","entry")
     U.button(p,520,476,162,46,T("Previous"),function() Scene.step=(Scene.step-2)%#script+1 draw() end)
     U.button(p,692,476,178,46,T("Next"),function() Scene.step=Scene.step%#script+1 draw() end)
     p.design=U.button(p,28,578,180,54,"Next design",function() S.next(Scene.copy,"design") draw() end)

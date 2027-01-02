@@ -187,7 +187,7 @@ end
 local function build()
     p=U.panel(948,620)
     Desk.panel=p
-    F.art.heading(p,347,"",24)
+    F.art.heading(p,347,"","poster")
     p.title=p.crestTitle
     p.ledger=U.button(p,398,16,148,40,T("Ledger"),function()
         local msg=F.command("ledger","")
@@ -206,7 +206,7 @@ local function build()
             show(tab)
         end)
     end
-    p.hint=U.label(p,24,124,884,48,"",15,{.74,.88,.98})
+    p.hint=U.label(p,24,124,884,48,"","lead",{.74,.88,.98})
     p.rows={}
     for i=1,12 do
         p.rows[i]=U.button(p,24+((i-1)%2)*266,182+math.floor((i-1)/2)*56,256,48,"",function(b)
@@ -218,8 +218,8 @@ local function build()
     end
     p.base=U.rect(p,564,182,360,328,{.016,.034,.056},"BACKGROUND")
     p.rim=Z.edge(p,564,182,360,328)
-    p.side=U.label(p,584,192,320,34,"",14,{.58,.81,.96})
-    p.readout=U.label(p,584,230,320,266,"",16)
+    p.side=U.label(p,584,192,320,34,"","label",{.58,.81,.96})
+    p.readout=U.label(p,584,230,320,266,"","copy")
     p.readout:SetJustifyV("TOP")
     p.entry=U.box(p,24,466,520,46)
     U.rect(p.entry,0,0,520,46,{.012,.024,.052})
@@ -230,7 +230,7 @@ local function build()
     local function leave(e) e:ClearFocus() end
     p.input:SetScript("OnEscapePressed",leave)
     p.input:SetScript("OnEnterPressed",leave)
-    p.pending=U.label(p,26,546,480,44,"",16)
+    p.pending=U.label(p,26,546,480,44,"","copy")
     U.button(p,564,544,166,48,T("Rehearse"),function()
         local hub=Desk.hub
         Desk.close()

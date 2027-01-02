@@ -52,7 +52,7 @@ local function example()
 end
 local function build()
     p=U.panel(1136,692) B.panel=p
-    F.art.heading(p,457,T("Reading comparison"),25)
+    F.art.heading(p,457,T("Reading comparison"),"masthead")
     U.rect(p,500,16,427,44,{.012,.027,.047})
     p.input=U.box(p,513,16,402,44,"EditBox")
     p.input:SetFontObject(GameFontHighlight) p.input:SetAutoFocus(false) p.input:SetMaxLetters(120)
@@ -69,18 +69,18 @@ local function build()
     end
     for i=1,2 do
         local x=24+(i-1)*550
-        local card={rows={},title=U.label(p,x+8,146,512,44,"",18,amber)}
+        local card={rows={},title=U.label(p,x+8,146,512,44,"","subhead",amber)}
         for j=1,3 do
             local y=194+(j-1)*115
-            local row={bg=U.rect(p,x,y,538,70,muted,"ARTWORK"),sample=U.label(p,x+15,y,508,70,"",16)}
+            local row={bg=U.rect(p,x,y,538,70,muted,"ARTWORK"),sample=U.label(p,x+15,y,508,70,"","copy")}
             if row.sample.SetWordWrap then row.sample:SetWordWrap(false) end
-            row.info=U.label(p,x+10,y+72,288,35,"",15,muted)
-            row.metric=U.label(p,x+301,y+72,226,35,"",15,muted,"RIGHT")
+            row.info=U.label(p,x+10,y+72,288,35,"","lead",muted)
+            row.metric=U.label(p,x+301,y+72,226,35,"","lead",muted,"RIGHT")
             card.rows[j]=row
         end
         p.cards[i]=card
     end
-    p.note=U.label(p,26,548,819,53,"",16,muted)
+    p.note=U.label(p,26,548,819,53,"","copy",muted)
     p.ink=U.button(p,854,549,258,46,T("Contrast review"),function() W.open(W.hub,F.ink,B.work) end)
     p.cancel=U.button(p,24,619,166,47,T("Cancel"),function() W.back("Comfort") end)
     p.inspect=U.button(p,202,619,219,47,T("Inspect"),function() stage() W.open(W.hub,F.access,"Inspect") end)

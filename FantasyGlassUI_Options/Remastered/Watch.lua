@@ -42,13 +42,13 @@ refresh=function()
 end
 local function build()
     p=U.panel(1112,680) B.panel=p
-    F.art.heading(p,305,T("Quest watch"),25)
+    F.art.heading(p,305,T("Quest watch"),"masthead")
     p.count=U.button(p,333,16,219,44,"",function() S.next(B.work,"watchCount") draw() end)
     p.filter=U.button(p,564,16,155,44,"",function() S.next(B.work,"watchFilter") draw() end)
     p.refresh=U.button(p,731,16,144,44,T("Refresh"),refresh)
     p.log=U.button(p,887,16,201,44,T("Objectives"),function() stage() W.open(W.hub,F.objectiveView) end)
     for _,x in ipairs({{"HUD",37,66},{"Favorites",116,346},{"Objective",478,399},{"Progress",902,160}}) do
-        U.label(p,x[2],81,x[3],38,T(x[1]),16,muted,x[2]==902 and "RIGHT" or "LEFT")
+        U.label(p,x[2],81,x[3],38,T(x[1]),"copy",muted,x[2]==902 and "RIGHT" or "LEFT")
     end
     p.rows={}
     for i=1,8 do
@@ -58,13 +58,13 @@ local function build()
             if not r.absent and not F.index.recheck(r) then return stale() end
             stage() W.open(W.hub,F.objectiveView,r.absent and "favorites" or tostring(r.id))
         end)
-        b.num=U.label(b,14,0,52,48,"",17,amber)
-        b.title=U.label(b,92,0,349,48,"",17)
-        b.detail=U.label(b,454,0,411,48,"",16,muted)
-        b.progress=U.label(b,878,0,161,48,"",16,amber,"RIGHT")
+        b.num=U.label(b,14,0,52,48,"","entry",amber)
+        b.title=U.label(b,92,0,349,48,"","entry")
+        b.detail=U.label(b,454,0,411,48,"","copy",muted)
+        b.progress=U.label(b,878,0,161,48,"","copy",amber,"RIGHT")
         p.rows[i]=b
     end
-    p.note=U.label(p,24,559,1064,43,"",16,muted)
+    p.note=U.label(p,24,559,1064,43,"","copy",muted)
     p.cancel=U.button(p,24,611,152,46,T("Cancel"),function() W.back("Field") end)
     p.course=U.button(p,191,611,202,46,T("Route guide"),function() stage() W.open(W.hub,F.course) end)
     p.review=U.previewButton(p,862,611,226,46,T("Review"),function() stage() W.back("Review") end)

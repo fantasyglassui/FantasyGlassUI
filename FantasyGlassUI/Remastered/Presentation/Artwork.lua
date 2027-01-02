@@ -80,10 +80,14 @@ end
 -- Fit a heading after its final width and face have been applied. Preserve
 -- the reading floor and the user's high-contrast and larger text settings.
 function A.title(label,size,s)
-    size=F.type.size(size,s)
+    local step=size
+    size=F.type.size(step,s)
     A.font(label,size,s,true)
-    if s.clean or s.largeCaption then return end
-    local floor=math.max(17,size-4)
+    -- (studio text grows with Text size) above Text size 100 a heading that does not fit may shrink back to its
+    -- size at 100, even with high contrast or large captions (which keep it from going any smaller)
+    local base=type(step)=="string" and F.type.size(step,{family=s.family,typeface=s.typeface,font=100}) or size
+    local floor=(s.clean or s.largeCaption) and base or math.min(base,math.max(17,size-4))
+    if floor>=size then return end
     while size>floor and U.clipped(label) do
         size=math.max(size-2,floor)
         A.font(label,size,s,true)

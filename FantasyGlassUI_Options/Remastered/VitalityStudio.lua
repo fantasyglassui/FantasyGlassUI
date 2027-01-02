@@ -53,7 +53,7 @@ local function stage()
 end
 local function build()
     p=U.panel(1120,704) B.panel=p
-    F.art.heading(p,394,T("Vitality studio"),25)
+    F.art.heading(p,394,T("Vitality studio"),"masthead")
     p.sample=U.button(p,418,16,133,44,T("Sample"),function() B.sample=true draw() end)
     p.live=U.button(p,561,16,144,44,T("Snapshot"),function() B.sample=false draw() end)
     p.roster=U.button(p,715,16,212,44,T("Roster health"),function() stage() W.open(W.hub,F.healthView) end)
@@ -62,19 +62,19 @@ local function build()
     for i,k in ipairs(keys) do
         local b=U.button(p,24,90+(i-1)*53,454,48,"",function(self) S.next(B.work,self.key) draw() end)
         b.key=k
-        U.label(b,12,0,242,48,k=="low" and (T("Low").."  %") or T(S.fields[k].label),16)
-        b.value=U.label(b,257,0,183,48,"",16,muted,"RIGHT")
+        U.label(b,12,0,242,48,k=="low" and (T("Low").."  %") or T(S.fields[k].label),"copy")
+        b.value=U.label(b,257,0,183,48,"","copy",muted,"RIGHT")
         p.keys[i]=b
     end
     for i,k in ipairs({"Player","Target","Party"}) do
         local y=88+(i-1)*152
-        U.label(p,514,y,155,32,T(k),17,muted)
-        p.details[i]=U.label(p,672,y,424,32,"",15,amber,"RIGHT")
+        U.label(p,514,y,155,32,T(k),"entry",muted)
+        p.details[i]=U.label(p,672,y,424,32,"","lead",amber,"RIGHT")
         local f=F.units.card(p)
         W.move(f,p,514,y+36)
         p.cards[i]=f
     end
-    p.note=U.label(p,514,548,582,71,"",16,muted)
+    p.note=U.label(p,514,548,582,71,"","copy",muted)
     p.advance=U.button(p,514,637,204,45,T("Next sample"),function() B.step=B.step%3+1 draw() end)
     p.review=U.previewButton(p,856,637,240,45,T("Review"),function() stage() W.back("Review") end)
 end

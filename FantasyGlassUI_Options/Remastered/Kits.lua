@@ -116,7 +116,7 @@ refresh=function()
 end
 local function build()
     p=U.panel(1140,704) B.panel=p
-    F.art.heading(p,425,T("Gear snapshots"),25)
+    F.art.heading(p,425,T("Gear snapshots"),"masthead")
     p.filter=U.button(p,459,16,223,44,T("Changes only"),function() B.filter=not B.filter B.page=1 draw() end)
     p.refresh=U.button(p,694,16,196,44,T("Refresh"),refresh)
     p.back=U.button(p,902,16,213,44,T("Back"),function() W.back("Field") end)
@@ -125,7 +125,7 @@ local function build()
         local b=U.button(p,24+(i-1)*183,83,175,47,"",function(self) select(self.index) end)
         b.index=i p.slots[i]=b
     end
-    p.status=U.label(p,24,138,416,48,"",16,muted)
+    p.status=U.label(p,24,138,416,48,"","copy",muted)
     U.rect(p,451,142,301,42,{.016,.031,.057})
     p.input=U.box(p,463,142,277,42,"EditBox") p.input:SetFontObject(GameFontHighlight)
     p.input:SetAutoFocus(false) p.input:SetMaxLetters(36)
@@ -133,20 +133,20 @@ local function build()
     p.save=U.button(p,762,142,171,42,"",function() write(false) end)
     p.remove=U.button(p,944,142,171,42,T("Remove"),function() write(true) end)
     p.input:SetScript("OnTextChanged",disarm)
-    for _,a in ipairs({{40,"Slot"},{208,"Saved"},{571,"Current"},{934,"Change"}}) do U.label(p,a[1],194,165,36,T(a[2]),16,muted) end
+    for _,a in ipairs({{40,"Slot"},{208,"Saved"},{571,"Current"},{934,"Change"}}) do U.label(p,a[1],194,165,36,T(a[2]),"copy",muted) end
     for i=1,7 do
         local b=U.button(p,24,234+(i-1)*50,1091,44,"",function(self)
             if not valid() then return stale() end
             W.open(W.hub,G,tostring(self.slot))
         end)
-        b.title=U.label(b,16,0,155,44,"",16)
-        b.was=U.label(b,184,0,345,44,"",16,muted)
-        b.current=U.label(b,547,0,345,44,"",16)
-        b.diff=U.label(b,910,0,165,44,"",16,amber)
+        b.title=U.label(b,16,0,155,44,"","copy")
+        b.was=U.label(b,184,0,345,44,"","copy",muted)
+        b.current=U.label(b,547,0,345,44,"","copy")
+        b.diff=U.label(b,910,0,165,44,"","copy",amber)
         p.rows[i]=b
     end
-    p.note=U.label(p,24,592,701,89,"",16,muted)
-    p.page=U.label(p,759,614,167,44,"",16)
+    p.note=U.label(p,24,592,701,89,"","copy",muted)
+    p.page=U.label(p,759,614,167,44,"","copy")
     p.next=U.button(p,931,613,184,48,T("Next"),function() B.page=B.page%math.ceil(#B.entries/7)+1 draw() end)
 end
 owner=R.register("Kits",{wanted=function() return W.active==B end,start=function(o)

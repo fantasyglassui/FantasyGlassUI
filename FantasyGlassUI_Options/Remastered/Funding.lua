@@ -90,34 +90,34 @@ refresh=function()
 end
 local function build()
     p=U.panel(1136,688) B.panel=p
-    F.art.heading(p,329,T("Project funding"),24)
+    F.art.heading(p,329,T("Project funding"),"poster")
     p.mode=U.button(p,353,16,171,44,"",function() B.mode=B.mode=="Active" and "All" or "Active" refresh() end)
     p.reserve=U.button(p,534,16,158,44,"",function() B.reserve=B.reserve%#reserves+1 refresh() end)
     p.window=U.button(p,702,16,164,44,"",function() B.window=B.window%#windows+1 refresh() end)
     p.refresh=U.button(p,876,16,114,44,T("Refresh"),refresh)
     p.back=U.button(p,1000,16,112,44,T("Back"),function() W.back("Field") end)
-    p.title=U.label(p,24,83,1076,48,"",19,muted)
-    U.label(p,39,138,267,44,T("Material"),16,muted)
-    U.label(p,331,138,88,44,T("Short"),16,muted,"RIGHT")
-    U.label(p,430,138,182,44,T("Estimated cost"),16,muted,"RIGHT")
+    p.title=U.label(p,24,83,1076,48,"","section",muted)
+    U.label(p,39,138,267,44,T("Material"),"copy",muted)
+    U.label(p,331,138,88,44,T("Short"),"copy",muted,"RIGHT")
+    U.label(p,430,138,182,44,T("Estimated cost"),"copy",muted,"RIGHT")
     p.rows={}
     for i=1,6 do
         local b=U.button(p,24,190+(i-1)*61,601,56,"",inspect)
-        b.title=U.label(b,14,0,280,56,"",16)
-        b.count=U.label(b,303,0,90,56,"",17,amber,"RIGHT")
-        b.cost=U.label(b,405,0,182,56,"",15,nil,"RIGHT")
+        b.title=U.label(b,14,0,280,56,"","copy")
+        b.count=U.label(b,303,0,90,56,"","entry",amber,"RIGHT")
+        b.cost=U.label(b,405,0,182,56,"","lead",nil,"RIGHT")
         p.rows[i]=b
     end
     U.rect(p,654,139,458,409,{.014,.025,.044})
     p.values={}
     for i,k in ipairs({"Project estimate","Balance","Reserved","Available","Funding gap"}) do
         local y=147+(i-1)*50
-        U.label(p,674,y,202,48,T(k),16,muted)
-        p.values[i]=U.label(p,855,y,234,48,"",17,i==5 and amber or nil,"RIGHT")
+        U.label(p,674,y,202,48,T(k),"copy",muted)
+        p.values[i]=U.label(p,855,y,234,48,"","entry",i==5 and amber or nil,"RIGHT")
     end
     U.rect(p,676,409,411,7,{.08,.14,.23},"BORDER")
     p.fill=U.rect(p,676,409,1,7,amber,"ARTWORK")
-    p.pace=U.label(p,676,430,411,99,"",18,amber)
+    p.pace=U.label(p,676,430,411,99,"","subhead",amber)
     p.page=U.button(p,24,566,190,46,"",function()
         B.page=B.page%math.ceil(#B.view.rows/6)+1 draw()
     end)
@@ -125,7 +125,7 @@ local function build()
         W.open(W.hub,F.budgetBook,B.mode=="All" and "all" or nil)
     end)
     p.runs=U.button(p,654,566,458,46,T("Session history"),function() W.open(W.hub,F.runView) end)
-    p.note=U.label(p,24,620,1088,53,"",16,muted)
+    p.note=U.label(p,24,620,1088,53,"","copy",muted)
 end
 owner=R.register("FundingView",{wanted=function() return W.active==B end,start=function(o)
     for _,ev in ipairs({"@ledger","@projects","BAG_UPDATE","BAG_UPDATE_DELAYED","PLAYER_MONEY","PLAYER_ENTERING_WORLD","BANKFRAME_CLOSED","MERCHANT_CLOSED"}) do

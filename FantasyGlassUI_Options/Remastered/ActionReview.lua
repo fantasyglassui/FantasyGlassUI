@@ -66,12 +66,12 @@ end
 local function build()
     p=U.panel(1090,672)
     B.panel=p
-    F.art.heading(p,400,T("Action review"),25)
+    F.art.heading(p,400,T("Action review"),"masthead")
     p.sample=U.button(p,448,15,144,45,T("Sample"),function() B.sample=true draw() end)
     p.snapshot=U.button(p,602,15,148,45,T("Snapshot"),function() B.sample=false draw() end)
     p.refresh=U.button(p,760,15,148,45,T("Refresh"),draw)
     p.cancel=U.button(p,918,15,148,45,T("Cancel"),function() W.back("Layout") end)
-    p.title=U.label(p,25,80,430,46,"",18,muted)
+    p.title=U.label(p,25,80,430,46,"","subhead",muted)
     p.source=U.button(p,448,80,204,46,"",function() S.next(B.work,"actionSource") B.sample=false draw() end)
     p.page=U.button(p,662,80,194,46,"",function()
         if B.work.values.actionSource=="Fixed" then S.next(B.work,"actionPage") B.sample=false draw() end
@@ -84,18 +84,18 @@ local function build()
             if not B.stale then selectRow(index) end
         end)
         b.caption:SetHeight(31)
-        b.label=U.label(b,8,29,237,35,"",17,muted,"CENTER")
+        b.label=U.label(b,8,29,237,35,"","entry",muted,"CENTER")
         p.slots[i]=b
     end
     p.summary=U.rect(p,24,399,1042,128,{.01,.024,.045})
     p.rule=U.rect(p,24,399,1042,1,muted,"ARTWORK")
-    p.headingText=U.label(p,44,404,1000,42,"",19)
+    p.headingText=U.label(p,44,404,1000,42,"","section")
     for i,k in ipairs({"Usability","Target range","Charges","Cooldown","Count"}) do
         local x=44+(i-1)*205
-        U.label(p,x,448,194,30,T(k),15,muted)
-        p.values[i]=U.label(p,x,477,194,39,"",17)
+        U.label(p,x,448,194,30,T(k),"lead",muted)
+        p.values[i]=U.label(p,x,477,194,39,"","entry")
     end
-    p.note=U.label(p,26,530,1040,55,"",15,muted)
+    p.note=U.label(p,26,530,1040,55,"","lead",muted)
     p.detail=U.button(p,24,599,277,48,"",function() S.next(B.work,"actionDetails") draw() end)
     p.timers=U.button(p,319,599,230,48,T("Cooldown studio"),function()
         W.hub.draft.values=B.work.values W.open(W.hub,F.cooldownView)

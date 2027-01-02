@@ -94,13 +94,13 @@ draw=function()
 end
 local function build()
     p=U.panel(1144,714) B.panel=p
-    F.art.heading(p,336,T("Frame presets"),25)
+    F.art.heading(p,336,T("Frame presets"),"masthead")
     p.scope=U.button(p,353,16,151,44,"",function() B.scope=B.scope=="units" and "groups" or "units" draft() end)
     p.draft=U.button(p,516,16,137,44,T("Draft"),draft)
     p.library=U.button(p,665,16,197,44,"",browse)
     p.all=U.button(p,874,16,246,44,"",function() for _,k in ipairs(B.diff) do B.selected[k]=not B.all end draw() end)
-    p.title=U.label(p,24,76,781,42,"",18)
-    p.count=U.label(p,820,76,300,42,"",17,amber,"RIGHT")
+    p.title=U.label(p,24,76,781,42,"","subhead")
+    p.count=U.label(p,820,76,300,42,"","entry",amber,"RIGHT")
     U.rect(p,24,124,786,45,{.01,.02,.04})
     p.input=U.box(p,35,124,763,45,"EditBox")
     p.input:SetMaxLetters(256) p.input:SetFontObject(GameFontHighlight) p.input:SetAutoFocus(false)
@@ -111,21 +111,21 @@ local function build()
     p.copy=U.button(p,977,124,143,45,T("Copy"),function()
         if current() then p.input:SetFocus() p.input:HighlightText() p.info:SetText("Use Ctrl+C to copy the full code. Nothing is sent.") end
     end)
-    for i,k in ipairs({"Setting","Draft","Preset","Action"}) do U.label(p,40+(i-1)*284,178,231,35,T(k),16,muted) end
+    for i,k in ipairs({"Setting","Draft","Preset","Action"}) do U.label(p,40+(i-1)*284,178,231,35,T(k),"copy",muted) end
     p.rows={}
     for i=1,6 do
         local b=U.button(p,24,218+(i-1)*51,1096,45,"",function(self) B.selected[self.key]=not B.selected[self.key] draw() end)
-        for j,k in ipairs({"label","from","to","state"}) do b[k]=U.label(b,16+(j-1)*284,0,j==4 and 204 or 266,45,"",16,j==3 and amber or nil) end
+        for j,k in ipairs({"label","from","to","state"}) do b[k]=U.label(b,16+(j-1)*284,0,j==4 and 204 or 266,45,"","copy",j==3 and amber or nil) end
         p.rows[i]=b
     end
-    p.empty=U.label(p,49,258,1028,167,"This preset matches the current draft. Choose Library to cycle saved presets, or paste a code and choose Inspect to compare its fields.",18,muted,"CENTER")
+    p.empty=U.label(p,49,258,1028,167,"This preset matches the current draft. Choose Library to cycle saved presets, or paste a code and choose Inspect to compare its fields.","subhead",muted,"CENTER")
     U.rect(p,24,539,344,46,{.01,.02,.04})
     p.name=U.box(p,36,539,320,46,"EditBox")
     p.name:SetMaxLetters(64) p.name:SetFontObject(GameFontHighlight) p.name:SetAutoFocus(false)
     p.name:SetScript("OnEscapePressed",function(self) self:ClearFocus() end)
     p.save=U.button(p,380,539,199,46,T("Save as new"),save)
     p.more=U.button(p,922,539,198,46,"",function() B.page=B.page%math.ceil(#B.diff/6)+1 draw() end)
-    p.info=U.label(p,24,594,1078,45,"",15,muted)
+    p.info=U.label(p,24,594,1078,45,"","lead",muted)
     p.cancel=U.button(p,24,649,169,44,T("Cancel"),function() W.back("Studio") end)
     p.review=U.button(p,897,649,223,44,T("Review"),function()
         if not current() then return end

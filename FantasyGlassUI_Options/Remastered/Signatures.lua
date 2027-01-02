@@ -25,7 +25,7 @@ draw=function()
         U.decorate(b,style)
         b:highlight(v.design==b.design)
         b.name:SetTextColor(unpack(style.light))
-        A.font(b.name,21,style,true)
+        A.font(b.name,"banner",style,true)
         A.layer(b,"skyline",not style.clean and not style.solid and style.path.."splash",1,1,338,125,.33)
         A.layer(b,"badge",style.rims and v.headerArt and style.path.."crest",10,7,65,65,1,"ARTWORK")
         A.layer(b,"linework",style.filigree,12,74,316,42,v.lineArt=="Ornate" and 1 or .78,"ARTWORK")
@@ -38,7 +38,7 @@ end
 local function build()
     p=U.panel(1096,660)
     B.panel=p
-    A.heading(p,365,T("Signature trim"),25)
+    A.heading(p,365,T("Signature trim"),"masthead")
     p.options,p.tiles={},{}
     for i,k in ipairs(keys) do
         local key=k
@@ -47,11 +47,11 @@ local function build()
     for i,name in ipairs(S.fields.design.choices) do
         local b=U.button(p,24+(i-1)%3*354,99+math.floor((i-1)/3)*142,340,128,"",choose)
         b.design=name
-        b.name=U.label(b,85,7,248,38,name,21)
-        b.family=U.label(b,86,41,245,29,"",15,muted)
+        b.name=U.label(b,85,7,248,38,name,"banner")
+        b.family=U.label(b,86,41,245,29,"","lead",muted)
         p.tiles[i]=b
     end
-    p.note=U.label(p,24,521,1048,52,"",17)
+    p.note=U.label(p,24,521,1048,52,"","entry")
     p.back=U.button(p,24,588,166,46,T("Cancel"),function() W.back("Studio") end)
     p.reset=U.button(p,200,588,211,46,T("Reset preview"),function() B.work=F.copy(W.hub.draft) draw() end)
     p.showcase=U.button(p,424,588,240,46,T("Design preview"),function() W.open(W.hub,F.showcase,B.work) end)

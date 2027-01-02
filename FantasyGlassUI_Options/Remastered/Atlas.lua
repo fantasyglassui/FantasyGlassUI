@@ -150,13 +150,13 @@ end
 local function build()
     p=U.panel(962,678)
     A.panel=p
-    F.art.heading(p,259,T("Navigation"),22)
+    F.art.heading(p,259,T("Navigation"),"feature")
     p.journal=U.button(p,285,16,156,42,T("Travel journal"),function() W.open(W.hub,F.journey,"Places") end)
     p.compass=U.button(p,570,16,123,42,T("Compass"),function() W.open(W.hub,F.compass) end)
     p.home=U.button(p,451,16,110,42,T("My map"),function() A.home=not A.home draw() end)
     p.refresh=U.button(p,702,16,111,42,T("Refresh"),draw)
     p.back=U.button(p,822,16,116,42,T("Back"),function() W.back("Field") end)
-    p.map=U.label(p,24,74,440,34,"",16)
+    p.map=U.label(p,24,74,440,34,"","copy")
     local c=U.box(p,24,116,440,360)
     p.chart=c
     U.rect(c,0,0,440,360,{.01,.026,.052})
@@ -167,16 +167,16 @@ local function build()
     p.dots,p.labels,p.legs={},{},{}
     for i=1,80 do
         p.dots[i]=U.rect(c,0,0,6,6,{.48,.7,.84},"ARTWORK")
-        p.labels[i]=U.label(c,0,0,32,20,"",13,{.84,.92,1})
+        p.labels[i]=U.label(c,0,0,32,20,"","small",{.84,.92,1})
     end
     p.chosen=W.art(c,"ring",0,0,26,26,{1,1,1})
     p.goal=W.art(c,"gem_diamond",0,0,20,20,{1,.74,.28})
     p.here=U.rect(c,0,0,8,8,{.29,1,.87},"OVERLAY")
-    U.label(p,24,480,440,46,"Square   You       Diamond   Pin       Ring   Selection",15)
-    U.label(p,496,76,430,30,T("Position"),16,{.61,.86,1})
-    p.location=U.label(p,496,110,432,112,"",16)
-    U.label(p,496,222,430,32,T("Journal"),16,{.61,.86,1})
-    p.step=U.label(p,496,254,432,78,"",16)
+    U.label(p,24,480,440,46,"Square   You       Diamond   Pin       Ring   Selection","lead")
+    U.label(p,496,76,430,30,T("Position"),"copy",{.61,.86,1})
+    p.location=U.label(p,496,110,432,112,"","copy")
+    U.label(p,496,222,430,32,T("Journal"),"copy",{.61,.86,1})
+    p.step=U.label(p,496,254,432,78,"","copy")
     p.mode=U.button(p,496,322,202,40,"",function()
         A.mode=A.mode=="Planner" and "Places" or "Planner"
         A.index,A.home=1,false
@@ -187,7 +187,7 @@ local function build()
         if list and A.selected and same(list[A.index],A.selected) then W.open(W.hub,F.journey,F.copy(A.selected))
         else draw() p.tip:SetText(T("Route changed. Review the latest stop.")) end
     end)
-    p.detail=U.label(p,496,366,432,84,"",16)
+    p.detail=U.label(p,496,366,432,84,"","copy")
     p.previous=U.button(p,496,464,126,48,T("Previous"),function() A.index=A.index-1 draw() end)
     p.next=U.button(p,632,464,118,48,T("Next"),function() A.index=A.index+1 draw() end)
     p.pin=U.button(p,760,464,172,48,T("Use as pin"),pin)
@@ -209,7 +209,7 @@ local function build()
         end)
     end
     p.review=U.button(p,744,602,188,48,T("Review"),function() W.back("Review") end)
-    p.tip=U.label(p,212,526,720,60,"",15,{.72,.9,1})
+    p.tip=U.label(p,212,526,720,60,"","lead",{.72,.9,1})
 end
 owner=F.runtime.register("MapView",{
     wanted=function() return W.active==A end,

@@ -39,30 +39,30 @@ local function change(self,mouse)
 end
 local function build()
     p=U.panel(1136,690) B.panel=p
-    F.art.heading(p,378,T("Resource thresholds"),25)
+    F.art.heading(p,378,T("Resource thresholds"),"masthead")
     p.thresholdRule=U.button(p,401,16,162,44,"",change) p.thresholdRule.key="pointRule"
     p.shape=U.button(p,573,16,154,44,"",change) p.shape.key="pointShape"
     p.reverse=U.button(p,737,16,144,44,T("Reverse fill"),change) p.reverse.key="pointReverse"
     p.enabled=U.button(p,891,16,221,44,"",change) p.enabled.key="resources"
-    U.label(p,30,81,149,44,T("Resource"),16,muted)
-    U.label(p,160,81,213,44,T("Threshold"),16,muted,"CENTER")
-    U.label(p,406,81,493,44,T("Sample"),17,muted)
-    U.label(p,928,81,170,44,T("Status"),16,muted,"RIGHT")
+    U.label(p,30,81,149,44,T("Resource"),"copy",muted)
+    U.label(p,160,81,213,44,T("Threshold"),"copy",muted,"CENTER")
+    U.label(p,406,81,493,44,T("Sample"),"entry",muted)
+    U.label(p,928,81,170,44,T("Status"),"copy",muted,"RIGHT")
     p.rows={}
     for i,t in ipairs(kinds) do
         local y=133+(i-1)*69
         local r={}
         U.rect(p,24,y,1088,60,{.013,.029,.051},"BORDER")
-        U.label(p,36,y,116,60,T(t[1]),17)
+        U.label(p,36,y,116,60,T(t[1]),"entry")
         r.less=U.button(p,161,y+7,46,46,"-",change) r.less.delta=-1
         r.goal=U.button(p,214,y+7,98,46,"",change) r.goal:RegisterForClicks("LeftButtonUp","RightButtonUp")
         r.plus=U.button(p,319,y+7,46,46,"+",change)
         r.less.key,r.goal.key,r.plus.key="goal"..t[1],"goal"..t[1],"goal"..t[1]
         r.strip=M.pointStrip(p,536,46) W.move(r.strip,p,397,y+7)
-        r.state=U.label(p,937,y,159,60,"",15,amber,"RIGHT")
+        r.state=U.label(p,937,y,159,60,"","lead",amber,"RIGHT")
         p.rows[i]=r
     end
-    p.note=U.label(p,24,546,1088,56,"",16,muted)
+    p.note=U.label(p,24,546,1088,56,"","copy",muted)
     p.cancel=U.button(p,24,617,138,48,T("Cancel"),function() W.back("Layout") end)
     p.advance=U.button(p,174,617,180,48,T("Next sample"),function() B.step=(B.step+1)%210 draw() end)
     p.reset=U.button(p,366,617,166,48,T("Reset"),function() B.work=F.copy(W.hub.draft) draw() end)

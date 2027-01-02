@@ -56,26 +56,26 @@ local function retry()
 end
 local function build()
     p=U.panel(1148,689) B.panel=p
-    F.art.heading(p,361,T("Module health"),25)
+    F.art.heading(p,361,T("Module health"),"masthead")
     p.filter=U.button(p,381,16,167,44,"",function() B.mode=B.mode%4+1 filter() end)
     p.compat=U.button(p,559,16,173,44,T("Compatibility"),function() W.open(W.hub,F.compatibility) end)
     p.profile=U.button(p,743,16,119,44,T("Profiler"),function() W.open(W.hub,F.profileView) end)
     p.refresh=U.button(p,873,16,133,44,T("Refresh"),refresh)
     p.back=U.button(p,1017,16,107,44,T("Back"),function() W.back("Home") end)
-    p.summary=U.label(p,24,80,1100,42,"",20)
+    p.summary=U.label(p,24,80,1100,42,"","headline")
     local cols={{"Owner",14,219},{"State",242,141},{"Starts",390,79},{"Failures",481,99},{"Listeners",589,121},{"Events",724,129},{"Pending",868,111},{"Wait",992,91}}
-    for i,c in ipairs(cols) do U.label(p,24+c[2],130,c[3],33,T(c[1]),15,muted,i>2 and "RIGHT" or "LEFT") end
+    for i,c in ipairs(cols) do U.label(p,24+c[2],130,c[3],33,T(c[1]),"lead",muted,i>2 and "RIGHT" or "LEFT") end
     p.rows={}
     for i=1,7 do
         local b=U.button(p,24,171+(i-1)*53,1100,46,"",function(self) B.selected=self.item draw() end)
         b.cells={}
-        for j,c in ipairs(cols) do b.cells[j]=U.label(b,c[2],0,c[3],46,"",16,j==4 and amber or nil,j>2 and "RIGHT" or "LEFT") end
+        for j,c in ipairs(cols) do b.cells[j]=U.label(b,c[2],0,c[3],46,"","copy",j==4 and amber or nil,j>2 and "RIGHT" or "LEFT") end
         p.rows[i]=b
     end
-    p.note=U.label(p,24,548,1100,47,"",16,muted)
+    p.note=U.label(p,24,548,1100,47,"","copy",muted)
     local function step(n) B.page=B.page+n B.selected=B.rows[(B.page-1)*7+1] draw() end
     p.prev=U.button(p,24,609,158,47,T("Previous"),function() step(-1) end)
-    p.page=U.label(p,198,609,107,47,"",16,nil,"CENTER")
+    p.page=U.label(p,198,609,107,47,"","copy",nil,"CENTER")
     p.next=U.button(p,322,609,153,47,T("Next"),function() step(1) end)
     p.retry=U.button(p,889,609,235,47,T("Retry"),retry)
 end

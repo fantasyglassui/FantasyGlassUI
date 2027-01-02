@@ -66,13 +66,13 @@ read=function(useSample)
 end
 local function build()
     p=U.panel(1100,662) B.panel=p
-    F.art.heading(p,432,T("Cast studio"),26)
+    F.art.heading(p,432,T("Cast studio"),"marquee")
     p.sample=U.button(p,457,16,146,44,T("Sample"),function() read(true) end)
     p.live=U.button(p,614,16,144,44,T("Snapshot"),function() read(false) end)
     p.refresh=U.button(p,769,16,145,44,T("Refresh"),function() read(B.sample) end)
     p.back=U.button(p,925,16,151,44,T("Cancel"),function() W.back("Layout") end)
-    U.label(p,24,84,365,42,T("Cast bars"),21)
-    p.summary=U.label(p,445,84,388,42,"",18,muted)
+    U.label(p,24,84,365,42,T("Cast bars"),"banner")
+    p.summary=U.label(p,445,84,388,42,"","subhead",muted)
     p.advance=U.button(p,908,84,168,42,"+ 0.25 s",function() B.now=(B.now+.25)%4.25 draw() end)
     p.meters,p.empty,p.options={},{},{}
     local tips={"Natural fills a normal cast and drains a channel. Elapsed fills both. Remaining drains both.",
@@ -87,23 +87,23 @@ local function build()
             if not B.sample and self.key=="castLatency" then read(false) else draw() end
         end)
         b.key,b.helpText=k,tips[i]
-        U.label(b,14,0,205,56,T(S.fields[k].label),16)
-        b.value=U.label(b,223,0,146,56,"",16,muted,"RIGHT")
+        U.label(b,14,0,205,56,T(S.fields[k].label),"copy")
+        b.value=U.label(b,223,0,146,56,"","copy",muted,"RIGHT")
         p.options[i]=b
     end
     for i,title in ipairs({"Player","Target","Focus","Pet"}) do
         local y=141+(i-1)*97
-        U.label(p,446,y,610,30,T(title),15,muted)
-        p.empty[i]=U.label(p,448,y+34,592,48,"No current reading",16,muted)
+        U.label(p,446,y,610,30,T(title),"lead",muted)
+        p.empty[i]=U.label(p,448,y+34,592,48,"No current reading","copy",muted)
         local m=U.box(p,445,y+33,631,53)
         U.rect(m,0,0,631,53,{.015,.028,.052})
-        m.caption=U.label(m,16,0,375,46,"",18)
-        m.note=U.label(m,393,0,218,46,"",17,amber,"RIGHT")
+        m.caption=U.label(m,16,0,375,46,"","subhead")
+        m.note=U.label(m,393,0,218,46,"","entry",amber,"RIGHT")
         m.progress=U.rect(m,0,47,1,6,muted,"ARTWORK")
         E.track(m)
         p.meters[i]=m
     end
-    p.message=U.label(p,24,531,1052,42,"",16,muted)
+    p.message=U.label(p,24,531,1052,42,"","copy",muted)
     p.watch=U.button(p,24,587,198,50,T("Cast watch"),function()
         for _,k in ipairs(options) do S.edit(W.hub.draft,k,B.draft.values[k]) end
         W.open(W.hub,F.castWatch)

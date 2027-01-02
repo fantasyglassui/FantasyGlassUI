@@ -32,8 +32,8 @@ local function option(p,view,k,x,y,w,h)
     end)
     if b.RegisterForClicks then b:RegisterForClicks("LeftButtonUp","RightButtonUp") end
     b.key=k
-    b.label=U.label(b,12,1,w-24,26,T(S.fields[k].label),14)
-    b.value=U.label(b,12,25,w-24,h-28,"",17)
+    b.label=U.label(b,12,1,w-24,26,T(S.fields[k].label),"label")
+    b.value=U.label(b,12,25,w-24,h-28,"","entry")
     p.options[#p.options+1]=b
 end
 local function updateOptions(p,view,s)
@@ -52,7 +52,7 @@ local function rowTheme(b,s,selected)
     U.decorate(b,s)
     b:highlight(selected)
     b.name:SetTextColor(unpack(selected and s.activeInk or s.title))
-    A.font(b.name,17,s,true)
+    A.font(b.name,"entry",s,true)
     b.helpText=T(s.family).."   /   "..T(b.design)..(selected and "   /   "..T("Selected") or "")
 end
 local function choose(view,b)
@@ -62,29 +62,29 @@ end
 local function build()
     local p=U.panel(1136,688)
     B.panel=p
-    A.heading(p,475,T("Design preview"),25)
+    A.heading(p,475,T("Design preview"),"masthead")
     p.rows,p.options={},{}
-    p.family=U.label(p,503,14,603,45,"",19,nil,"RIGHT")
+    p.family=U.label(p,503,14,603,45,"","section",nil,"RIGHT")
     for i,name in ipairs(S.fields.design.choices) do
         local y=86+(i-1)*56+math.floor((i-1)/3)*10
         local b=U.button(p,24,y,274,51,"",function(self) choose(B,self) end)
         b.design=name
-        b.name=U.label(b,52,0,195,49,T(name),17)
-        b.index=U.label(b,6,0,39,49,string.format("%02d",i),14,nil,"CENTER")
-        b.check=U.label(b,247,0,21,49,"",18,nil,"CENTER")
+        b.name=U.label(b,52,0,195,49,T(name),"entry")
+        b.index=U.label(b,6,0,39,49,string.format("%02d",i),"label",nil,"CENTER")
+        b.check=U.label(b,247,0,21,49,"","subhead",nil,"CENTER")
         p.rows[i]=b
     end
     p.plate=U.rect(p,315,86,541,508,{0,0,0})
     p.rule=U.rect(p,315,86,541,2,{1,1,1},"BORDER")
-    p.name=U.label(p,332,100,507,48,"",32,nil,"CENTER")
-    p.mode=U.label(p,326,148,519,32,"",16,nil,"CENTER")
-    p.noArt=U.label(p,344,213,483,147,"",19,nil,"CENTER")
-    p.sample=U.label(p,350,403,471,32,T("Sample unit"),15,nil,"CENTER")
+    p.name=U.label(p,332,100,507,48,"","showcase",nil,"CENTER")
+    p.mode=U.label(p,326,148,519,32,"","copy",nil,"CENTER")
+    p.noArt=U.label(p,344,213,483,147,"","section",nil,"CENTER")
+    p.sample=U.label(p,350,403,471,32,T("Sample unit"),"lead",nil,"CENTER")
     p.box=U.box(p,358,441,455,103)
     p.card=F.units.card(p.box)
     p.card.previewMira=true
     W.move(p.card,p.box,0,0)
-    p.frame=U.label(p,325,548,521,38,"",16,nil,"CENTER")
+    p.frame=U.label(p,325,548,521,38,"","copy",nil,"CENTER")
     for i,key in ipairs({"quality","finish","portraitTrim","motion","contrast","plain","controlSize"}) do
         option(p,B,key,873,86+(i-1)*74,238,64)
     end
@@ -137,31 +137,31 @@ end
 local function buildInk()
     local p=U.panel(1136,688)
     I.panel=p
-    A.heading(p,468,T("Contrast review"),25)
+    A.heading(p,468,T("Contrast review"),"masthead")
     p.options,p.rows={},{}
-    p.goal=U.label(p,494,14,611,45,"",17,nil,"RIGHT")
-    U.label(p,36,80,196,45,T("Visual design"),16)
-    for i,label in ipairs(columns) do U.label(p,231+119*(i-1),76,117,54,T(label),15,nil,"CENTER") end
+    p.goal=U.label(p,494,14,611,45,"","entry",nil,"RIGHT")
+    U.label(p,36,80,196,45,T("Visual design"),"copy")
+    for i,label in ipairs(columns) do U.label(p,231+119*(i-1),76,117,54,T(label),"lead",nil,"CENTER") end
     for i,name in ipairs(S.fields.design.choices) do
         local b=U.button(p,24,132+(i-1)*50,684,46,"",function(self) choose(I,self) end)
         b.design=name b.cells={}
-        b.name=U.label(b,13,0,187,45,T(name),17)
+        b.name=U.label(b,13,0,187,45,T(name),"entry")
         for j=1,4 do
             local x=207+(j-1)*119
-            b.cells[j]={bg=U.rect(b,x,3,114,39,{0,0,0},"BORDER"),text=U.label(b,x,3,114,39,"",16,nil,"CENTER")}
+            b.cells[j]={bg=U.rect(b,x,3,114,39,{0,0,0},"BORDER"),text=U.label(b,x,3,114,39,"","copy",nil,"CENTER")}
         end
         p.rows[i]=b
     end
     p.surface=U.rect(p,727,90,384,216,{0,0,0},"BORDER")
-    p.name=U.label(p,743,99,352,44,"",23)
-    p.sample=U.label(p,743,149,352,54,T("Current objective complete"),18)
+    p.name=U.label(p,743,99,352,44,"","hero")
+    p.sample=U.label(p,743,149,352,54,T("Current objective complete"),"subhead")
     if p.sample.SetWordWrap then p.sample:SetWordWrap(false) end
-    p.font=U.label(p,743,207,352,44,"",15)
-    p.fit=U.label(p,743,254,352,42,"",16)
+    p.font=U.label(p,743,207,352,44,"","lead")
+    p.fit=U.label(p,743,254,352,42,"","copy")
     for i,key in ipairs({"typeface","font","contrast","panelShade"}) do
         option(p,I,key,727+(i-1)%2*196,319+math.floor((i-1)/2)*77,188,68)
     end
-    p.note=U.label(p,734,478,366,111,T("Solid colours only. Check text fit in the game."),16)
+    p.note=U.label(p,734,478,366,111,T("Solid colours only. Check text fit in the game."),"copy")
     footer(p,I,B,"Design preview")
     p:SetScript("OnShow",measure)
 end

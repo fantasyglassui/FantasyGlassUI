@@ -107,7 +107,7 @@ local function refresh()
 end
 local function build()
     p=U.panel(1124,671) B.panel=p
-    F.art.heading(p,408,T("Bundle comparison"),24)
+    F.art.heading(p,408,T("Bundle comparison"),"poster")
     U.rect(p,430,15,276,45,{.02,.04,.06})
     p.input=U.box(p,442,15,252,45,"EditBox")
     p.input:SetFontObject(GameFontHighlight) p.input:SetAutoFocus(false) p.input:SetMaxLetters(32)
@@ -116,28 +116,28 @@ local function build()
     p.input:SetScript("OnTextChanged",function() clear("Select Refresh to compare the new quantity.") end)
     p.refresh=U.button(p,717,16,182,44,T("Refresh"),refresh)
     p.back=U.button(p,910,16,190,44,T("Back"),function() W.back("Field") end)
-    p.label=U.label(p,25,82,524,53,"",19)
-    p.title=U.label(p,586,82,512,53,"",19)
-    U.label(p,40,143,97,37,T("Row"),15,muted)
-    U.label(p,132,143,249,37,T("Units / copper"),15,muted)
-    U.label(p,386,143,146,37,T("Total"),15,muted,"RIGHT")
+    p.label=U.label(p,25,82,524,53,"","section")
+    p.title=U.label(p,586,82,512,53,"","section")
+    U.label(p,40,143,97,37,T("Row"),"lead",muted)
+    U.label(p,132,143,249,37,T("Units / copper"),"lead",muted)
+    U.label(p,386,143,146,37,T("Total"),"lead",muted,"RIGHT")
     p.rows={}
     for i=1,6 do
         local b=U.button(p,24,186+(i-1)*56,525,49,"",function(self) B.selected=self.row draw() end)
-        b.rowID=U.label(b,16,0,90,49,"",17)
-        b.cost=U.label(b,108,0,245,49,"",16,muted)
-        b.total=U.label(b,355,0,153,49,"",17,amber,"RIGHT") p.rows[i]=b
+        b.rowID=U.label(b,16,0,90,49,"","entry")
+        b.cost=U.label(b,108,0,245,49,"","copy",muted)
+        b.total=U.label(b,355,0,153,49,"","entry",amber,"RIGHT") p.rows[i]=b
     end
-    p.detail=U.label(p,586,137,513,77,"",17)
+    p.detail=U.label(p,586,137,513,77,"","entry")
     p.mode=U.button(p,586,236,513,46,"",function()
         B.limited=not B.limited
         p.mode.caption:SetText(T("Same link").."   /   "..T(B.limited and "Include limited stock" or "Unlimited"))
         if B.selected then draw() end
     end)
     U.rect(p,586,295,513,111,{.014,.034,.054})
-    p.plan=U.label(p,603,299,478,102,"",17)
-    p.price=U.label(p,586,418,513,48,"",19,amber)
-    p.money=U.label(p,586,472,513,41,"",17)
+    p.plan=U.label(p,603,299,478,102,"","entry")
+    p.price=U.label(p,586,418,513,48,"","section",amber)
+    p.money=U.label(p,586,472,513,41,"","entry")
     p.next=U.button(p,24,537,525,48,T("Next"),function()
         B.page=B.page%math.ceil(#B.items/6)+1 B.selected=B.items[6*(B.page-1)+1] draw()
     end)
@@ -147,7 +147,7 @@ local function build()
         if not count or count+B.qty>1e8 then p.note:SetText("Current holdings unavailable for a total goal.") return end
         W.open(W.hub,F.market,B.id.." "..(count+B.qty))
     end)
-    p.note=U.label(p,24,597,1074,57,"",16,muted)
+    p.note=U.label(p,24,597,1074,57,"","copy",muted)
 end
 owner=R.register("Offers",{wanted=function() return W.active==B end,start=function(o)
     for _,ev in ipairs({"MERCHANT_SHOW","MERCHANT_CLOSED","MERCHANT_UPDATE","PLAYER_ENTERING_WORLD"}) do R.on(o,ev,stale) end
