@@ -167,6 +167,7 @@ local function reset(cell)
     cell.finish=nil
     cell.pin:Hide() cell.badge:Hide() cell.rank:Hide() cell.rank:SetText("")
     cell.icon:SetTexture(nil)
+    cell.kind=nil
     cell.time:SetText("")
     cell.count:SetText("")
 end
@@ -220,6 +221,7 @@ local function create(parent)
         b.icon=b:CreateTexture(nil,"ARTWORK")
         b.icon:SetSize(28,28)
         L.place(b.icon,b,6,1)
+        b.icon:SetTexCoord(.08,.92,.08,.92)   -- (17.0 in Fantasy Glass UI: icons that match, the raw square's edge cropped)
         b.pin=U.rect(b,1,2,3,25,{1,.83,.33},"OVERLAY")
         b.pin:Hide()
         b.badge=U.rect(b,4,0,14,15,{.01,.02,.04},"OVERLAY") b.badge:Hide()
@@ -271,9 +273,10 @@ function M.scan(unit,v,examples,all)
             local rank=ranks and ranks[id]
             if priority~="Only" or rank then
                 local name=all and field(r,"name")
+                local kind=field(r,"dispelName")   -- (a readable kind only: its border's meaning colour)
                 records[#records+1]={index=i,icon=icon,spell=id,own=mine,stacks=count,rank=rank,
                     finish=timed and expires or nil,pinned=id~=nil and id==v.auraPin,
-                    name=F.clean(name,128) and name or nil}
+                    name=F.clean(name,128) and name or nil,kind=F.clean(kind,32) and kind or nil}
                 if simple and not all and #records==limit then break end
             end
         end
@@ -297,6 +300,34 @@ function M.timer(left,v)
     local value=n>=60 and v.auraClock=="Auto" and math.ceil(n/60).."m" or n>9999 and "9999+" or tostring(n)
     return (urgent and "!" or "")..value
 end
+-- (17.0 in Fantasy Glass UI: icons that match) An aura's border: the design's aura ring (auraTrim, with rims), or a
+-- thin edge in the design's accent round the icon; a debuff of a known kind in its meaning colour (colour vision).
+local white={1,1,1}
+function M.border(cell,s,ink)
+    if cell.trim and cell.trim:IsShown() then
+        local c=ink or white
+        cell.trim:SetVertexColor(c[1],c[2],c[3],1)
+    end
+    if cell.edge17 then for _,e in ipairs(cell.edge17) do U.paint(e,ink or s.accent,ink and 1 or .6) end end
+end
+function M.edge(cell,s,shown)
+    if not shown then
+        if cell.edge17 then for _,e in ipairs(cell.edge17) do e:Hide() end end
+        return
+    end
+    if not cell.edge17 then
+        cell.edge17={U.rect(cell,5,0,30,1,s.accent,"OVERLAY"),U.rect(cell,5,29,30,1,s.accent,"OVERLAY"),
+            U.rect(cell,5,0,1,30,s.accent,"OVERLAY"),U.rect(cell,34,0,1,30,s.accent,"OVERLAY")}
+    end
+    for _,e in ipairs(cell.edge17) do e:Show() end
+end
+local function ink(unit,kind)
+    if unit~="target" or not kind then return nil end
+    local typical=F.units and F.units.effectInk and F.units.effectInk[kind]
+    local m=F.style and F.style.meaning
+    if m then return m("debuff",kind,nil,typical) end
+    return typical
+end
 function M.auras(unit)
     local row=M.rows[unit]
     if not row then return end
@@ -308,6 +339,8 @@ function M.auras(unit)
         b.icon:SetTexture(r.icon)
         if r.stacks and r.stacks>1 then b.count:SetText(tostring(r.stacks)) end
         b.finish=r.finish
+        b.kind=r.kind
+        if M.style then M.border(b,M.style,ink(unit,r.kind)) end
         if r.rank then b.badge:Show() b.rank:SetText(tostring(r.rank)) b.rank:Show() end
         if r.pinned then b.pin:Show() end
         b:Show()
@@ -346,7 +379,10 @@ function M.arrange(plan,s)
             M.rows[unit]=row
             row.label:SetText(unit=="player" and F.T("Buffs") or F.T("Debuffs"))
             L.place(row,root,unit=="target" and plan.tx or plan.px,unit=="player" and plan.buffY or plan.debuffY)
-            for _,cell in ipairs(row.cells) do F.art.layer(cell,"trim",F.current.auraTrim and s.rims and s.path.."aura_ring",3,0,34,30,.92,"OVERLAY") end
+            for _,cell in ipairs(row.cells) do
+                local ring=F.art.layer(cell,"trim",F.current.auraTrim and s.rims and s.path.."aura_ring",3,0,34,30,.92,"OVERLAY")
+                M.edge(cell,s,not ring)   -- (no ring: a thin edge in the design's colour)
+            end
             M.auras(unit)
         end
     end

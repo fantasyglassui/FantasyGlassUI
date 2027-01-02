@@ -182,7 +182,7 @@ test('a narrow tooltip keeps the panel without corners or ornament', function()
     F17 = F
     local ns = Load()
     local a, b = ns.TipFit17(300, 120), ns.TipFit17(70, 20)
-    assert(a.corner == 18 and a.ornament == 160)
+    assert(a.corner == 16 and a.ornament == 160, 'on the 4 px grid')
     assert(b.corner == 0 and b.ornament == 0)
 end)
 

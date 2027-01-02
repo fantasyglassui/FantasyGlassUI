@@ -102,8 +102,41 @@ local function paint(slot,unit,r,seen)
         slot.cd:Hide()
     end
     count(slot,unit,r,id,known)
+    B.ink(slot,r)
     slot:Show()
     return true
+end
+-- (17.0 in Fantasy Glass UI: icons that match) An icon's border: the design's aura ring (auraTrim, with rims) just
+-- outside it, or a thin edge in the design's accent (its 1 px backing); the time left in 17.0's timer text (U.font at
+-- 12, as the aura rows' times, smaller on a small icon). Out of combat, with the layout (B.fit).
+local white={1,1,1}
+function B.dress(s,st,v,size)
+    s.style=st
+    local file=type(st)=="table" and st.rims and v and v.auraTrim~=false and type(st.path)=="string" and st.path.."aura_ring" or nil
+    s.ringed=F.art.layer(s,"trim",file,-2,-2,size+4,size+4,.92,"OVERLAY") and true or false
+    U.paint(s.base,s.ringed and {0,0,0} or (type(st)=="table" and st.accent) or {0,0,0},.85)
+    local get=s.cd.GetCountdownFontString
+    if type(get)=="function" then
+        local ok,fs=pcall(get,s.cd)
+        if ok and type(fs)=="table" and fs.SetFont then U.font(fs,math.min(12,math.max(8,size-6))) end
+    end
+end
+-- A debuff of a kind the game says plainly: its border (the ring, or the thin edge) in its meaning colour (colour
+-- vision, F.style.meaning); a secret or unknown kind: the design's own border. Works in a fight (textures only).
+function B.ink(s,r)
+    local kind=get(r,"dispelName")
+    local c
+    if not C.hidden(kind) and type(kind)=="string" then
+        local typical=F.units and F.units.effectInk and F.units.effectInk[kind]
+        local m=F.style and F.style.meaning
+        if m then c=m("debuff",kind,nil,typical) else c=typical end
+    end
+    if s.ringed and s.trim then
+        local k=c or white
+        s.trim:SetVertexColor(k[1],k[2],k[3],1)
+    elseif not s.ringed then
+        U.paint(s.base,c or (type(s.style)=="table" and s.style.accent) or {0,0,0},.85)
+    end
 end
 local function slot(row)
     local s=CreateFrame("Frame",nil,row)
@@ -125,6 +158,7 @@ local function slot(row)
     s:Hide()
     return s
 end
+B.slot=slot
 -- Out of combat only (O.sync): the row's place under the card (and its cast line) and its icons' sizes. v nil: off.
 function B.fit(card,unit,v,w,y)
     local row=card.auras
@@ -140,6 +174,8 @@ function B.fit(card,unit,v,w,y)
         row.slots={}
         card.auras=row
     end
+    local okStyle,style=pcall(F.style.forView,v)
+    if not okStyle then style=nil end
     local line=select(2,L.groupMetrics(v))
     local size=line-2
     local cap=math.min(v.bossAuraCount or 6,math.floor((w+2)/(size+2)))
@@ -154,6 +190,7 @@ function B.fit(card,unit,v,w,y)
         s.count:SetPoint("BOTTOMRIGHT",s,"BOTTOMRIGHT",1,0)
         s.count:SetSize(size,math.floor(size/2)+2)
         U.font(s.count,math.max(9,math.floor(size/2)))
+        B.dress(s,style,v,size)
         s:Hide()
     end
     L.place(row,card,0,y+2)

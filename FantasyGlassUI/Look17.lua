@@ -7,6 +7,9 @@ local _, ns = ...
 --   17.0's art on the 16.x panels: the design's ornament as the divider of the tracker and the quest log (Skin.lua's
 --     ns:Divider asks ns.Ornament17), along the top of chat and as the header of our windows; 17.0's window skin
 --     (Menu\Corner, Menu\Enamel, Menu\Shade) on the windows 16.x dresses.
+--   one grid, one corner style: 17.0's panel metrics (ns.PANEL17) on every 16.x panel: square (radius 0), one 1 px
+--     line for the border, 17.0's inner edge 4 px in, corners on the 4 px grid, the list padding on it, the design's
+--     ornament as the rule under a title; the quest tracker and chat take the corners and the edge on their own backing.
 -- Loaded last, so its palette hook is the outermost. Only colours and our own textures; nothing in a fight.
 ------------------------------------------------------------------------------------------
 local type, pairs, ipairs, pcall, tostring, math = type, pairs, ipairs, pcall, tostring, math
@@ -137,8 +140,26 @@ function ns.Trim17Color(accent)
     return accent[1] * 0.68 + 0.32, accent[2] * 0.68 + 0.32, accent[3] * 0.68 + 0.32
 end
 
+-- (17.0: one grid, one corner style) 17.0's panel metrics, worn by every 16.x panel while following: square (the
+-- corner art carries the shape: radius 0), a 1 px border, 17.0's inner edge line 4 px in (Finish.lua Z.edge, at a
+-- third of the trim colour), corners of at most 28 px and everything on a 4 px grid; the list windows' padding
+-- (WindowChrome.lua ns.ChromeSpacing: 12 at the sides, the content 44 down, the title 12 down and centred, the note
+-- 8 up) and the design's ornament as the rule under a title, 4 px below it. The branches that read these are in
+-- WindowChrome.lua (ThemeRadius, ChromeSpacing) and ThemeLooks.lua (ThemeEdgeWeight); off, 16.x's own values.
+ns.PANEL17 = { radius = 0, border = 1, grid = 4, pad = 12, top = 44, titleY = -12, note = 8, align = "CENTER",
+               corner = 28, tipCorner = 16, edge = 4, rule = 4, timer = 12 }
+function ns.Grid17(v)
+    v = tonumber(v) or 0
+    if v ~= v or v <= 0 then return 0 end
+    return math.floor(v / 4) * 4
+end
+-- Whether the 16.x panels wear 17.0's metrics now (the branches ask this; false puts 16.x's own back).
+function ns.Follow17Panels() return ns.Follow17On() end
+
 -- The window skin: on each window 16.x dresses (not the plain strips), 17.0's corner filigree, its enamel and shade,
--- and the design's ornament along the top. Made once per window (out of a fight), shown while following.
+-- its inner edge, the design's ornament along the top and under the title. Made once per window (out of a fight),
+-- shown while following. A "lite" panel (the quest tracker, chat: their own see-through backing) takes the corners
+-- and the edge only, on its own backing (opts.anchor) when that is not the frame.
 local trimmed = setmetatable({}, { __mode = "k" })
 local waiting = setmetatable({}, { __mode = "k" })
 local CORNERS = { { "TOPLEFT", 0, 1, 0, 1 }, { "TOPRIGHT", 1, 0, 0, 1 }, { "BOTTOMLEFT", 0, 1, 1, 0 }, { "BOTTOMRIGHT", 1, 0, 1, 0 } }
@@ -146,62 +167,124 @@ local function Size(frame)
     local w, h = ns.SafeWidth and ns.SafeWidth(frame) or 0, 0
     local ok, v = pcall(frame.GetHeight, frame)
     if ok and type(v) == "number" and not (ns.IsSecret and ns:IsSecret(v)) then h = v end
-    return (type(w) == "number" and w or 0), h
+    if type(w) ~= "number" or (ns.IsSecret and ns:IsSecret(w)) then w = 0 end
+    return w, h
+end
+-- The corner's side for a panel w x h: on the grid, at most 28, a fifth of the smaller side; 0 below 12.
+function ns.Corner17(w, h)
+    local side = ns.Grid17(math.min(ns.PANEL17.corner, (tonumber(w) or 0) / 5, (tonumber(h) or 0) / 5))
+    return side >= 12 and side or 0
+end
+local function Pieces(list, on)                                 -- 16.x's own pieces: hidden while following, back after
+    if type(list) ~= "table" then return end
+    for _, p in ipairs(list) do if type(p) == "table" and p.SetAlpha then p:SetAlpha(on and 0 or 1) end end
 end
 local function Fit(frame)
     local t = trimmed[frame]
     if not t or Fighting() then return end
     local on = ns.Follow17On()
-    local w, h = Size(frame)
+    local w, h = Size(t.anchor)
     local d, spec = Design17()
     local r, g, b = ns.Trim17Color(spec and spec[2])
-    local side = math.floor(math.max(0, math.min(30, w / 5, h / 5)))
+    local side = ns.Corner17(w, h)
     for _, c in ipairs(t.corners) do
-        c:SetSize(side, side)
+        c:SetSize(math.max(1, side), math.max(1, side))
         c:SetVertexColor(r, g, b, 0.94)
-        c:SetShown(on and side >= 12)
+        c:SetShown(on and side > 0)
     end
-    local bg = spec and spec[3] or { 0, 0, 0 }
-    t.enamel:SetVertexColor(bg[1] * 0.7 + 0.024, bg[2] * 0.7 + 0.036, bg[3] * 0.7 + 0.06, ns.windowAlpha or 0.95)
-    t.enamel:SetShown(on)
-    t.shade:SetHeight(math.max(1, h * 0.45))
-    t.shade:SetShown(on)
-    local art = on and ns.Ornament17Path(d)
-    if art and w >= 200 then
-        t.ornament:SetTexture(art)
-        t.ornament:SetSize(math.min(280, w * 0.5), 14)
-        t.ornament:Show()
-    else
-        t.ornament:Hide()
+    for _, e in ipairs(t.edge) do
+        e:SetVertexColor(r, g, b, 0.33)
+        e:SetShown(on and w >= 24 and h >= 24)
     end
-    local old = rawget(frame, "suiCorners")                       -- (16.x's own corner brackets give way to 17.0's)
-    if type(old) == "table" then for _, c in ipairs(old) do if c.SetAlpha then c:SetAlpha(on and 0 or 1) end end end
+    if not t.lite then
+        local bg = spec and spec[3] or { 0, 0, 0 }
+        t.enamel:SetVertexColor(bg[1] * 0.7 + 0.024, bg[2] * 0.7 + 0.036, bg[3] * 0.7 + 0.06, ns.windowAlpha or 0.95)
+        t.enamel:SetShown(on)
+        t.shade:SetHeight(math.max(1, h * 0.45))
+        t.shade:SetShown(on)
+        local art = on and ns.Ornament17Path(d)
+        if art and w >= 200 then
+            t.ornament:SetTexture(art)
+            t.ornament:SetSize(ns.Grid17(math.min(280, w * 0.5)), 12)
+            t.ornament:Show()
+        else
+            t.ornament:Hide()
+        end
+        if t.rule then
+            if art and w >= 160 then
+                t.rule:SetTexture(art)
+                t.rule:SetSize(ns.Grid17(math.min(200, w * 0.4)), 12)
+                t.rule:Show()
+            else
+                t.rule:Hide()
+            end
+        end
+    end
+    Pieces(rawget(frame, "suiCorners"), on)                     -- (16.x's own corner brackets give way to 17.0's)
+    Pieces(rawget(frame, "suiMetal"), on)                       -- (and its metal bevel: 17.0 has one line)
+    local heavy = rawget(frame, "suiHeavyRim")                  -- (and the heavy rim: ThemeEdgeWeight is 1 while following)
+    if type(heavy) == "table" then
+        local show = not on and ns.ThemeEdgeWeight and ns.ThemeEdgeWeight() >= 2 or false
+        for _, p in ipairs(heavy) do if type(p) == "table" and p.SetShown then p:SetShown(show) end end
+    end
 end
-local function Trim(frame)
+local function Trim(frame, opts)
     if trimmed[frame] then return Fit(frame) end
-    if Fighting() then waiting[frame] = true; return end
-    local t = { corners = {} }
+    if Fighting() then waiting[frame] = opts or true; return end
+    opts = type(opts) == "table" and opts or {}
+    local anchor = opts.anchor or frame
+    local t = { corners = {}, edge = {}, anchor = anchor, lite = opts.lite and true or false }
     for i, c in ipairs(CORNERS) do
         local tex = frame:CreateTexture(nil, "OVERLAY", nil, 6)
         tex:SetTexture(ART .. "Menu\\Corner")
         tex:SetTexCoord(c[2], c[3], c[4], c[5])
         local x, y = (c[2] == 0) and 1 or -1, (c[4] == 0) and -1 or 1
-        tex:SetPoint(c[1], frame, c[1], x, y)
-        tex.sui, tex.ignoreInLayout = true, true
+        tex:SetPoint(c[1], anchor, c[1], x, y)
         t.corners[i] = tex
     end
-    t.enamel = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
-    t.enamel:SetTexture(ART .. "Menu\\Enamel")
-    t.enamel:SetPoint("TOPLEFT", 1, -1)
-    t.enamel:SetPoint("BOTTOMRIGHT", -1, 1)
-    t.shade = frame:CreateTexture(nil, "BACKGROUND", nil, 3)
-    t.shade:SetTexture(ART .. "Menu\\Shade")
-    t.shade:SetVertexColor(0, 0, 0, 0.28)
-    t.shade:SetPoint("BOTTOMLEFT", 1, 1)
-    t.shade:SetPoint("BOTTOMRIGHT", -1, 1)
-    t.ornament = frame:CreateTexture(nil, "OVERLAY", nil, 5)
-    t.ornament:SetPoint("CENTER", frame, "TOP", 0, 0)
-    for _, p in ipairs({ t.enamel, t.shade, t.ornament }) do p.sui, p.ignoreInLayout = true, true end
+    local inset = ns.PANEL17.edge                                -- (17.0's inner edge: four 1 px lines, 4 px in)
+    for i, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+        local e = frame:CreateTexture(nil, "BORDER", nil, 6)
+        e:SetTexture(ns.FLAT or "Interface\\Buttons\\WHITE8X8")
+        if i <= 2 then
+            local y = (side == "TOP") and -inset or inset
+            e:SetPoint(side .. "LEFT", anchor, side .. "LEFT", inset, y)
+            e:SetPoint(side .. "RIGHT", anchor, side .. "RIGHT", -inset, y)
+            e:SetHeight(ns.PANEL17.border)
+        else
+            local x = (side == "LEFT") and inset or -inset
+            e:SetPoint("TOP" .. side, anchor, "TOP" .. side, x, -inset)
+            e:SetPoint("BOTTOM" .. side, anchor, "BOTTOM" .. side, x, inset)
+            e:SetWidth(ns.PANEL17.border)
+        end
+        e.edge17 = true
+        t.edge[i] = e
+    end
+    local made = {}
+    for _, p in ipairs(t.corners) do made[#made + 1] = p end
+    for _, p in ipairs(t.edge) do made[#made + 1] = p end
+    if not t.lite then
+        t.enamel = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
+        t.enamel:SetTexture(ART .. "Menu\\Enamel")
+        t.enamel:SetPoint("TOPLEFT", 1, -1)
+        t.enamel:SetPoint("BOTTOMRIGHT", -1, 1)
+        t.shade = frame:CreateTexture(nil, "BACKGROUND", nil, 3)
+        t.shade:SetTexture(ART .. "Menu\\Shade")
+        t.shade:SetVertexColor(0, 0, 0, 0.28)
+        t.shade:SetPoint("BOTTOMLEFT", 1, 1)
+        t.shade:SetPoint("BOTTOMRIGHT", -1, 1)
+        t.ornament = frame:CreateTexture(nil, "OVERLAY", nil, 5)
+        t.ornament:SetPoint("CENTER", frame, "TOP", 0, 0)
+        made[#made + 1], made[#made + 2], made[#made + 3] = t.enamel, t.shade, t.ornament
+        local title = rawget(frame, "title")                     -- (the header: the design's ornament as its rule)
+        if type(title) == "table" and title.GetText then
+            t.rule = frame:CreateTexture(nil, "ARTWORK", nil, 2)
+            t.rule:SetPoint("TOP", title, "BOTTOM", 0, -ns.PANEL17.rule)
+            rawset(frame, "title17", t.rule)
+            made[#made + 1] = t.rule
+        end
+    end
+    for _, p in ipairs(made) do p.sui, p.ignoreInLayout = true, true end
     trimmed[frame] = t
     if ns.HookScriptOn then ns:HookScriptOn("17.0 look", frame, "OnSizeChanged", Fit) end
     Fit(frame)
@@ -210,7 +293,11 @@ do
     local chrome = ns.ChromeDress
     function ns.ChromeDress(frame, plain, ...)
         if chrome then pcall(chrome, frame, plain, ...) end
-        if plain or type(frame) ~= "table" or not frame.CreateTexture then return end
+        if type(frame) ~= "table" or not frame.CreateTexture then return end
+        if plain then
+            if rawget(frame, "sui17Panel") == "lite" then pcall(Trim, frame, { lite = true }) end   -- (the quest tracker)
+            return
+        end
         pcall(Trim, frame)
     end
 end
@@ -223,6 +310,7 @@ local function ChatOrnaments()
     for i = 1, max do
         local chat = _G["ChatFrame" .. i]
         local fill = type(chat) == "table" and rawget(chat, "suiChatFill")
+        if fill and chat.CreateTexture then pcall(Trim, chat, { anchor = fill, lite = true }) end   -- (17.0's corners and edge)
         if fill then
             local t = chatMarks[i]
             if art and not t then
@@ -250,9 +338,14 @@ function ns:ApplyFollow17()
     local restore = db.follow17Keep and (db.follow17 == false or not (ns.Remastered17 and ns.Remastered17()))
     local stale = d and (ns.follow17Design ~= d or db.theme ~= ns.Follow17Key(d))
     if (restore or stale or (db.follow17 == false and ns.follow17Design)) and ns.Retheme then pcall(ns.Retheme, ns) end
-    for f in pairs(waiting) do waiting[f] = nil; pcall(Trim, f) end
+    for f, opts in pairs(waiting) do waiting[f] = nil; pcall(Trim, f, opts) end
     for f in pairs(trimmed) do pcall(Fit, f) end
     pcall(ChatOrnaments)
+    local panels = ns.Follow17Panels() and true or false         -- (the radius and list spacing branches: laid out again)
+    if panels ~= ns.panels17Worn then
+        ns.panels17Worn = panels
+        if ns.ApplyWindowChrome then pcall(ns.ApplyWindowChrome, ns) end
+    end
     if ns.RefreshSignatureDividers then pcall(ns.RefreshSignatureDividers) end
     return true
 end

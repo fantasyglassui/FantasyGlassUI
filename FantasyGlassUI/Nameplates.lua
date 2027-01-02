@@ -619,6 +619,7 @@ ns:NewModule("nameplates", function()
                 local apps = a.applications
                 if b.count then b.count:SetText((not Secret(apps) and type(apps) == "number" and apps > 1) and apps or "") end
                 if ns.StarcutAuraLook then ns.StarcutAuraLook(b, a, true, pd.auraMine == false and ns.AuraIsMine(a), true) end
+                if ns.Icon17Aura then ns.Icon17Aura(b, a.dispelName, true, "plate") end     -- (17.0: its ring, meaning colour, timer text)
                 b:Show()
                 end
             end

@@ -244,6 +244,7 @@ end
 -- corners) wear a heavier rim: a second line inside the edge. Glass and Celestial keep their fine line.
 ------------------------------------------------------------------------------------------------------------
 function ns.ThemeEdgeWeight(key)
+    if key == nil and ns.Follow17Panels and ns.Follow17Panels() and ns.PANEL17 then return ns.PANEL17.border end   -- (17.0: one line)
     key = key or (ns.db and ns.db.theme)
     local t = key and ns.themes[key]
     if not t or (t.style or "FANTASY") ~= "FANTASY" then return 1 end
