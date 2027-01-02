@@ -312,6 +312,13 @@ field("restFade","Quiet when idle","Off",{"Off","Frames","Frames and bars"},"Com
 field("restAlpha","Resting opacity %",40,{20,30,40,50,60,70,80},"Comfort")
 S.fields.restFade.optional,S.fields.restAlpha.optional=true,true
 -- (end quiet when idle)
+-- (17.0 in Fantasy Glass UI: smooth bars) Health and power ease to a new value with the game's own StatusBar
+-- interpolation, and a damage trail behind health drains a big hit away (Gameplay/Vitality.lua V.motion). Polish of
+-- the bars that are there, so on; Motion "Still" turns both off. Optional: saved data from before lacks them.
+field("barMotion","Bar motion","Smooth",{"Smooth","Instant"},"Studio")
+field("damageTrail","Damage trail",true,toggle,"Studio")
+S.fields.barMotion.optional,S.fields.damageTrail.optional=true,true
+-- (end smooth bars)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}

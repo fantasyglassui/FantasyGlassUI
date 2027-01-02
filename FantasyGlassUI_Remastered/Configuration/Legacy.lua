@@ -123,6 +123,7 @@ function B.propose(source,kind)
         if source.starcutButtons==false or source.starcutFramesOnly==true then optional.controlSkin="Flat" end
         if source.starcutContrast==true then optional.contrast=true end
         if source.starcutMotion==false then optional.motion="Still" end
+        if source.smoothBars==false then optional.barMotion="Instant" end   -- (17.0 in Fantasy Glass UI: smooth bars: 16.x's Smooth bars off)
         if source.starcutOrnaments==true then optional.finish="Ornate" end
         if next(optional) then notes[#notes+1]="Adaptations are approximate and start off. Review before applying." end
         if S.valid("font",source.fontScale) then access.font=math.max(F.saved.font,source.fontScale) end

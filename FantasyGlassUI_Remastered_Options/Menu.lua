@@ -45,6 +45,8 @@ join("Layout","Placement","partyDX partyDY linkDX linkDY castDX castDY barDX bar
 join("Comfort","Reading","colorVision")
 -- (17.0 in Fantasy Glass UI: quiet when idle) the HUD rests while nothing is happening
 join("Comfort","Reading","restFade restAlpha")
+-- (17.0 in Fantasy Glass UI: smooth bars) with the other bar settings
+join("Studio","Information","barMotion damageTrail")
 
 function M.count(v)
     if v.font>=175 or v.menuDensity=="Roomy" then return 4 end

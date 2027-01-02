@@ -270,7 +270,7 @@ function Units.effectCue(f)
     Units.cue(f,f.cueLow or "",kind and F.T(kind) or "",kind)
 end
 function Units.draw(f,model,unit)
-    F.vitality.draw(f,model)
+    F.vitality.draw(f,model,unit)                         -- (17.0 in Fantasy Glass UI: smooth bars: a new unit snaps)
     if f.groupKind and unit then
         local previous=f.groupState
         f.groupState=model.state
