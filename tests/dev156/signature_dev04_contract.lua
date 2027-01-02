@@ -1,4 +1,6 @@
-local function read(p)local f=assert(io.open(p,'rb'));local s=f:read('*a');f:close();return s end
+local function read(p)local f=io.open((p:gsub('%.tga$','.blp')),'rb') or assert(io.open(p,'rb'));local s=f:read('*a');f:close();return s end
+local function art32(s)return #s>20 and ((s:sub(1,4)=='BLP2' and s:byte(9)==2) or s:byte(17)==32)end -- (17.0) a DXT BLP2 (tools/art_blp.py; opaque art is DXT1 without alpha) or a 32-bit TGA
+
 local ns={themes={OLD1={style='CELESTIAL',name='Old'},OLD2={style='CELESTIAL',name='Moon'},GLACIER={style='GLASS',name='Glacier'}},themeOrder={'OLD1','OLD2','GLACIER'},db={theme='SIG_ASTRAL'},MEDIA='Media/'}
 assert(loadfile('FantasyGlassUI/SignatureThemes.lua'))('FantasyGlassUI',ns)
 local n=0
@@ -10,7 +12,7 @@ for _,key in ipairs(ns.SIGNATURE_ORDER) do
   assert((asset~=nil)==should)
   if asset then
    local f=read('FantasyGlassUI/Media/starcut/'..asset:gsub('\\','/')..'.tga')
-   assert(f:byte(17)==32);n=n+1
+   assert(art32(f));n=n+1
    assert(not ns.SignatureTexturePath(key,role,'windows','MANUAL'))
    assert(not ns.SignatureTexturePath(key,role,'windows','MINIMAL'))
    ns.ThemeDetailsOn=function()return false end;assert(not ns.SignatureTexturePath(key,role,'windows'));ns.ThemeDetailsOn=nil
@@ -28,10 +30,10 @@ ns.CelestialFor=function(x)return x end
 local t=tex();ns.SetConstellation(t,'SIG_ASTRAL');assert(t.path:find('astral',1,true) and t.uv[2]==1)
 ns.SetConstellation(t,'SIG_NEBULA');assert(t.path:find('nebula',1,true) and t.n==2)
 ns.SetConstellation(t,'SIG_NEBULA');assert(t.n==2)
-ns.SetConstellation(t,'OLD2');assert(t.path=='Media/constellations.tga' and t.uv[1]==.25)
+ns.SetConstellation(t,'OLD2');assert(t.path=='Media/constellations' and t.uv[1]==.25)
 assert(ns.ThemeConstellation('OLD1')==0 and ns.ThemeConstellation('OLD2')==1)
 local sky=tex();ns.SetSkyFeature(sky,'SIG_ECLIPSE');assert(sky.path:find('eclipse',1,true) and sky.shown and sky.uv[2]==1)
-ns.db.signatureArtMode='MANUAL';ns.SetSkyFeature(sky,'SIG_ECLIPSE');assert(sky.path=='Media/skyfeatures.tga' and sky.shown and sky.uv[2]~=nil)
+ns.db.signatureArtMode='MANUAL';ns.SetSkyFeature(sky,'SIG_ECLIPSE');assert(sky.path=='Media/skyfeatures' and sky.shown and sky.uv[2]~=nil)
 ns.SetSkyFeature(sky,'OLD1');assert(not sky.shown)
 print('PASS live sky/constellation path switching, atlas restoration and stable old chart order')
 local source=read('FantasyGlassUI/ThemeCharacter.lua')
@@ -51,6 +53,6 @@ local function PaintDetail(t,how)t:SetShown(how.when());if t.shown then how.pain
 ]]..source:sub(first,last-1)..'\nreturn PaintDetail'))(ns,details)
 local pane=ns:GlassPane(frame);assert(pane.path:find('glacier',1,true) and pane.uv[2]==1 and pane.blend=='BLEND')
 ns.db.theme='SIG_PLATINUM';update(pane,details[pane]);assert(pane.path:find('platinum',1,true))
-ns.db.theme='GLACIER';update(pane,details[pane]);assert(pane.path=='Media/glass_crystal.tga' and pane.uv[2]==2.5 and pane.blend=='ADD')
+ns.db.theme='GLACIER';update(pane,details[pane]);assert(pane.path=='Media/glass_crystal' and pane.uv[2]==2.5 and pane.blend=='ADD')
 ns.db.theme='SIG_GLACIER';ns.db.signatureArtMode='MANUAL';update(pane,details[pane]);assert(not pane.shown)
 print('PASS same-handle glass surface refresh and original tiled crystal fallback')

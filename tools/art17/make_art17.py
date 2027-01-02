@@ -2,13 +2,15 @@
 
   python3 tools/art17/make_art17.py
 
-Draws the minimap's slim ring (Media/starcut/map_ring17.tga): white, tinted in game with the design's
+Draws the minimap's slim ring (Media/starcut/map_ring17.blp, through tools/art_blp.py): white, tinted in game with the design's
 accent. A ring just outside the map, a faint outer ring, tick marks every 10 degrees (longer every 30
 and 90) and a small diamond at the top with the N cut out of it.
 (17.0 in Fantasy Glass UI: the portrait bezels and their masks it once copied and drew were retired with the
 16.x frames 17.0 replaced.)
+The add-on ships its art as BLP: the picture is drawn as a .tga and tools/art_blp.py converts it (DXT, mips) and removes
+the .tga (the code names it without an extension, tests/fgui_dev/art17.lua).
 """
-import math, pathlib
+import math, pathlib, sys
 from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -43,7 +45,13 @@ def ring(size=256):
     for a_, b_ in (((x0, y1), (x0, y0)), ((x0, y0), (x1, y1)), ((x1, y1), (x1, y0))):
         d.line([a_, b_], fill=(255, 255, 255, 0), width=lw)
     im = im.resize((size, size), Image.LANCZOS)
-    im.save(OUT / "map_ring17.tga")
+    tga = OUT / "map_ring17.tga"
+    im.save(tga)
+    sys.path.insert(0, str(ROOT / "tools"))
+    import art_blp
+    res = art_blp.convert(str(tga))
+    if res["kept"]:
+        raise SystemExit("map_ring17 stays .tga: " + res["kept"])
 
 
 if __name__ == "__main__":

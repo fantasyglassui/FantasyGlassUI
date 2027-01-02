@@ -8,6 +8,9 @@ Geometry that frames hold to (ring, facet ring, round ring, map ring, slots) is 
 so masks and sizes line up exactly; only the ornaments, glyphs and family pieces are new."""
 import math, os, random
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
+import sys as _sys, os as _os  # (17.0) the art ships as .blp: draw from the original .tga (tools/art_blp.py open_source)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from art_blp import open_source as _art_open  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -36,7 +39,7 @@ def down(im, w, h):
 
 
 def load(folder, role):
-    return Image.open(os.path.join(SIG, folder, role + '.tga')).convert('RGBA')
+    return _art_open(os.path.join(SIG, folder, role + '.tga')).convert('RGBA')
 
 
 def save(im, folder, role):

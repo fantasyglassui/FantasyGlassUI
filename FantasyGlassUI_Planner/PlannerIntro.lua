@@ -92,7 +92,7 @@ local function Build()
     f.dots = {}
     for k = 1, #PAGES do
         local dot = f:CreateTexture(nil, "OVERLAY")
-        dot:SetTexture(ns.MEDIA .. "dot.tga")
+        dot:SetTexture(ns.MEDIA .. "dot")
         dot:SetSize(8, 8)
         dot:SetPoint("TOPRIGHT", f, "TOPRIGHT", -PAD - 26 - (#PAGES - k) * 14, -21)   -- (clear of the X)
         f.dots[k] = dot

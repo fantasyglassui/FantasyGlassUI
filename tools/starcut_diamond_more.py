@@ -14,6 +14,9 @@
 #                                                      UnitFrames.lua puts it, at real sizes, on dark and light ground
 import os, sys, math
 from PIL import Image, ImageDraw, ImageFilter
+import sys as _sys, os as _os  # (17.0) the art ships as .blp: draw from the original .tga (tools/art_blp.py open_source)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__))))
+from art_blp import open_source as _art_open  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SC = os.path.join(ROOT, 'FantasyGlassUI', 'Media', 'starcut')
 OUT = os.path.join(SC, 'diamond_more.tga')
@@ -133,7 +136,7 @@ def piece(sheet_im, i, rgb, alpha, size, band=None):
 
 
 def load(name, size):
-    im = Image.open(os.path.join(SC, name + '.tga')).convert('RGBA')
+    im = _art_open(os.path.join(SC, name + '.tga')).convert('RGBA')
     return im.resize((int(size), int(size)), Image.LANCZOS)
 
 
@@ -180,7 +183,7 @@ def diamond(canvas, sh, cx, cy, S, what):
 
 
 def preview(outdir):
-    sh = Image.open(OUT).convert('RGBA')
+    sh = _art_open(OUT).convert('RGBA')
     sets = [('plain', ()), ('crown', ('crown',)), ('shadow', ('shadow',)), ('bust', ('bust',)),
             ('level', ('level',)), ('pvp', ('pvp',)), ('threat', ('glow',)),
             ('all', ('shadow', 'crown', 'level', 'pvp', 'glow'))]

@@ -195,7 +195,7 @@ end
 local function Dot(i)
     if not dots[i] then
         local d = holder:CreateTexture(nil, "OVERLAY")
-        d:SetTexture(ns.MEDIA .. "dot.tga")
+        d:SetTexture(ns.MEDIA .. "dot")
         ns:Paint(d, "SetVertexColor", "@light", 0.95)
         dots[i] = d
     end

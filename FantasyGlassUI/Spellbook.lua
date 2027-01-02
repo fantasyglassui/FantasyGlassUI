@@ -73,7 +73,7 @@ function ns.SpellbookCover(book)
         pg:SetPoint("BOTTOM" .. side, book, "BOTTOM" .. side, (i == 1) and 14 or -14, 16)
         pg:SetPoint((i == 1) and "RIGHT" or "LEFT", book, "CENTER", (i == 1) and -6 or 6, 0)
         c.pages[i] = pg
-        local st = Flat(book, 0, ns.MEDIA .. "constellations.tga")
+        local st = Flat(book, 0, ns.MEDIA .. "constellations")
         if st.SetBlendMode then st:SetBlendMode("ADD") end
         st:SetSize(200, 200)
         st:SetPoint("CENTER", book, (i == 1) and "LEFT" or "RIGHT", (i == 1) and 160 or -160, -10)

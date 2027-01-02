@@ -169,7 +169,7 @@ function ns.ShortNavigation16()
     local rare = {}
     for _, id in ipairs(ns.SHORT_TREE_MORE16) do rare[id] = true end
     shortNav, shortByID, shortBySection = {}, {}, {}
-    local more = { id = "short:more", title = "More", desc = "The sections few people open.", sections = {}, icon = "caticons\\tools.tga" }
+    local more = { id = "short:more", title = "More", desc = "The sections few people open.", sections = {}, icon = "caticons\\tools" }
     for _, cat in ipairs(ns.settingsCategories or {}) do
         if cat.home then
             shortNav[#shortNav + 1] = cat

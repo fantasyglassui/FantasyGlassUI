@@ -123,7 +123,7 @@ local function SwitchApply(c, on)
     local big = rawget(c, "suiSwitch") == true
     local size = ns.StarcutKnobSize(big, on)
     if on then tick:SetTexture(SC .. "gem")
-    else tick:SetTexture(rawget(c, "fill") and (ns.MEDIA .. "dot.tga") or ns.FLAT) end
+    else tick:SetTexture(rawget(c, "fill") and (ns.MEDIA .. "dot") or ns.FLAT) end
     tick:SetSize(size, size)
     c.scKnob = on and true or false
 end
@@ -184,7 +184,7 @@ end
 function ns:StarcutGrip(tex) return ns:StarcutFollow(tex, GripApply) end
 
 local function CursorApply(tex, on)
-    tex:SetTexture(on and (SC .. "ring") or (ns.MEDIA .. "ring.tga"))
+    tex:SetTexture(on and (SC .. "ring") or (ns.MEDIA .. "ring"))
     tex.scDiamond = on and true or false
 end
 function ns:StarcutCursor(tex) return ns:StarcutFollow(tex, CursorApply) end
@@ -717,7 +717,7 @@ local function BadgeApply(tex, on)
         tex:SetPoint("TOPLEFT", host, "TOPLEFT", -4, 4)
         tex:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", 4, -4)
     else
-        tex:SetTexture(ns.MEDIA .. "dot.tga")
+        tex:SetTexture(ns.MEDIA .. "dot")
         tex:SetAllPoints(host)
     end
     rawget(tex, "scRing"):SetShown(on)

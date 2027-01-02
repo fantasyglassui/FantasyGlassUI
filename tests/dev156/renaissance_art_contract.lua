@@ -19,7 +19,7 @@ local count=0
 local function test(n,f)f();count=count+1;print('PASS renaissance art: '..n)end
 local function eq(a,b)assert(a==b,tostring(a)..' ~= '..tostring(b))end
 local function assertFile(path)
- local f=assert(io.open('FantasyGlassUI/Media/starcut/'..path:gsub('\\','/')..'.tga','rb'));f:close()
+ local base='FantasyGlassUI/Media/starcut/'..path:gsub('\\','/');local f=io.open(base..'.blp','rb') or assert(io.open(base..'.tga','rb'));f:close()
 end
 test('all 54 design-specific texture paths resolve to shipped files',function()
  for _,d in ipairs(styles)do design=d;for _,r in ipairs(roles)do local art=ns.StarcutArt(r);eq(art,'renaissance\\'..d:lower()..'\\'..r);assertFile(art)end end

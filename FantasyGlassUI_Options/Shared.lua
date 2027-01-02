@@ -133,7 +133,7 @@ function O.ThemeSwatch(b, tile)
         t.stars = {}
         for i, at in ipairs({ { 38, -30 }, { 30, -40 }, { 43, -43 } }) do
             local d = t:CreateTexture(nil, "OVERLAY")
-            d:SetTexture(ns.MEDIA .. "dot.tga")
+            d:SetTexture(ns.MEDIA .. "dot")
             d:SetSize(i == 1 and 6 or 4, i == 1 and 6 or 4)
             d:SetPoint("CENTER", t, "TOPLEFT", at[1], at[2])
             t.stars[i] = d
@@ -152,17 +152,17 @@ function O.ThemeSwatch(b, tile)
     s.studs = {}
     for k, point in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
         local d = s:CreateTexture(nil, "OVERLAY")
-        d:SetTexture(ns.MEDIA .. "dot.tga")
+        d:SetTexture(ns.MEDIA .. "dot")
         d:SetSize(5, 5)
         d:SetPoint("CENTER", s, point, (k == 1) and 3 or -3, -3)
         s.studs[k] = d
     end
     s.rune = s:CreateTexture(nil, "OVERLAY")
-    s.rune:SetTexture(ns.MEDIA .. "sparkle.tga")              -- (a star point, for the Celestial family)
+    s.rune:SetTexture(ns.MEDIA .. "sparkle")              -- (a star point, for the Celestial family)
     s.rune:SetSize(12, 12)
     s.rune:SetPoint("CENTER", 0, 1)
     s.halo = s:CreateTexture(nil, "OVERLAY", nil, -1)
-    s.halo:SetTexture(ns.MEDIA .. "dot.tga")
+    s.halo:SetTexture(ns.MEDIA .. "dot")
     s.halo:SetSize(14, 14)
     s.halo:SetPoint("CENTER", 0, 1)
     if s.halo.SetBlendMode then s.halo:SetBlendMode("ADD") end

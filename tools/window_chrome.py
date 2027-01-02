@@ -9,6 +9,9 @@
 #   python3 tools/window_chrome.py [preview-folder]     (with a folder: PNG previews on dark and light grounds)
 import os, sys, math
 from PIL import Image, ImageDraw, ImageFilter
+import sys as _sys, os as _os  # (17.0) the art ships as .blp: draw from the original .tga (tools/art_blp.py open_source)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__))))
+from art_blp import open_source as _art_open  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEDIA = os.path.join(ROOT, 'FantasyGlassUI', 'Media')
 K = 8                                                    # drawn 8x larger, then scaled down
@@ -237,7 +240,7 @@ def preview(folder):
     for ground_name, ground in (('dark', (16, 18, 24)), ('light', (225, 222, 214))):
         rows = []
         for i, f in enumerate(files):
-            im = Image.open(os.path.join(MEDIA, f + '.tga')).convert('RGBA')
+            im = _art_open(os.path.join(MEDIA, f + '.tga')).convert('RGBA')
             r, g, b = tint[i % 3]
             col = Image.new('RGBA', im.size, (r, g, b, 255))
             col.putalpha(im.split()[3])
@@ -255,7 +258,7 @@ def preview(folder):
     # the icons at the size the settings window draws them (16) and the handle and empty art at real size
     sheet = Image.new('RGBA', (16 * 13 + 14 * 8, 40), (18, 20, 26, 255))
     for i, (n, _) in enumerate(ICONS):
-        im = Image.open(os.path.join(MEDIA, 'caticons', n + '.tga')).convert('RGBA').resize((16, 16), Image.LANCZOS)
+        im = _art_open(os.path.join(MEDIA, 'caticons', n + '.tga')).convert('RGBA').resize((16, 16), Image.LANCZOS)
         col = Image.new('RGBA', im.size, (233, 236, 243, 255)); col.putalpha(im.split()[3])
         sheet.alpha_composite(col, (8 + i * 24, 12))
     sheet.save(os.path.join(folder, 'window_chrome_icons16.png'))

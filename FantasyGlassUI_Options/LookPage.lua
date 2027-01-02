@@ -149,7 +149,7 @@ local function BuildLook(page)
         fav:SetPoint("CENTER", b.swatch, "TOPRIGHT", -2, -2)
         if fav.SetFrameLevel and b.swatch.GetFrameLevel then fav:SetFrameLevel((tonumber(b.swatch:GetFrameLevel()) or 1) + 2) end
         fav.star = fav:CreateTexture(nil, "OVERLAY")
-        fav.star:SetTexture(ns.MEDIA .. "sparkle.tga")
+        fav.star:SetTexture(ns.MEDIA .. "sparkle")
         fav.star:SetAllPoints()
         fav.star:SetVertexColor(1, 0.82, 0.25, 1)
         fav:Hide()
@@ -606,7 +606,7 @@ local function BuildLook(page)
     S.studs = {}
     for k, point in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
         local d = host:CreateTexture(nil, "OVERLAY")
-        d:SetTexture(ns.MEDIA .. "dot.tga")
+        d:SetTexture(ns.MEDIA .. "dot")
         d:SetSize(6, 6)
         d:SetPoint("CENTER", host, point, point:find("LEFT") and 6 or -6, point:find("TOP") and -6 or 6)
         S.studs[k] = d
@@ -648,7 +648,7 @@ local function BuildLook(page)
     star:SetSize(20, 20)
     star:SetPoint("TOPRIGHT", sf, "TOPRIGHT", -12, -8)
     star.icon = star:CreateTexture(nil, "OVERLAY")
-    star.icon:SetTexture(ns.MEDIA .. "sparkle.tga")
+    star.icon:SetTexture(ns.MEDIA .. "sparkle")
     star.icon:SetAllPoints()
     star:SetScript("OnClick", function() picker.Favorite(picker.picked) end)
     star:HookScript("OnClick", function() ns.UISound("IG_MAINMENU_OPTION") end)
@@ -989,7 +989,7 @@ local function BuildLook(page)
                 local x, y = i % 2 == 0, i > 2
                 d:SetTexCoord(x and 1 or 0, x and 0 or 1, y and 1 or 0, y and 0 or 1)
             else
-                d:SetTexture(ns.MEDIA .. "dot.tga")
+                d:SetTexture(ns.MEDIA .. "dot")
                 d:SetSize(6, 6); d:SetTexCoord(0, 1, 0, 1)
             end
             if c.style == "CELESTIAL" then V(d, c.accent) else V(d, c.border) end

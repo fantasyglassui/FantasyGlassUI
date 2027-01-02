@@ -4,6 +4,9 @@
 # (the diamond's own pieces and the animations: tools/starcut_preview_frames.py)
 import os, sys
 from PIL import Image, ImageDraw
+import sys as _sys, os as _os  # (17.0) the art ships as .blp: draw from the original .tga (tools/art_blp.py open_source)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__))))
+from art_blp import open_source as _art_open  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SC = os.path.join(ROOT, 'FantasyGlassUI', 'Media', 'starcut')
 DARK, LIGHT = (17, 19, 28), (222, 218, 208)
@@ -16,7 +19,7 @@ GEMS = (('gem_diamond', (0.80, 0.86, 0.96)), ('gem_oval', (0.62, 0.86, 0.95)), (
 
 
 def load(name, folder=SC):
-    return Image.open(os.path.join(folder, name + '.tga')).convert('RGBA')
+    return _art_open(os.path.join(folder, name + '.tga')).convert('RGBA')
 
 
 def tinted(im, rgb, alpha=1.0, size=None):

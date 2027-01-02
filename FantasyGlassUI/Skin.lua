@@ -738,7 +738,7 @@ end
 -- Celestial (11.11): a four-pointed star, glowing in the accent, centred on `point` of `anchor`.
 function ns:Sparkle(host, anchor, point, size, x, y, alpha)
     local t = host:CreateTexture(nil, "OVERLAY")
-    t:SetTexture(ns.MEDIA .. "sparkle.tga")
+    t:SetTexture(ns.MEDIA .. "sparkle")
     t:SetSize(size, size)
     t:SetPoint("CENTER", anchor, point, x or 0, y or 0)
     if t.SetBlendMode then t:SetBlendMode("ADD") end
@@ -750,7 +750,7 @@ end
 function ns:CelestialButtonEdge(btn)
     if ns.style ~= "CELESTIAL" or type(btn) ~= "table" or not btn.CreateTexture or rawget(btn, "suiStarEdge") then return end
     local t = btn:CreateTexture(nil, "OVERLAY", nil, 6)
-    t:SetTexture(ns.MEDIA .. "button_celestial.tga")
+    t:SetTexture(ns.MEDIA .. "button_celestial")
     t:SetAllPoints()
     if t.SetBlendMode then t:SetBlendMode("ADD") end
     ns:Paint(t, "SetVertexColor", "@accent", 0.55)
@@ -773,8 +773,8 @@ function ns.CornerArt(key)
     local sig = ns.SignatureTheme and ns.SignatureTheme(key)
     local art = (sig and sig.corner) or (key and cornerOf[key])
     local asset = ns.SignatureTexturePath and ns.SignatureTexturePath(key, "corner", "windows")
-    if asset then return ns.MEDIA .. "starcut\\" .. asset .. ".tga", art end
-    return ns.MEDIA .. (art and ("corner_" .. art) or "corner") .. ".tga", art
+    if asset then return ns.MEDIA .. "starcut\\" .. asset, art end
+    return ns.MEDIA .. (art and ("corner_" .. art) or "corner"), art
 end
 local cornerTex = setmetatable({}, { __mode = "k" })
 -- 14.0 (idea 11): each Fantasy theme's material, the grain under its panels (all the same brightness, so the
@@ -793,8 +793,8 @@ function ns.MaterialArt(key)
     local sig = ns.SignatureTheme and ns.SignatureTheme(key)
     local m = (sig and sig.material) or (key and materialOf[key])
     local asset = ns.SignatureTexturePath and ns.SignatureTexturePath(key, "panel", "windows")
-    if asset then return ns.MEDIA .. "starcut\\" .. asset .. ".tga", m or "leather" end
-    return ns.MEDIA .. (m and ("panel_" .. m) or "panel") .. ".tga", m or "leather"
+    if asset then return ns.MEDIA .. "starcut\\" .. asset, m or "leather" end
+    return ns.MEDIA .. (m and ("panel_" .. m) or "panel"), m or "leather"
 end
 local materialTex = setmetatable({}, { __mode = "k" })
 function ns.SetMaterial(tex)
@@ -841,7 +841,7 @@ local signatureDividers = setmetatable({}, { __mode = "k" })
 local function SignatureDivider(t, fallback)
     local art17 = ns.Ornament17 and ns.Ornament17()                  -- (17.0: the 17.0 design's ornament, Look17.lua)
     local art = ns.SignatureTexturePath and ns.SignatureTexturePath(ns.db and ns.db.theme, "divider", "windows")
-    local file = art17 or (art and (ns.MEDIA .. "starcut\\" .. art .. ".tga")) or fallback
+    local file = art17 or (art and (ns.MEDIA .. "starcut\\" .. art)) or fallback
     if t.scDividerArt ~= file then t:SetTexture(file); t.scDividerArt = file end
     if ns.Ornament17Divider then ns.Ornament17Divider(t, art17) end
     if t.suiStar then
@@ -863,16 +863,16 @@ function ns:Divider(parent, height)
     local a = ns.theme.accent
     local t = parent:CreateTexture(nil, "ARTWORK")
     if ns.style == "GLASS" then                     -- a line of light that fades out at both ends
-        t:SetTexture(ns.MEDIA .. "line.tga")
+        t:SetTexture(ns.MEDIA .. "line")
         t:SetHeight(5)
         ns:Paint(t, "SetVertexColor", "@second", 1)
     elseif ns.style == "CELESTIAL" then             -- a fine line of light with a star at its middle
-        t:SetTexture(ns.MEDIA .. "line.tga")
+        t:SetTexture(ns.MEDIA .. "line")
         t:SetHeight(5)
         if t.SetBlendMode then t:SetBlendMode("ADD") end
         ns:Paint(t, "SetVertexColor", "@second", 0.85)
         local star = parent:CreateTexture(nil, "OVERLAY")
-        star:SetTexture(ns.MEDIA .. "sparkle.tga")
+        star:SetTexture(ns.MEDIA .. "sparkle")
         star:SetSize(22, 22)
         star:SetPoint("CENTER", t, "CENTER", 0, 0)
         if star.SetBlendMode then star:SetBlendMode("ADD") end
@@ -882,12 +882,12 @@ function ns:Divider(parent, height)
         hooksecurefunc(t, "Hide", function() star:Hide() end)       -- (the star goes and comes with its line)
         hooksecurefunc(t, "Show", function() if signatureDividers[t] then SignatureDivider(t, signatureDividers[t]) end end)
     else
-        t:SetTexture(ns.MEDIA .. "divider.tga")
+        t:SetTexture(ns.MEDIA .. "divider")
         t:SetHeight(height or 12)
         ns:Paint(t, "SetVertexColor", "@second", 0.9)
     end
     t.scDividerAlpha = (ns.style == "GLASS" and 1) or (ns.style == "CELESTIAL" and 0.85) or 0.9
-    local fallback = ns.MEDIA .. ((ns.style == "GLASS" or ns.style == "CELESTIAL") and "line.tga" or "divider.tga")
+    local fallback = ns.MEDIA .. ((ns.style == "GLASS" or ns.style == "CELESTIAL") and "line" or "divider")
     signatureDividers[t] = fallback
     SignatureDivider(t, fallback)
     return t
@@ -928,7 +928,7 @@ function ns:Shadow(frame, size, strength)
     local made = {}
     for _, c in ipairs(corners) do
         local t = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
-        t:SetTexture(ns.MEDIA .. "shadow.tga")
+        t:SetTexture(ns.MEDIA .. "shadow")
         t:SetTexCoord(c[3], c[4], c[5], c[6])
         t:SetSize(size, size)
         t:SetPoint(c[1], frame, c[2], 0, 0)
@@ -977,10 +977,10 @@ function ns:Round(frame)
     local er, eg, eb, ea = frame:GetBackdropBorderColor()
     local fill = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
     fill:SetAllPoints()
-    Sliced(fill, "round.tga")
+    Sliced(fill, "round")
     local edge = frame:CreateTexture(nil, "BORDER")
     edge:SetAllPoints()
-    Sliced(edge, "round_edge.tga")
+    Sliced(edge, "round_edge")
     local setFill, setEdge = frame.SetBackdropColor, frame.SetBackdropBorderColor
     setFill(frame, 0, 0, 0, 0)
     setEdge(frame, 0, 0, 0, 0)
@@ -1081,7 +1081,7 @@ function ns.SetConstellation(tex, key)
     key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
     local cell = ns.ThemeConstellation(key)
     local art = ns.SignatureTexturePath and ns.SignatureTexturePath(key, "constellation", "windows")
-    local path = ns.MEDIA .. (art and ("starcut\\" .. art) or "constellations.tga")
+    local path = ns.MEDIA .. (art and ("starcut\\" .. art) or "constellations")
     if tex.suiChartFile ~= path then tex:SetTexture(path); tex.suiChartFile = path end
     if art then tex:SetTexCoord(0, 1, 0, 1); return cell end
     tex:SetTexCoord((cell % 4) * 0.25, (cell % 4) * 0.25 + 0.25, math.floor(cell / 4) * 0.5, math.floor(cell / 4) * 0.5 + 0.5)
@@ -1108,7 +1108,7 @@ end
 function ns.SetSkyFeature(tex, key)
     key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
     local art = ns.SignatureTexturePath and ns.SignatureTexturePath(key, "sky_feature", "windows")
-    local path = ns.MEDIA .. (art and ("starcut\\" .. art) or "skyfeatures.tga")
+    local path = ns.MEDIA .. (art and ("starcut\\" .. art) or "skyfeatures")
     if tex.suiSkyFile ~= path then tex:SetTexture(path); tex.suiSkyFile = path end
     if art then
         tex:SetTexCoord(0, 1, 0, 1)
@@ -1174,7 +1174,7 @@ ns.skyLoops = skyLoops
 function ns:SkyMotes(frame, n)
     for i = 1, 6 do
         local m = frame:CreateTexture(nil, "BORDER", nil, 2)
-        m:SetTexture(ns.MEDIA .. "sparkle.tga")
+        m:SetTexture(ns.MEDIA .. "sparkle")
         local size = 7 + ((n + i) % 3) * 2
         m:SetSize(size, size)
         if m.SetBlendMode then m:SetBlendMode("ADD") end
@@ -1215,7 +1215,7 @@ local function ShootingStar(frame)
     if not s then
         s = frame:CreateTexture(nil, "BORDER", nil, 2)
         s.ignoreInLayout = true
-        s:SetTexture(ns.MEDIA .. "shooting.tga")
+        s:SetTexture(ns.MEDIA .. "shooting")
         s:SetSize(140, 14)
         if s.SetBlendMode then s:SetBlendMode("ADD") end
         local lt = ns.theme.light
@@ -1291,17 +1291,17 @@ local function DressCelestial(frame, plain)
     horizon:SetHeight(plain and 10 or 60)
     -- (a picture of the fade, tinted: a fade made with SetGradient turns white on some game clients
     -- while an animation plays on it, so nothing that breathes is drawn that way)
-    horizon:SetTexture(ns.MEDIA .. "glow_up.tga")
+    horizon:SetTexture(ns.MEDIA .. "glow_up")
     horizon.sui = true
     ns:Paint(horizon, "SetVertexColor", "@accent", 0.16)
     Breathe(horizon, 0.45, 1, 4 + (n % 3) * 0.5)                    -- the horizon breathing
     local layers = {}
-    if not plain then layers[#layers + 1] = SkyLayer(frame, "milkyway.tga", 3, 512, (n * 0.19) % 1, lt[1], lt[2], lt[3], 0.20) end
-    layers[#layers + 1] = SkyLayer(frame, "stars.tga", 4, 512, (n * 0.37) % 1, lt[1], lt[2], lt[3], plain and 0.28 or 0.6)
+    if not plain then layers[#layers + 1] = SkyLayer(frame, "milkyway", 3, 512, (n * 0.19) % 1, lt[1], lt[2], lt[3], 0.20) end
+    layers[#layers + 1] = SkyLayer(frame, "stars", 4, 512, (n * 0.37) % 1, lt[1], lt[2], lt[3], plain and 0.28 or 0.6)
     frame.suiGrain = layers[#layers]
     if layers[2] then Breathe(layers[1], 0.5, 1, 6) end             -- the Milky Way, more slowly
     for k, time in ipairs({ 1.3, 1.9, 2.7 }) do                     -- three layers of bright stars, twinkling out of step
-        local tw = SkyLayer(frame, "twinkle.tga", 5, 512, (n * 0.53 + k * 0.29) % 1, lt[1], lt[2], lt[3], plain and 0.35 or 0.8)
+        local tw = SkyLayer(frame, "twinkle", 5, 512, (n * 0.53 + k * 0.29) % 1, lt[1], lt[2], lt[3], plain and 0.35 or 0.8)
         layers[#layers + 1] = tw
         Breathe(tw, 0.05, 1, time + (n % 4) * 0.2)
     end
@@ -1318,7 +1318,7 @@ local function DressCelestial(frame, plain)
     local big = {}
     if not plain then
         local star = frame:CreateTexture(nil, "OVERLAY")                -- a small star at the top centre
-        star:SetTexture(ns.MEDIA .. "sparkle.tga")
+        star:SetTexture(ns.MEDIA .. "sparkle")
         star:SetSize(16, 16)
         star:SetPoint("CENTER", frame, "TOP", 0, 0)
         if star.SetBlendMode then star:SetBlendMode("ADD") end
@@ -1327,11 +1327,11 @@ local function DressCelestial(frame, plain)
         ns:SkyLoop(star, "Rotation", 10, function(r) r:SetDegrees(-360) end, false)    -- turning
         Breathe(star, 0.5, 1, 1.6)
         local c = frame:CreateTexture(nil, "BORDER", nil, 1)            -- (14.0) the theme's own constellation, on every window
-        c:SetTexture(ns.MEDIA .. "constellations.tga")
+        c:SetTexture(ns.MEDIA .. "constellations")
         ns.SetConstellation(c)
         frame.suiConstellation = c
         local sky = frame:CreateTexture(nil, "BORDER", nil, 0)         -- (14.0) the theme's moon, aurora, nebula or sun
-        sky:SetTexture(ns.MEDIA .. "skyfeatures.tga")
+        sky:SetTexture(ns.MEDIA .. "skyfeatures")
         sky:SetSize(120, 120)
         sky:SetPoint("TOPLEFT", 4, -4)
         if sky.SetBlendMode then sky:SetBlendMode("ADD") end
@@ -1342,7 +1342,7 @@ local function DressCelestial(frame, plain)
         frame.suiSkyFeature = sky
         c:SetPoint("TOPRIGHT", -10, -12)
         local o = frame:CreateTexture(nil, "BORDER", nil, 1)             -- an orbit swept across the bottom-right corner
-        o:SetTexture(ns.MEDIA .. "orbit.tga")
+        o:SetTexture(ns.MEDIA .. "orbit")
         o:SetPoint("BOTTOMRIGHT", -1, 1)
         for _, t in ipairs({ c, o }) do if t.SetBlendMode then t:SetBlendMode("ADD") end; t.sui = true end
         ns:Paint(c, "SetVertexColor", "@accent", 0.55)
@@ -2260,16 +2260,16 @@ function ns:CreateCheckbox(parent, label, checked, onChange)
     if round then
         c.fill = c.box:CreateTexture(nil, "BACKGROUND")
         c.fill:SetAllPoints()
-        c.fill:SetTexture(ns.MEDIA .. "pill.tga")
+        c.fill:SetTexture(ns.MEDIA .. "pill")
         c.edge = c.box:CreateTexture(nil, "BORDER")
         c.edge:SetAllPoints()
-        c.edge:SetTexture(ns.MEDIA .. "pill_edge.tga")
+        c.edge:SetTexture(ns.MEDIA .. "pill_edge")
     else
         c.box:SetBackdrop(ns.BACKDROP)
     end
     c.tick = c.box:CreateTexture(nil, "OVERLAY")              -- the knob
     c.tick:SetSize(inLook and 16 or 10, inLook and 16 or 10)
-    c.tick:SetTexture(round and (ns.MEDIA .. "dot.tga") or ns.FLAT)
+    c.tick:SetTexture(round and (ns.MEDIA .. "dot") or ns.FLAT)
     c.label = c:CreateFontString(nil, "OVERLAY")
     ns:Font(c.label, 12)
     c.label:SetPoint("LEFT", c.box, "RIGHT", inLook and 12 or 8, 0)
@@ -3654,13 +3654,13 @@ function ns.GemArt(key)
         end
         shape = shape or GEM_FAMILY[style] or "diamond"
     end
-    return SC .. "gem_" .. shape .. ".tga", shape
+    return SC .. "gem_" .. shape, shape
 end
 -- (14.0, Starcut idea 298) The gem atlas: every gem in one picture (gems.tga, 4 x 4 cells of 64, drawn by
 -- tools/starcut_lights.py from the same shapes), with the shards and the drop streak of the gem moments in its last
 -- row. One file for every gem of every theme, so a theme switch loads no new picture. ns.GemArt still gives the
 -- single file (gem_<shape>.tga, kept), for anything that asks for one.
-ns.GEM_ATLAS = SC .. "gems.tga"
+ns.GEM_ATLAS = SC .. "gems"
 ns.GEM_CELL = { diamond = 0, oval = 1, star = 2, hex = 3, tear = 4, heart = 5, faire = 6, pumpkin = 7, snow = 8, stein = 9,
                 lantern = 10, flame = 11, shard1 = 12, shard2 = 13, shard3 = 14, drop = 15 }
 local GEM_INSET = 0.5 / 256                                 -- (half a texel in, so a cell never shows its neighbour's edge)

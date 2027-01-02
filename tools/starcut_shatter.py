@@ -9,6 +9,9 @@
 import os, sys, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+import sys as _sys, os as _os  # (17.0) the art ships as .blp: draw from the original .tga (tools/art_blp.py open_source)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__))))
+from art_blp import open_source as _art_open  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEDIA = os.path.join(ROOT, 'FantasyGlassUI', 'Media', 'starcut')
@@ -31,7 +34,7 @@ def crack_line(x0):
 
 
 def pieces():
-    base = Image.open(os.path.join(MEDIA, 'bar_mask.tga')).split()[3].resize((W * K, H * K), Image.LANCZOS)
+    base = _art_open(os.path.join(MEDIA, 'bar_mask.tga')).split()[3].resize((W * K, H * K), Image.LANCZOS)
     base = np.asarray(base, dtype=np.float32) / 255.0
     lines = [crack_line(x) for x in CRACKS]
     # which piece each pixel belongs to: left of crack 1 is piece 0, and so on

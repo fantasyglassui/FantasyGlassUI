@@ -415,7 +415,7 @@ function ns.WeatherVeil(frame)
     v.sui, v.ignoreInLayout = true, true
     v:SetPoint("TOPLEFT", 1, -1)
     v:SetPoint("BOTTOMRIGHT", -1, 1)
-    if not pcall(v.SetTexture, v, ns.MEDIA .. "sky_clouds.tga", "REPEAT", "REPEAT") then v:SetTexture(ns.MEDIA .. "sky_clouds.tga") end
+    if not pcall(v.SetTexture, v, ns.MEDIA .. "sky_clouds", "REPEAT", "REPEAT") then v:SetTexture(ns.MEDIA .. "sky_clouds") end
     v:Hide()
     frame.suiWeather = v
     veils[v] = true
@@ -642,7 +642,7 @@ local function ShotFrame()
     shot.marks = {}
     for _, p in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
         local s = shot:CreateTexture(nil, "OVERLAY", nil, 2)
-        s:SetTexture(ns.MEDIA .. "sparkle.tga")
+        s:SetTexture(ns.MEDIA .. "sparkle")
         s:SetSize(28, 28)
         local x = p:find("RIGHT") and -8 or 8
         local y = p:find("BOTTOM") and 8 or -8

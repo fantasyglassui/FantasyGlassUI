@@ -34,7 +34,7 @@ test('15 new entries, every original definition remains the exact same table, th
  for i,k in ipairs(ns.SIGNATURE_ORDER)do assert(ns.themeOrder[i]==k)end
 end)
 test('all palette roles, fonts, accents, shipped material/corner paths and six existing art variants are valid',function()
- local function exists(p)local f=assert(io.open('FantasyGlassUI/Media/'..p,'rb'));f:close()end
+ local function exists(p)local f=io.open('FantasyGlassUI/Media/'..p:gsub('%.tga$','.blp'),'rb') or assert(io.open('FantasyGlassUI/Media/'..p,'rb'));f:close()end
  for _,key in ipairs(ns.SIGNATURE_ORDER)do
   local t,meta=ns.themes[key],ns.SignatureTheme(key)
   assert(ns.accents[t.accent],t.accent);assert(ns.fontStyles[t.font],t.font)

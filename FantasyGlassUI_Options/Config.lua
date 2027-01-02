@@ -270,7 +270,7 @@ local function Build()
     local logo = O.frame:CreateTexture(nil, "OVERLAY")
     logo:SetSize(26, 26)
     logo:SetPoint("TOPLEFT", 18, -17)
-    logo:SetTexture(ns.MEDIA .. "icon_mono.tga")                -- (14.0) the gem in your theme's accent
+    logo:SetTexture(ns.MEDIA .. "icon_mono")                -- (14.0) the gem in your theme's accent
     ns:Paint(logo, "SetVertexColor", "@accent", 1)
     local title = O.frame:CreateFontString(nil, "OVERLAY")
     ns:Font(title, 16, true)
@@ -1338,7 +1338,7 @@ function O.BuildHome(page)
     for i, text in ipairs(lines) do
         if i > 5 then break end
         local dot = newCard:CreateTexture(nil, "ARTWORK")
-        dot:SetTexture(ns.MEDIA .. "starcut\\diamond.tga")
+        dot:SetTexture(ns.MEDIA .. "starcut\\diamond")
         dot:SetSize(7, 7)
         ns:Paint(dot, "SetVertexColor", "@accent", 1)
         local fs = newCard:CreateFontString(nil, "OVERLAY")

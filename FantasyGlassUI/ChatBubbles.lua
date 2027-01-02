@@ -643,7 +643,7 @@ ns:NewModule("chatBubbles", function()
             local info = type(ChatTypeInfo) == "table" and ChatTypeInfo.GUILD
             if type(info) == "table" and type(info.r) == "number" then r, g, b = info.r, info.g, info.b else r, g, b = 0.25, 1, 0.25 end
         end
-        return format("|T%sbubble\\%s.tga:12:12:0:0:32:32:0:32:0:32:%d:%d:%d|t ", ns.MEDIA, friend == "friend" and "heart" or "crest",
+        return format("|T%sbubble\\%s:12:12:0:0:32:32:0:32:0:32:%d:%d:%d|t ", ns.MEDIA, friend == "friend" and "heart" or "crest",
             math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5))
     end
     -- (14.0, bubble idea 106) is the speaker the one you have targeted? By name; never from a hidden value.
@@ -1182,7 +1182,7 @@ ns:NewModule("chatBubbles", function()
         holder.suiFillTex = fill                                  -- (14.5, idea 181: the name tab is kept within it)
         fill:SetPoint("TOPLEFT", str, "TOPLEFT", glass and -15 or -13, 9)
         fill:SetPoint("BOTTOMRIGHT", str, "BOTTOMRIGHT", glass and 12 or 13, -9)
-        if round then ns:SliceTexture(fill, "round.tga") else fill:SetTexture(ns.FLAT) end
+        if round then ns:SliceTexture(fill, "round") else fill:SetTexture(ns.FLAT) end
         ns:Paint(fill, "SetVertexColor", "window", alpha)
         local back = { fill }                                -- (14.0, bubble idea 95) what the background slider fades
         holder.suiBack = back
@@ -1191,7 +1191,7 @@ ns:NewModule("chatBubbles", function()
         local parch = tex("parchment", -4)
         parch:SetPoint("TOPLEFT", fill, "TOPLEFT", 1, -1)
         parch:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", -1, 1)
-        ns:SliceTexture(parch, "bubble\\parchment.tga")
+        ns:SliceTexture(parch, "bubble\\parchment")
         parch:Hide()
         back[#back + 1] = parch
         holder.suiParchment = parch
@@ -1200,7 +1200,7 @@ ns:NewModule("chatBubbles", function()
             local shadow = tex("shadow", -8)                 -- the same shape in shadow, a little lower and wider
             shadow:SetPoint("TOPLEFT", fill, "TOPLEFT", -2, 0)
             shadow:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", 2, -4)
-            if round then ns:SliceTexture(shadow, "round.tga") else shadow:SetTexture(ns.FLAT) end
+            if round then ns:SliceTexture(shadow, "round") else shadow:SetTexture(ns.FLAT) end
             shadow:SetVertexColor(0, 0, 0, 0.34)
             back[#back + 1] = shadow
             holder.suiShadow = ns.BubbleShape() and shadow or nil   -- (14.0) with the shapes on, in the theme's color
@@ -1210,7 +1210,7 @@ ns:NewModule("chatBubbles", function()
             if round then
                 local rim = tex("rim", -4)
                 rim:SetAllPoints(fill)
-                ns:SliceTexture(rim, "round_edge.tga")
+                ns:SliceTexture(rim, "round_edge")
                 ns:Paint(rim, "SetVertexColor", "@border", 1)
                 Chan(rim, "@border", 1)
             else
@@ -1233,13 +1233,13 @@ ns:NewModule("chatBubbles", function()
             sky:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", -1, 1)
             Gradient(sky, math.min(1, bg[1] * 1.6 + a[1] * 0.05), math.min(1, bg[2] * 1.6 + a[2] * 0.05), math.min(1, bg[3] * 1.6 + a[3] * 0.05 + 0.012), 0, 0.9, 0.3)
             local horizon = tex("horizon", -4)
-            horizon:SetTexture(ns.MEDIA .. "glow_up.tga")
+            horizon:SetTexture(ns.MEDIA .. "glow_up")
             horizon:SetPoint("BOTTOMLEFT", fill, "BOTTOMLEFT", 1, 1)
             horizon:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", -1, 1)
             horizon:SetHeight(10)
             ns:Paint(horizon, "SetVertexColor", "@accent", 0.16)
             local stars = tex("stars", -4)
-            stars:SetTexture(ns.MEDIA .. "stars.tga")
+            stars:SetTexture(ns.MEDIA .. "stars")
             stars:SetPoint("TOPLEFT", fill, "TOPLEFT", 1, -1)
             stars:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", -1, 1)
             stars:SetTexCoord(0.1, 0.45, 0.2, 0.32)           -- (a strip of the sky: the stars keep their size)
@@ -1254,7 +1254,7 @@ ns:NewModule("chatBubbles", function()
             Lines("glow", fill, 1, -3, "@accent", 0.10, keep)
             for _, t in ipairs(keep) do Chan(t, "@accent", 0.10) end
             local star = tex("star", 4, "BORDER")
-            star:SetTexture(ns.MEDIA .. "sparkle.tga")
+            star:SetTexture(ns.MEDIA .. "sparkle")
             star:SetSize(12, 12)
             star:SetPoint("CENTER", fill, "TOP", 0, 0)
             if star.SetBlendMode then star:SetBlendMode("ADD") end
@@ -1265,8 +1265,8 @@ ns:NewModule("chatBubbles", function()
             grain:SetPoint("TOPLEFT", fill, "TOPLEFT", 1, -1)
             grain:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", -1, 1)
             if ns.SetMaterial then ns.SetMaterial(grain)        -- (14.0) the theme's own material
-            elseif not pcall(grain.SetTexture, grain, ns.MEDIA .. "panel.tga", "REPEAT", "REPEAT") then
-                grain:SetTexture(ns.MEDIA .. "panel.tga")
+            elseif not pcall(grain.SetTexture, grain, ns.MEDIA .. "panel", "REPEAT", "REPEAT") then
+                grain:SetTexture(ns.MEDIA .. "panel")
             end
             if grain.SetHorizTile then grain:SetHorizTile(true); grain:SetVertTile(true) end
             local g = ns.theme.grain
@@ -1288,7 +1288,7 @@ ns:NewModule("chatBubbles", function()
             for point, c in pairs({ TOPLEFT = { 0, 1, 0, 1, 1, -1 }, TOPRIGHT = { 1, 0, 0, 1, -1, -1 },
                                     BOTTOMLEFT = { 0, 1, 1, 0, 1, 1 }, BOTTOMRIGHT = { 1, 0, 1, 0, -1, 1 } }) do
                 local t = tex("corner", 1, "BORDER")         -- the small brackets our fantasy panels wear
-                t:SetTexture((ns.CornerArt and ns.CornerArt()) or (ns.MEDIA .. "corner.tga"))   -- (14.0: the theme's own corner piece)
+                t:SetTexture((ns.CornerArt and ns.CornerArt()) or (ns.MEDIA .. "corner"))   -- (14.0: the theme's own corner piece)
                 t:SetTexCoord(c[1], c[2], c[3], c[4])
                 t:SetSize(9, 9)
                 t:SetPoint(point, fill, point, c[5], c[6])
@@ -1302,13 +1302,13 @@ ns:NewModule("chatBubbles", function()
         if shape and not glass then
             local sh = tex("themeShadow", -8)
             if ns.roundOK and sh.SetTextureSliceMargins then
-                sh:SetTexture(ns.MEDIA .. "bubble\\shadow.tga")
+                sh:SetTexture(ns.MEDIA .. "bubble\\shadow")
                 sh:SetTextureSliceMargins(20, 20, 20, 20)
                 if sh.SetTextureSliceMode and Enum and Enum.UITextureSliceMode then sh:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched) end
                 sh:SetPoint("TOPLEFT", fill, "TOPLEFT", -13, 9)
                 sh:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", 13, -17)
             else
-                sh:SetTexture(ns.MEDIA .. "starcut\\halo.tga")      -- (a client that can't slice: a soft patch under the pane)
+                sh:SetTexture(ns.MEDIA .. "starcut\\halo")      -- (a client that can't slice: a soft patch under the pane)
                 sh:SetPoint("TOPLEFT", fill, "TOPLEFT", -12, 4)
                 sh:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", 12, -14)
             end
@@ -1320,13 +1320,13 @@ ns:NewModule("chatBubbles", function()
             -- (the art is cut from round.tga), so it draws no box round the words (see 13.0.2 above).
             local frost = tex("frost", -5)
             frost:SetAllPoints(fill)
-            ns:SliceTexture(frost, "bubble\\frost.tga")
+            ns:SliceTexture(frost, "bubble\\frost")
             ns:Paint(frost, "SetVertexColor", "@light", 0.22)
             back[#back + 1] = frost
         elseif shape == "starry" then
             for i = 1, 2 do                                  -- small stars along the top and the bottom edge
                 local row = tex("starry", 2, "BORDER")
-                if row.SetHorizTile and pcall(row.SetTexture, row, ns.MEDIA .. "bubble\\starry.tga", "REPEAT", "CLAMP") then
+                if row.SetHorizTile and pcall(row.SetTexture, row, ns.MEDIA .. "bubble\\starry", "REPEAT", "CLAMP") then
                     row:SetHorizTile(true)
                     row:SetHeight(8)
                     local edge = i == 1 and "TOP" or "BOTTOM"
@@ -1345,7 +1345,7 @@ ns:NewModule("chatBubbles", function()
                 local u0, u1 = side == 1 and 0 or 1, side == 1 and 1 or 0
                 local near, far = side == 1 and "LEFT" or "RIGHT", side == 1 and "RIGHT" or "LEFT"
                 local dx = side == 1 and 1 or -1
-                for layer, file in ipairs({ "scroll_fill.tga", "scroll.tga" }) do
+                for layer, file in ipairs({ "scroll_fill", "scroll" }) do
                     local top, body, foot = tex("scroll", layer - 1), tex("scroll", layer - 1), tex("scroll", layer - 1)
                     for _, t in ipairs({ top, body, foot }) do t:SetTexture(ns.MEDIA .. "bubble\\" .. file) end
                     top:SetTexCoord(u0, u1, 0, 0.25); body:SetTexCoord(u0, u1, 0.25, 0.75); foot:SetTexCoord(u0, u1, 0.75, 1)
@@ -1373,7 +1373,7 @@ ns:NewModule("chatBubbles", function()
         for point, c in pairs({ TOPLEFT = { 0, 1, 0, 1, -8, 8 }, TOPRIGHT = { 1, 0, 0, 1, 8, 8 },
                                 BOTTOMLEFT = { 0, 1, 1, 0, -8, -8 }, BOTTOMRIGHT = { 1, 0, 1, 0, 8, -8 } }) do
             local t = tex("bossCorner", 3, "BORDER")
-            t:SetTexture(ns.MEDIA .. "bubble\\boss.tga")
+            t:SetTexture(ns.MEDIA .. "bubble\\boss")
             t:SetTexCoord(c[1], c[2], c[3], c[4])
             t:SetSize(20, 20)
             t:SetPoint(point, fill, point, c[5], c[6])
@@ -1387,7 +1387,7 @@ ns:NewModule("chatBubbles", function()
         -- an emote's picture (top right, idea 91), a holiday theme's mark (bottom right, idea 58)
         local function Badge(part, file, point, x, y, chanToo)
             local patch = tex(part .. "Back", 6, "BORDER")
-            patch:SetTexture(ns.MEDIA .. "dot.tga")
+            patch:SetTexture(ns.MEDIA .. "dot")
             patch:SetSize(18, 18)
             patch:SetPoint("CENTER", fill, point, x, y)
             ns:Paint(patch, "SetVertexColor", "window", 1)
@@ -1400,11 +1400,11 @@ ns:NewModule("chatBubbles", function()
             pic:Hide(); patch:Hide()
             return { pic, patch }
         end
-        holder.suiEmote = Badge("emoteIcon", "emotes.tga", "TOPRIGHT", -3, 1, true)
-        holder.suiSeason = Badge("seasonMark", "season.tga", "BOTTOMRIGHT", -3, 1, false)
+        holder.suiEmote = Badge("emoteIcon", "emotes", "TOPRIGHT", -3, 1, true)
+        holder.suiSeason = Badge("seasonMark", "season", "BOTTOMRIGHT", -3, 1, false)
         -- (14.0, bubble idea 106) a glint on the bubble of the one you have targeted
         local tg = tex("targetGlint", 7, "BORDER")
-        tg:SetTexture(ns.MEDIA .. "sparkle.tga")
+        tg:SetTexture(ns.MEDIA .. "sparkle")
         tg:SetSize(20, 20)
         tg:SetPoint("CENTER", fill, "TOPLEFT", 1, -1)
         if tg.SetBlendMode then tg:SetBlendMode("ADD") end
@@ -1424,14 +1424,14 @@ ns:NewModule("chatBubbles", function()
         -- (14.0, bubble ideas 22 and 40) a question: a small glint on the lower corner; an epic or legendary item: a
         -- sparkle on the rim in its quality color
         local ask = tex("askGlint", 7, "BORDER")
-        ask:SetTexture(ns.MEDIA .. "sparkle.tga")
+        ask:SetTexture(ns.MEDIA .. "sparkle")
         ask:SetSize(16, 16)
         ask:SetPoint("CENTER", fill, "BOTTOMLEFT", 2, 2)
         if ask.SetBlendMode then ask:SetBlendMode("ADD") end
         ns:Paint(ask, "SetVertexColor", "@accent", 0.9)
         ask:Hide()
         local gem = tex("treasure", 7, "BORDER")
-        gem:SetTexture(ns.MEDIA .. "sparkle.tga")
+        gem:SetTexture(ns.MEDIA .. "sparkle")
         gem:SetSize(22, 22)
         gem:SetPoint("CENTER", fill, "RIGHT", 0, 0)
         if gem.SetBlendMode then gem:SetBlendMode("ADD") end
@@ -1440,7 +1440,7 @@ ns:NewModule("chatBubbles", function()
 
         -- (13.5.23) a soft glow round the pane, in the channel's color (none for a plain say)
         local halo = tex("halo", -8)
-        halo:SetTexture(ns.MEDIA .. "starcut\\halo.tga")
+        halo:SetTexture(ns.MEDIA .. "starcut\\halo")
         halo:SetPoint("TOPLEFT", fill, "TOPLEFT", -10, 10)
         halo:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", 10, -10)
         if halo.SetBlendMode then halo:SetBlendMode("ADD") end
@@ -1468,12 +1468,12 @@ ns:NewModule("chatBubbles", function()
         local gems = {}
         for _, point in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
             local ge = tex("gemEdge", 4, "BORDER")             -- (14.5) a dark edge under it, on a pale pane or a near-white gem
-            ge:SetTexture(ns.MEDIA .. "starcut\\gem.tga")
+            ge:SetTexture(ns.MEDIA .. "starcut\\gem")
             ge:SetSize(10, 10)
             ge:SetPoint("CENTER", fill, point, 0, 0)
             ge:SetVertexColor(0.06, 0.05, 0.05, 0)
             local g = tex("gem", 5, "BORDER")
-            g:SetTexture(ns.MEDIA .. "starcut\\gem.tga")       -- (14.0: a cut gem with its facets, smaller; a flat diamond read as a blob)
+            g:SetTexture(ns.MEDIA .. "starcut\\gem")       -- (14.0: a cut gem with its facets, smaller; a flat diamond read as a blob)
             g:SetSize(7, 7)
             g:SetPoint("CENTER", fill, point, 0, 0)
             ns:Paint(g, "SetVertexColor", "@accent", 1)
@@ -1491,13 +1491,13 @@ ns:NewModule("chatBubbles", function()
         joint:SetPoint("BOTTOM", fill, "BOTTOM", 0, drop)
         ns:Paint(joint, "SetVertexColor", "window", 1)
         local tail = tex("tail", -2)
-        tail:SetTexture(ns.MEDIA .. "tail.tga")
+        tail:SetTexture(ns.MEDIA .. "tail")
         tail:SetSize(14, 8)
         tail:SetPoint("TOP", fill, "BOTTOM", 0, drop)
         ns:Paint(tail, "SetVertexColor", "window", alpha)
         back[#back + 1] = joint; back[#back + 1] = tail
         local tailEdge = tex("tailEdge", -1)
-        tailEdge:SetTexture(ns.MEDIA .. "tail_edge.tga")
+        tailEdge:SetTexture(ns.MEDIA .. "tail_edge")
         tailEdge:SetAllPoints(tail)
         ns:Paint(tailEdge, "SetVertexColor", "@border", 1)
         Chan(tailEdge, "@border", 1)
@@ -1505,13 +1505,13 @@ ns:NewModule("chatBubbles", function()
         holder.suiTail = tailParts
         -- (14.0, bubble idea 59) an emote: three dots in place of the tail, as on a thought
         local think = tex("think", -2)
-        think:SetTexture(ns.MEDIA .. "bubble\\think.tga")
+        think:SetTexture(ns.MEDIA .. "bubble\\think")
         think:SetSize(18, 18)
         think:SetPoint("TOP", fill, "BOTTOM", -2, -2)
         ns:Paint(think, "SetVertexColor", "window", alpha)
         back[#back + 1] = think
         local thinkEdge = tex("thinkEdge", -1)
-        thinkEdge:SetTexture(ns.MEDIA .. "bubble\\think_edge.tga")
+        thinkEdge:SetTexture(ns.MEDIA .. "bubble\\think_edge")
         thinkEdge:SetAllPoints(think)
         ns:Paint(thinkEdge, "SetVertexColor", "@border", 1)
         Chan(thinkEdge, "@border", 1)
@@ -1519,12 +1519,12 @@ ns:NewModule("chatBubbles", function()
         holder.suiThink = { think, thinkEdge }
         if not glass and fam ~= "CELESTIAL" then                  -- (13.5.23) Fantasy: a seal where the tail joins
             local sealEdge = tex("sealEdge", 5, "BORDER")      -- (14.5) a dark edge under it, as the gems have
-            sealEdge:SetTexture(ns.MEDIA .. "wax_seal.tga")
+            sealEdge:SetTexture(ns.MEDIA .. "wax_seal")
             sealEdge:SetSize(15, 15)
             sealEdge:SetPoint("CENTER", fill, "BOTTOM", 0, drop - 1)
             sealEdge:SetVertexColor(0.06, 0.05, 0.05, 0)
             local seal = tex("seal", 6, "BORDER")
-            seal:SetTexture(ns.MEDIA .. "wax_seal.tga")          -- (14.0: a wax seal, not a flat dot)
+            seal:SetTexture(ns.MEDIA .. "wax_seal")          -- (14.0: a wax seal, not a flat dot)
             seal:SetSize(12, 12)
             seal:SetPoint("CENTER", fill, "BOTTOM", 0, drop - 1)
             ns:Paint(seal, "SetVertexColor", "@accent", 1)
@@ -1550,14 +1550,14 @@ ns:NewModule("chatBubbles", function()
         tab:SetPoint("TOPLEFT", mark, "TOPLEFT", -6, 3)
         tab:SetPoint("BOTTOM", name, "BOTTOM", 0, -3)
         tab:SetPoint("RIGHT", name, "RIGHT", 7, 0)
-        if round then ns:SliceTexture(tab, "round.tga") else tab:SetTexture(ns.FLAT) end
+        if round then ns:SliceTexture(tab, "round") else tab:SetTexture(ns.FLAT) end
         ns:Paint(tab, "SetVertexColor", "window", alpha)
         tabParts[1] = tab
         back[#back + 1] = tab
         if round then
             local tabRim = tex("tabRim", 3)
             tabRim:SetAllPoints(tab)
-            ns:SliceTexture(tabRim, "round_edge.tga")
+            ns:SliceTexture(tabRim, "round_edge")
             ns:Paint(tabRim, "SetVertexColor", "@border", 1)
             tabParts[#tabParts + 1] = tabRim
             Chan(tabRim, "@border", 1)
@@ -1568,7 +1568,7 @@ ns:NewModule("chatBubbles", function()
             for _, t in ipairs(keep) do tabParts[#tabParts + 1] = t; Chan(t, "@border", 1) end
         end
         local glint = tex("glint", 6, "BORDER")                    -- (13.5.23) Starcut: a glint on the tab
-        glint:SetTexture(ns.MEDIA .. "sparkle.tga")
+        glint:SetTexture(ns.MEDIA .. "sparkle")
         glint:SetSize(11, 11)
         glint:SetPoint("CENTER", tab, "TOPRIGHT", -2, -1)
         if glint.SetBlendMode then glint:SetBlendMode("ADD") end
@@ -1974,7 +1974,7 @@ ns:NewModule("chatBubbles", function()
                     ns:Unpaint(mark, "SetVertexColor")
                     mark:SetTexCoord(tc[1], tc[2], tc[3], tc[4]); mark:SetVertexColor(1, 1, 1); mark:SetAlpha(1)
                 else
-                    mark:SetTexture(ns.MEDIA .. "starcut\\diamond.tga")                   -- (an NPC, or a class we don't know)
+                    mark:SetTexture(ns.MEDIA .. "starcut\\diamond")                   -- (an NPC, or a class we don't know)
                     mark:SetTexCoord(0, 1, 0, 1)
                     if npc then ns:Unpaint(mark, "SetVertexColor"); mark:SetVertexColor(1, 0.82, 0.25) else ns:Paint(mark, "SetVertexColor", "@accent", 1) end
                 end

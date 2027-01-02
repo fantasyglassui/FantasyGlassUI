@@ -9,6 +9,9 @@ import os
 import numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage
+import sys as _sys, os as _os  # (17.0) the art ships as .blp: draw from the original .tga (tools/art_blp.py open_source)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from art_blp import open_source as _art_open  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 EM = os.path.join(REPO, 'FantasyGlassUI', 'Media', 'emblem')
 CLASSES = ['DEATHKNIGHT', 'DEMONHUNTER', 'DRUID', 'EVOKER', 'HUNTER', 'MAGE', 'MONK', 'PALADIN', 'PRIEST', 'ROGUE',
@@ -73,7 +76,7 @@ def rework(sheet, fn, family):
 
 if __name__ == '__main__':
     for cls in CLASSES:
-        sheet = Image.open(os.path.join(EM, cls + '.tga'))
+        sheet = _art_open(os.path.join(EM, cls + '.tga'))
         for family, fn in (('glass', glass), ('fantasy', fantasy), ('celestial', celestial)):
             rework(sheet, fn, family).save(os.path.join(EM, '%s_%s.tga' % (cls, family)), compression=None)
     print('sigils written for', len(CLASSES), 'classes in 3 families')

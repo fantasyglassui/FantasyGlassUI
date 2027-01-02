@@ -998,8 +998,8 @@ function ns:AccentColor(key)
 end
 
 -- (14.0) The glossy bar texture of each theme family: glass, starlit for Celestial, the plain gloss for Fantasy.
-local BAR_ART = { GLASS = "bar_glass.tga", FANTASY = "bar_fantasy.tga", CELESTIAL = "bar_celestial.tga" }   -- (Fantasy's metal: tools/bars_family.py)
-function ns.BarArt(style) return BAR_ART[style] or "bar.tga" end
+local BAR_ART = { GLASS = "bar_glass", FANTASY = "bar_fantasy", CELESTIAL = "bar_celestial" }   -- (Fantasy's metal: tools/bars_family.py)
+function ns.BarArt(style) return BAR_ART[style] or "bar" end
 
 -- 14.0 (theme overhaul, idea 10): a health or power color with a little of the theme in it. The game's
 -- color stays what it means (red is still hostile, blue still mana); Fantasy deepens it a touch, Celestial
