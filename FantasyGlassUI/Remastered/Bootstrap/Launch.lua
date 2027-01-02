@@ -403,6 +403,16 @@ function F.command(cmd,args)
     if cmd=="runtime" then return P.open("RuntimeReport",nil,args) end
     if cmd=="exchange" then return P.open("Exchange",nil,args) end
     if cmd=="setup" then return P.open("Setup") end
+    -- (17.0 in Fantasy Glass UI: test mode) /fgui preview frames: every 17.0 frame drawn with samples (the studio's
+    -- TestMode.lua); again, it ends. Out of combat only. (The 16.x /fgui test and /fgui preview stay the 16.x preview.)
+    if cmd=="preview" then
+        if args~="frames" then return "/fgui preview frames" end
+        if F.testMode and F.testMode.active then return F.testMode.stop() end
+        if C.locked() then return F.T("Test mode waits until the fight ends.") end
+        local view,why=P.require("Options")
+        if not view or not F.testMode then return why or F.T("Editor failed. Use /fgui comfort.") end
+        return F.testMode.start()
+    end
     if cmd=="tour" then return F.tour.command(args) end   -- (17.0 in Fantasy Glass UI: the "What changed" tour)
     if cmd=="stars" then return P.open("Stars") end
     if cmd=="gallery" then return P.open("Gallery") end

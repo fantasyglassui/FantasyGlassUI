@@ -41,8 +41,24 @@ local function card(i,x,y,w,h,v,kind,m,flip)
     -- (17.0 in Fantasy Glass UI: range fade) the sample member who is too far away, faded as rangeFade would
     c.rangeAlpha=nil
     c:SetAlpha(m.far and group and v.rangeFade~="Off" and not m.state and F.group.fadeAlpha(v) or 1)
+    -- (17.0 in Fantasy Glass UI: designer cues) the dispel border and aggro edge on a sample member, with the live
+    -- cue's own parts (Group.lua); a card reused from another tab keeps no boss icons or arena strip
+    if c.auras then c.auras:Hide() end
+    if c.pvp then c.pvp:Hide() end
+    if group then F.group.cueSample(c,v,m.dispel,m.threat) else F.group.clearCue(c) end
     return c
 end
+-- The debuff type a sample member carries for the dispel border: the Party effect chosen, or Magic.
+local dispelKinds={Magic=true,Curse=true,Poison=true,Disease=true,Bleed=true}
+local function sampleDispel(v) return dispelKinds[v.debuff] and v.debuff or "Magic" end
+-- The interrupt mark on a sample cast line (p.cast is a caption, so the mark stands on its own frame over it).
+local function castMark(v,x,y,w,h)
+    W.move(p.castMark,p.scene,x,y)
+    p.castMark:SetSize(w,h)
+    p.castMark:Show()
+    F.encounter.kickSample(p.castMark,v)
+end
+-- (end designer cues)
 local function pair(v)
     local w,h=L.dimensions(v)
     local gap=v.pairGap>0 and v.pairGap or (L.forms[v.layout] or L.forms.Centred).gap
@@ -67,6 +83,7 @@ local function pair(v)
         p.bar.progress:SetWidth(w*.6)
         p.bar.caption:SetWidth(w-18)
         p.bar:Show()
+        F.encounter.kickSample(p.bar,v)                  -- (17.0 in Fantasy Glass UI: designer cues)
         height=height+38
     end
     local note
@@ -99,6 +116,8 @@ local function party(v)
         if n==2 then m.pet="Pet   63%   Lynx" end
         if n==4 and v.rangeFade~="Off" then m.far,m.status=true,"Far" end   -- (17.0 in Fantasy Glass UI: range fade)
         if n==(B.index==2 and 1 or 2) and v.debuff~="Off" then m.effect=v.debuff end
+        if n==(B.index==2 and 1 or 2) then m.dispel=sampleDispel(v) end   -- (17.0 in Fantasy Glass UI: designer cues)
+        if n==3 then m.threat=3 elseif n==1 then m.threat=1 end
         if B.index==3 and n==1 then
             m.hp,m.status=.95,"Waiting"
             if not m.real then m.name,m.class="Ari","MONK" end
@@ -142,6 +161,8 @@ local function raid(v)
         local m=models[j]
         if j==1 then m.hp=.41 m.status="Target" end
         if j%6==2 and v.debuff~="Off" then m.effect=v.debuff end
+        if j%6==2 then m.dispel=sampleDispel(v) end      -- (17.0 in Fantasy Glass UI: designer cues)
+        if j%9==3 then m.threat=3 elseif j%9==6 then m.threat=1 end
         if j==7 then m.status,m.far="Far",true end   -- (17.0 in Fantasy Glass UI: range fade: faded when rangeFade is on)
         if B.index==4 and j==1 then m.hp,m.status=.87,"New" if not m.real then m.name="Ari" end end
         if j==11 then m.state="Offline" end
@@ -175,6 +196,7 @@ local function linked(v)
             W.move(p.cast,p.scene,x+4,y+base)
             p.cast:SetSize(w-8,line)
             p.cast:Show()
+            castMark(v,x+4,y+base,w-8,line)              -- (17.0 in Fantasy Glass UI: designer cues)
         end
     end
     local height=#list*(h+8)-8
@@ -225,12 +247,16 @@ local function opponents(v)
             n=n+1
             live=live or row.real==true
             local y=(i-1)*step
-            card(n,x,y,w,base,v,"Linked",{name=row.name,real=row.real,hp=.9-i*.17,power=.5})
+            local f=card(n,x,y,w,base,v,"Linked",{name=row.name,real=row.real,hp=.9-i*.17,power=.5})
             if line>0 and i==1 and c==1 then
                 W.move(p.cast,p.scene,x+4,y+base)
                 p.cast:SetSize(w-8,line)
                 p.cast:Show()
+                castMark(v,x+4,y+base,w-8,line)          -- (17.0 in Fantasy Glass UI: designer cues)
             end
+            -- (17.0 in Fantasy Glass UI: designer cues) boss debuff icons under the row, the arena strip beside it
+            if set.kind=="arena" then O.detailsSample(f,v) end
+            if F.bossAuras then F.bossAuras.sample(f,set.kind,v,w,base+line) end
         end
     end
     if n==0 then return w,base,"Boss frames and Arena frames are both off. The game's own frames show instead." end
@@ -259,6 +285,7 @@ draw=function()
     else p.next:Hide() p.title:SetWidth(394) end
     p.cast:Hide()
     p.bar:Hide()
+    p.castMark:Hide()                                    -- (17.0 in Fantasy Glass UI: designer cues)
     U.paint(p.bar.base,style.button)
     U.paint(p.bar.progress,style.accent)
     F.art.layer(p.viewport,"surface",not style.clean and style.path..style.surface,0,0,644,372,.12,"BACKGROUND")
@@ -318,6 +345,8 @@ local function build()
     U.rect(p.viewport,0,0,644,372,{.012,.021,.04})
     p.scene=U.box(p.viewport,nil,nil,1,1)
     p.cast=U.label(p.scene,0,0,300,20,"Rift Bolt    /    Open    /    0.8 s",14,{1,.84,.5})
+    p.castMark=U.box(p.scene,nil,nil,300,20)            -- (17.0 in Fantasy Glass UI: designer cues) the mark's frame
+    p.castMark:EnableMouse(false)
     p.bar=U.box(p.scene,nil,nil,320,34)
     p.bar.base=U.rect(p.bar,0,0,320,34,{0,0,0})
     p.bar.progress=U.rect(p.bar,0,31,160,3,{1,1,1},"ARTWORK")

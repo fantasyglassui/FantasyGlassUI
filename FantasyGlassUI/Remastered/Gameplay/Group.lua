@@ -600,6 +600,25 @@ function G.cue(f,unit,v)
     else e:Hide() end
     if f.cueW then G.cueLayout(f,f.cueW,f.cueH) end
 end
+-- (17.0 in Fantasy Glass UI: designer cues and test mode) The cues on a sample member (the designer's preview and
+-- /fgui preview frames), drawn with the live cue's own border and edge: kind, a debuff type for the dispel border (while
+-- dispelCue is on); threat, a threat level 0-3 for the aggro edge (while aggroCue is on). No game data is read.
+function G.cueSample(f,v,kind,threat)
+    if not f or secure(f) then return end
+    local dispel=type(v)=="table" and v.dispelCue==true and type(kind)=="string"
+    local aggro=type(v)=="table" and v.aggroCue==true and F.finite(threat) and threat>=1
+    if not dispel and not aggro then return clear(f) end
+    local rim=edges(f)
+    if dispel then paintRim(rim,kind) end
+    for _,t in ipairs(rim) do if dispel then t:Show() else t:Hide() end end
+    if aggro then
+        local c=threat>=2 and hardInk or softInk
+        f.cueEdge:SetVertexColor(c[1],c[2],c[3],c[4])
+        f.cueEdge:Show()
+    else f.cueEdge:Hide() end
+    if f.cueW then G.cueLayout(f,f.cueW,f.cueH) end
+end
+-- (end designer cues and test mode)
 -- Every shown party row and every raid cell inside the roster; reset clears them all.
 function G.cueAll(reset)
     local off={}

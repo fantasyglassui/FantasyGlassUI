@@ -514,6 +514,7 @@ function M.frames() return M.list end
 -- host: {draft=<the studio's draft>, finish=function(keep) (Review: true; Discard: false), pause=function() (a fight)}.
 function M.open(host)
     if M.active or C.locked() or type(host)~="table" or type(host.draft)~="table" then return false end
+    if F.testMode and F.testMode.active then F.testMode.stop() end   -- (17.0 in Fantasy Glass UI: test mode) Move takes its place
     build()
     M.host=host
     M.before={}

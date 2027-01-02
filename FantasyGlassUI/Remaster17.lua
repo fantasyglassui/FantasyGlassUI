@@ -221,7 +221,10 @@ ns.TO17 = { [""] = true, setup = true, hud = true, studio = "bare", layout = tru
             move = function(rest) return rest ~= "panels" end,
             -- (the "What changed" tour) /fgui tour: 17.0's tour of what changed; /fgui tour windows stays the 16.x
             -- walk through its windows, /fgui classic tour the 16.x tour
-            tour = "bare" }
+            tour = "bare",
+            -- (17.0 in Fantasy Glass UI: test mode) /fgui preview frames: 17.0's test mode; /fgui preview and
+            -- /fgui test stay the 16.x preview
+            preview = function(rest) return rest == "frames" end }
 local function Split(msg)
     local word, rest = msg:match("^%s*(%S*)%s*(.-)%s*$")
     return (word or ""):lower(), rest or ""
@@ -245,7 +248,7 @@ for w in ("access actions activity alerts allocation alternatives analytics atla
     .. "course design diagnose duty equipment equipped errands exchange experience field fit floors forget formation funding "
     .. "gallery gear goals gold groups guide handoff help holdings hud import ink inspector install itinerary journal kits "
     .. "layers layout layouts ledger legacy legacyreview legs library market migrate move notices objectives offers overview "
-    .. "packs pairreview pantry perf performance pin places plan position preflight preset pressure profiler profiles "
+    .. "packs pairreview pantry perf performance pin places plan position preflight preset pressure preview profiler profiles "
     .. "profiles16 projects pulse questmap quests quiet quotes reading recap recipes recover recovery rehearse remember "
     .. "reorder report resources restore restoreview resume retest review roles roster rules runs runtime safe scenes search "
     .. "sections set settings setup share shareview showcase signals signatures slot stability stacks stars status stock "
@@ -292,6 +295,7 @@ ns.HELP17 = {
     { "/fgui", "the 17.0 studio: your frames, design and layout" },
     { "/fgui setup", "the 17.0 guided setup" },
     { "/fgui tour", "what changed in 17.0: a short tour" },   -- (the "What changed" tour)
+    { "/fgui preview frames", "test mode: every 17.0 frame shown with samples (party, raid, boss, arena, casts); again or Escape ends it" },   -- (17.0 in Fantasy Glass UI: test mode)
     { "/fgui move", "move everything: each 17.0 frame on its own and the 16.x panels (Review and Apply keeps the frames)" },   -- (one Move for everything)
     { "/fgui studio", "the 17.0 studio settings" },
     { "/fgui hud on", "the 17.0 frames on (off: the game's own, or the 16.x frames after a /reload)" },

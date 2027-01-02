@@ -313,6 +313,10 @@ function E.kickMark(p,v,state,unit,now)
     local id=want and E.myInterrupt()
     local ready
     if id then ready=E.interruptReady(id) end
+    E.kickDraw(p,id,ready)
+end
+-- The mark itself: the spell's icon on the cast line, bright when ready, grey while it cools down; ready nil: hidden.
+function E.kickDraw(p,id,ready,icon)
     local k=p.kick
     if ready==nil then
         if k then k:Hide() end
@@ -323,7 +327,7 @@ function E.kickMark(p,v,state,unit,now)
         k:SetTexCoord(.08,.92,.08,.92)
         p.kick=k
     end
-    if k.spell~=id then k:SetTexture(spellIcon(id)) k.spell=id end
+    if k.spell~=id then k:SetTexture(icon or spellIcon(id)) k.spell=id end
     local h=p:GetHeight()
     local size=math.max(8,math.min(22,h-(p.trackHeight or 2)-6))
     k:SetSize(size,size)
@@ -332,6 +336,27 @@ function E.kickMark(p,v,state,unit,now)
     k:SetAlpha(ready and 1 or .45)
     k:Show()
 end
+-- (17.0 in Fantasy Glass UI: designer cues and test mode) The mark on a sample cast (the designer's preview and
+-- /fgui preview frames) while interruptMark is on: the player's own interrupt's icon when one is known, else a
+-- sample one, drawn ready. No cooldown is read.
+E.sampleKick="Interface\\Icons\\Ability_Kick"
+function E.kickSample(p,v)
+    if type(v)~="table" or v.interruptMark~=true then return E.kickDraw(p,nil,nil) end
+    local id=E.myInterrupt()
+    E.kickDraw(p,id or "sample",true,not id and E.sampleKick or nil)
+end
+-- A sample cast on a cast line made by E.fitCast: the caption, time and a bar part way through, as a live one looks.
+function E.castSample(p,v,name,ratio)
+    clean(p)
+    local now=C.number(GetTime) or 0
+    local span=2.5
+    local state={name=name or "Rift Bolt",flag="Open",start=now-span*(ratio or .6),finish=now+span*(1-(ratio or .6))}
+    p:Show()
+    E.drawMeter(p,v,state,now)
+    E.kickSample(p,v)
+    return state
+end
+-- (end designer cues and test mode)
 function E.kickRefresh()
     for p in pairs(E.kickPanels) do
         local w=p.kickWant

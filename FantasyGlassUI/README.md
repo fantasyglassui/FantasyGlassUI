@@ -58,6 +58,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui setup` | Run the first-run setup again (also the "Run setup again" button in `/fgui`) |
 | `/fgui move` | Move everything: each 17.0 frame on its own (Review and Apply keeps them) and every panel; type it again to end. `/fgui move panels`: only the panels |
 | `/fgui test` | Preview mode: sample unit frames, raid frames, casts and swings |
+| `/fgui preview frames` | Test mode: every 17.0 frame shown in place with samples (target, party, raid, focus, pet, target of target, boss 1-5, arena 1-3, casts mid-cast, the Mythic+ timer on retail, and the cues you have on). Out of combat; Escape, Exit or the command again ends it |
 | `/fgui layout` | Open Layout and profiles › Moving and scale (move panels, a scale slider for each) |
 | `/fgui colors` | Open Look and themes › Class colors |
 | `/fgui look` | Open Look and themes (themes, accent, lettering, your own theme, accessibility) |

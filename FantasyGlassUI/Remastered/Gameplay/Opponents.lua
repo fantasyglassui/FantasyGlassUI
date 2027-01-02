@@ -165,6 +165,88 @@ local function swipe(parent,over,unit,done)
     cd:Hide()
     return cd
 end
+-- (17.0 in Fantasy Glass UI: icon tooltips) The game's tooltip on a small icon: a plain child frame that takes the
+-- mouse's motion only, never its clicks (SetMouseClickEnabled false), so a click still goes to what is under it; the
+-- icons stand outside the secure button's rectangle anyway (below it, or left of it). A client without the two calls:
+-- no mouse at all, no tooltip. The tooltip writers get the game's values as they are (a secret one too), in a pcall.
+local function tooltip() local t=rawget(_G,"GameTooltip") if type(t)=="table" then return t end end
+function O.untip()
+    local t=tooltip()
+    if t and t.Hide then pcall(t.Hide,t) end
+end
+function O.hover(f,enter)
+    local click,motion=f.SetMouseClickEnabled,f.SetMouseMotionEnabled
+    if type(click)~="function" or type(motion)~="function" or not pcall(click,f,false) or not pcall(motion,f,true) then
+        pcall(f.EnableMouse,f,false)
+        return false
+    end
+    f:SetScript("OnEnter",enter)
+    f:SetScript("OnLeave",O.untip)
+    return true
+end
+-- Opens the tooltip on f; fill(t) writes it and returns true, or false to show nothing.
+function O.tip(f,fill)
+    local t=tooltip()
+    if not t then return end
+    local ok,shown=pcall(function()
+        t:SetOwner(f,"ANCHOR_BOTTOMRIGHT")
+        return fill(t)
+    end)
+    if ok and shown then pcall(t.Show,t) else O.untip() end
+end
+local function specTip(hit)
+    local id=hit.icon.specID
+    local info=rawget(_G,"GetSpecializationInfoByID")
+    if id==nil or type(info)~="function" then return end
+    O.tip(hit,function(t)
+        local _,name,description=info(id)
+        if not C.hidden(name) and type(name)~="string" then return false end
+        t:SetText(name)
+        if C.hidden(description) or type(description)=="string" then t:AddLine(description,1,1,1,true) end
+        return true
+    end)
+end
+local function trinketTip(hit)
+    local spell=hit.icon.spell
+    if spell==nil then return end
+    O.tip(hit,function(t) t:SetSpellByID(spell) return true end)
+end
+local function drTip(hit)
+    local t0=hit.icon
+    local entry,slot=t0.entry,t0.slot
+    if not entry or not slot then return end
+    O.tip(hit,function(t)
+        local api=drApi()
+        local getInfo=api and C.method(api,"GetSpellDiminishCategoryInfo")
+        local data=getInfo and C.get(getInfo,categoryOf(O.diminishing[slot]))
+        local name
+        if type(data)=="table" then
+            local ok,n=pcall(function() return data.name end)
+            if ok and (C.hidden(n) or F.clean(n,64)) then name=n end
+        end
+        t:SetText(name or F.T(O.diminishing[slot][1]))
+        local immune=entry.immune
+        if not C.hidden(immune) then
+            t:AddLine(F.T(immune==true and "Immune" or "Diminished: the next one is shorter"),1,1,1,true)
+        end
+        return true
+    end)
+end
+local function hit(p,t,enter)
+    local h=CreateFrame("Frame",nil,p)
+    h:SetAllPoints(t)
+    h.icon=t
+    t.hit=h
+    if not O.hover(h,enter) then t.hit=nil h:Hide() return end
+    h:Hide()
+end
+-- Each hover area shows with its icon (O.details and the samples call it after drawing).
+local function hits(p)
+    for _,t in ipairs({p.spec,p.trinket,unpack(p.dr)}) do
+        if t.hit then t.hit:SetShown(t:IsShown() and not p.sample) end
+    end
+end
+-- (end icon tooltips)
 local function strip(f,unit)
     local p=CreateFrame("Frame",nil,f)
     p:EnableMouse(false)
@@ -176,14 +258,17 @@ local function strip(f,unit)
         local t=p:CreateTexture(nil,"ARTWORK")
         t:SetTexCoord(.08,.92,.08,.92)
         t.cd=swipe(p,t,unit,function(u)
+            if not u then return end
             local list=O.dr[u]
             if list then list[i]=nil end
             O.details(u)
         end)
         t:Hide()
         p.dr[i]=t
+        hit(p,t,drTip)                                    -- (17.0 in Fantasy Glass UI: icon tooltips)
     end
     for _,t in ipairs({p.spec,p.trinket}) do t:SetTexCoord(.08,.92,.08,.92) t:Hide() end
+    hit(p,p.spec,specTip) hit(p,p.trinket,trinketTip)    -- (17.0 in Fantasy Glass UI: icon tooltips)
     f.pvp=p
     return p
 end
@@ -194,6 +279,7 @@ local function spec(t,index)
     if not ok or not C.hidden(id) and not (F.finite(id) and id>0) then return t:Hide() end
     local okInfo,_,_,_,icon=pcall(info,id)
     if not okInfo or not C.hidden(icon) and not icon or not texture(t,icon) then return t:Hide() end
+    t.specID=id                                          -- (17.0 in Fantasy Glass UI: icon tooltips) as the game gave it
     t:Show()
 end
 local function count(...) return select("#",...),... end
@@ -214,6 +300,7 @@ local function trinket(t,unit)
     if fn then okIcon,icon=pcall(fn,spell) end
     if not okIcon or not C.hidden(icon) and not icon then icon="Interface\\Icons\\INV_Jewelry_TrinketPVP_01" end
     if not texture(t,icon) then t.cd:Hide() return t:Hide() end
+    t.spell=spell                                        -- (17.0 in Fantasy Glass UI: icon tooltips) as the game gave it
     local now=C.number(GetTime)
     local used=start>0 and duration>0 and now and now<(start+duration)/1000
     t:SetDesaturated(used and true or false)
@@ -295,8 +382,40 @@ function O.details(unit)
         diminished(t,list[i],categoryOf(O.diminishing[i]))
     end
     lay(p,f)
+    p.sample=nil
+    hits(p)                                              -- (17.0 in Fantasy Glass UI: icon tooltips)
     p:Show()
 end
+-- (17.0 in Fantasy Glass UI: designer cues and test mode) The strip on a sample arena row (the designer's preview and
+-- /fgui preview frames): a sample spec, a ready trinket and two DR icons (one halved, one immune), drawn with the live
+-- strip's own parts, only while arenaDetails is on. No game data is read; the sample has no tooltips.
+O.sampleArt={spec="Interface\\Icons\\Spell_Frost_FrostBolt02",trinket="Interface\\Icons\\INV_Jewelry_TrinketPVP_01"}
+function O.detailsSample(f,v)
+    if type(v)~="table" or v.arenaDetails~=true or v.arenaFrames~=true then
+        if f.pvp then f.pvp:Hide() end
+        return false
+    end
+    local p=f.pvp or strip(f)
+    p.sample=true
+    texture(p.spec,O.sampleArt.spec) p.spec:Show()
+    texture(p.trinket,O.sampleArt.trinket)
+    p.trinket:SetDesaturated(false) p.trinket:SetVertexColor(1,1,1) p.trinket.cd:Hide() p.trinket:Show()
+    local full,half=meaning("warning","urgent",v,immuneColour),meaning("warning","caution",v,halfColour)
+    for i,t in ipairs(p.dr) do
+        t.entry=nil
+        t.cd:Hide()
+        if i==1 or i==4 then
+            texture(t,O.diminishing[i][3])
+            t:SetVertexColor(unpack(i==4 and full or half))
+            t:Show()
+        else t:Hide() end
+    end
+    lay(p,f)
+    hits(p)
+    p:Show()
+    return true
+end
+-- (end designer cues and test mode)
 -- The game's report of one crowd control category on an enemy. A secret category cannot be placed: left out.
 function O.diminish(unit,info)
     if C.hidden(unit) or not O.tokens[unit] or O.tokens[unit].kind~="arena" or not detailsOn() or not drApi() then return end
