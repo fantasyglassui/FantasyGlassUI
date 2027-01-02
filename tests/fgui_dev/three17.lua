@@ -73,7 +73,7 @@ test('FantasyGlassUI_Options.toc: the 16.x options, then the whole studio, still
         assert(read('FantasyGlassUI_Options/'..f:gsub('\\','/')),f..' is there')
     end
     assert(last16<first17 and files[first17]=='Remastered\\Menu.lua' and files[#files]=='Remastered\\Hub.lua')
-    assert(#files-first17+1==105,'all 105 studio files')
+    assert(#files-first17+1==106,'all 106 studio files')   -- (17.0 in Fantasy Glass UI: test mode) TestMode.lua is the 106th
 end)
 
 test('FantasyGlassUI_Locales.toc: the 16.x words, then 17.0\'s, still on demand',function()

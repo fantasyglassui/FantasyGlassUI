@@ -139,4 +139,5 @@ Remastered\ClientReport.lua
 Remastered\Installation.lua
 Remastered\Exchange.lua
 Remastered\Move.lua
+Remastered\TestMode.lua
 Remastered\Hub.lua

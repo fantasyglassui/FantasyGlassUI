@@ -40,7 +40,7 @@ function B.scan(unit,wanted,cap,paint)
     local query=C.method(rawget(_G,"C_UnitAuras"),"GetAuraDataByIndex")
     if not query then return 0 end
     local filter=wanted=="Group" and "HARMFUL" or "HARMFUL|PLAYER"
-    local list={}
+    local list,index={},{}
     for i=1,40 do
         local ok,r=pcall(query,unit,i,filter)
         if not ok then break end
@@ -54,11 +54,12 @@ function B.scan(unit,wanted,cap,paint)
             end
             if include then
                 list[#list+1]=r
+                index[#list]=i                           -- (17.0 in Fantasy Glass UI: icon tooltips) the game's index
                 if #list>=cap then break end
             end
         end
     end
-    for i,r in ipairs(list) do paint(i,r) end
+    for i,r in ipairs(list) do paint(i,r,index[i],filter) end
     return #list
 end
 -- The time left: the game's swipe and countdown numbers. Returns whether a timer shows.
@@ -90,10 +91,11 @@ local function count(slot,unit,r,id,known)
 end
 -- One icon: texture, timer and count from the aura as the game gives them. Remembers a readable instance id, so a
 -- UNIT_AURA about something else can be skipped; a secret one means the row is always read again.
-local function paint(slot,unit,r,seen)
+local function paint(slot,unit,r,seen,index,filter)
     local icon=get(r,"icon")
     if not C.hidden(icon) and not icon or not pcall(slot.icon.SetTexture,slot.icon,icon) then return false end
     local id=get(r,"auraInstanceID")
+    slot.unit,slot.auraID,slot.index,slot.filter=unit,id,index,filter   -- (17.0 in Fantasy Glass UI: icon tooltips)
     local known=C.hidden(id) or id~=nil
     if C.hidden(id) or not F.finite(id) then seen.opaque=true else seen[id]=true end
     if timer(slot.cd,unit,r,id,known) then slot.cd:Show()
@@ -138,9 +140,24 @@ function B.ink(s,r)
         U.paint(s.base,c or (type(s.style)=="table" and s.style.accent) or {0,0,0},.85)
     end
 end
+-- (17.0 in Fantasy Glass UI: icon tooltips) Hovering an icon shows the game's tooltip for that debuff: by its aura
+-- instance ID (SetUnitDebuffByAuraInstanceID, the ID passed as the game gave it, a secret one too), else by its index
+-- with the row's filter (SetUnitAura) on a client without that call. A secret ID the client refuses: no tooltip (the
+-- index is never used for a debuff whose ID cannot be read). Motion only: a click goes through (O.hover).
+function B.tip(s)
+    local unit,id,index,filter=s.unit,s.auraID,s.index,s.filter
+    if type(unit)~="string" or id==nil and index==nil then return end
+    O.tip(s,function(t)
+        local byID=t.SetUnitDebuffByAuraInstanceID
+        if id~=nil and type(byID)=="function" and pcall(byID,t,unit,id,filter) then return true end
+        if C.hidden(id) or not F.finite(index) then return false end
+        return pcall(t.SetUnitAura,t,unit,index,filter)
+    end)
+end
+-- (end icon tooltips)
 local function slot(row)
     local s=CreateFrame("Frame",nil,row)
-    s:EnableMouse(false)
+    if not (O.hover and O.hover(s,B.tip)) then s:EnableMouse(false) end   -- (17.0 in Fantasy Glass UI: icon tooltips)
     s.base=s:CreateTexture(nil,"BACKGROUND")
     s.base:SetAllPoints(s)
     U.paint(s.base,{0,0,0},.85)
@@ -161,11 +178,14 @@ end
 B.slot=slot
 -- Out of combat only (O.sync): the row's place under the card (and its cast line) and its icons' sizes. v nil: off.
 function B.fit(card,unit,v,w,y)
+    B.layout(card,v and O.auraMode(v,O.tokens[unit].kind) or "Off",v,w,y)
+    B.shown[unit]=nil
+end
+-- The row's layout for a choice (Off: hidden). B.fit and the samples below.
+function B.layout(card,wanted,v,w,y)
     local row=card.auras
-    local wanted=v and O.auraMode(v,O.tokens[unit].kind) or "Off"
     if wanted=="Off" then
         if row then row.mode=nil row:Hide() end
-        B.shown[unit]=nil
         return
     end
     if not row then
@@ -196,8 +216,33 @@ function B.fit(card,unit,v,w,y)
     L.place(row,card,0,y+2)
     row:SetSize(w,size)
     row.mode,row.cap=wanted,cap
-    B.shown[unit]=nil
+    return row
 end
+-- (17.0 in Fantasy Glass UI: designer cues and test mode) A sample row under a sample boss or arena row (the designer's
+-- preview and /fgui preview frames), while its setting (bossAuras or arenaAuras) is on: sample debuff icons drawn with
+-- the live row's own parts (borders in their debuff type's colour, a stack count). No game data is read; no tooltips.
+B.samples={{"Interface\\Icons\\Spell_Shadow_AbominationExplosion","Magic"},{"Interface\\Icons\\Ability_Warrior_Sunder",nil,3},
+    {"Interface\\Icons\\Spell_Shadow_CurseOfTounges","Curse"},{"Interface\\Icons\\Ability_Hunter_Pet_Spider","Poison"}}
+function B.sample(card,kind,v,w,y)
+    local row=B.layout(card,O.auraMode(v,kind),v,w,y)
+    if not row then return 0 end
+    local used=0
+    for i,s in ipairs(row.slots) do
+        local d=B.samples[(i-1)%#B.samples+1]
+        s.unit,s.auraID,s.index,s.filter=nil,nil,nil,nil
+        if i<=math.min(row.cap,3) and pcall(s.icon.SetTexture,s.icon,d[1]) then
+            pcall(s.cd.Clear,s.cd)
+            s.cd:Hide()
+            s.count:SetText(d[3] and tostring(d[3]) or "")
+            B.ink(s,{dispelName=d[2]})
+            s:Show()
+            used=used+1
+        else s:Hide() end
+    end
+    row:SetShown(used>0)
+    return used
+end
+-- (end designer cues and test mode)
 -- Draws a unit's row from what the game says now, with the layout O.sync last set. Works in a fight.
 function B.draw(unit)
     local b=O.buttons[unit]
@@ -212,9 +257,9 @@ function B.draw(unit)
     end
     local seen={}
     local used=0
-    B.scan(unit,wanted,row.cap,function(_,r)
+    B.scan(unit,wanted,row.cap,function(_,r,index,filter)
         local s=row.slots[used+1]
-        if s and paint(s,unit,r,seen) then used=used+1 end
+        if s and paint(s,unit,r,seen,index,filter) then used=used+1 end
     end)
     for i=used+1,#row.slots do row.slots[i]:Hide() end
     B.shown[unit]=seen

@@ -693,3 +693,22 @@ do
     end
 end
 -- (end three folders)
+-- (17.0 in Fantasy Glass UI: test mode) The /fgui help line for /fgui preview frames (FantasyGlassUI/Remaster17.lua ns.HELP17).
+do
+    local key = "test mode: every 17.0 frame shown with samples (party, raid, boss, arena, casts); again or Escape ends it"
+    local words = {
+        deDE = "Testmodus: jedes 17.0-Fenster mit Beispielen (Gruppe, Schlachtzug, Boss, Arena, Zauber); erneut oder Escape beendet ihn",
+        frFR = "mode test : chaque cadre 17.0 affiché avec des exemples (groupe, raid, boss, arène, incantations) ; à nouveau ou Échap pour terminer",
+        esES = "modo de prueba: cada marco de 17.0 con ejemplos (grupo, banda, jefe, arena, lanzamientos); de nuevo o Escape lo termina",
+        itIT = "modalità test: ogni riquadro 17.0 con esempi (gruppo, incursione, boss, arena, lanci); di nuovo o Esc la termina",
+        ptBR = "modo de teste: cada quadro da 17.0 com exemplos (grupo, raide, chefe, arena, lançamentos); de novo ou Esc encerra",
+        ruRU = "тестовый режим: каждая рамка 17.0 с примерами (группа, рейд, босс, арена, заклинания); повторно или Escape завершает его",
+        koKR = "테스트 모드: 모든 17.0 프레임을 예시로 표시(파티, 공격대, 우두머리, 투기장, 시전); 다시 입력하거나 Esc로 끝냅니다",
+        zhCN = "测试模式：以示例显示每个 17.0 框体（小队、团队、首领、竞技场、施法）；再次输入或按 Esc 结束",
+    }
+    for code, text in pairs(words) do
+        local t = ns.locales[code]
+        if type(t) == "table" and t[key] == nil then t[key] = text end
+    end
+end
+-- (end test mode)

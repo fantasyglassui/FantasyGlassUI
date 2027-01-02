@@ -134,8 +134,7 @@ local function place(p)
     p:ClearAllPoints()
     p:SetPoint("TOPRIGHT",UIParent,"TOPRIGHT",K.spot(F.current))
 end
-local function build()
-    if K.panel then return K.panel end
+local function make()                               -- (17.0 in Fantasy Glass UI: test mode) the live panel, or a sample one
     local p=U.box(UIParent,nil,nil,W,H)
     place(p)
     p:SetFrameStrata("MEDIUM")
@@ -152,8 +151,11 @@ local function build()
     p.forceBar=bar(p,101,4)
     p.deaths=U.label(p,14,107,W-28,18,"","label")
     p.affixes=U.label(p,14,126,W-28,18,"","small")
-    K.panel=p
     return p
+end
+local function build()
+    if not K.panel then K.panel=make() end
+    return K.panel
 end
 function K.paint(p,s)
     U.paint(p.bg,s.bg,.86)
@@ -171,8 +173,8 @@ function K.paint(p,s)
         row[1]:SetTextColor(unpack(row[3]))
     end
 end
-function K.draw(st)
-    local p=build()
+function K.draw(st,p)
+    p=p or build()
     local T=F.T
     if present(st.name) and present(st.level) then put(p.title,"%s   +%d",st.name,st.level)
     elseif present(st.name) then put(p.title,"%s",st.name)
@@ -208,6 +210,29 @@ function K.draw(st)
     p.affixes:SetText(K.affixText(st.affixes))
 end
 
+-- (17.0 in Fantasy Glass UI: test mode) /fgui preview frames: a sample run on its own panel where the live one stands,
+-- drawn and painted by the live panel's code (retail only, while keystoneTimer is on). The live panel and the game's
+-- own timer block are not touched. on false: hidden.
+K.sampleRun={level=12,elapsed=1104,limit=1980,forces=71.4,deaths=2,lost=10}
+function K.sample(on)
+    local p=K.samplePanel
+    if not on then
+        if p then p:Hide() end
+        return nil
+    end
+    if not p then p=make() K.samplePanel=p end
+    place(p)
+    p:SetFrameStrata("HIGH")
+    K.paint(p,F.style.forView(F.current))
+    local st=F.copy(K.sampleRun)
+    st.name=F.T("Mythic+")
+    st.marks={}
+    for i,tier in ipairs(K.plus) do st.marks[i]={plus=tier[1],at=st.limit*tier[2],left=st.limit*tier[2]-st.elapsed} end
+    K.draw(st,p)
+    p:Show()
+    return p
+end
+-- (end test mode)
 -- The game's own timer block, when it is there and not protected.
 local function block()
     local tracker=rawget(_G,"ScenarioObjectiveTracker")

@@ -2377,6 +2377,26 @@ local speedTerms={
     {"Features are timed while this page is open.","Funktionen werden gemessen, solange diese Seite offen ist.","Les fonctions sont chronométrées tant que cette page est ouverte.","Las funciones se cronometran mientras esta página está abierta.","Le funzioni vengono cronometrate finché questa pagina è aperta.","Os recursos são cronometrados enquanto esta página está aberta.","Функции замеряются, пока эта страница открыта.","이 페이지가 열려 있는 동안 기능 시간을 잽니다.","此页面打开期间会为各功能计时。"},
 }
 -- (end speed)
+-- (17.0 in Fantasy Glass UI: icon tooltips, designer cues and test mode) The arena strip's tooltips
+-- (Gameplay/Opponents.lua) and /fgui preview frames (FantasyGlassUI_Options/Remastered/TestMode.lua, Bootstrap/Launch.lua)
+local iconsTerms={
+    {"Immune","Immun","Insensible","Inmune","Immune","Imune","Невосприимчив","면역","免疫"},
+    {"Diminished: the next one is shorter","Abnehmend: Der nächste hält kürzer","Réduit : le prochain sera plus court","Reducido: el siguiente dura menos","Ridotto: il prossimo dura meno","Reduzido: o próximo dura menos","Ослаблено: следующий будет короче","점감 중: 다음 효과는 더 짧습니다","递减中：下一次持续更短"},
+    {"Stun","Betäubung","Étourdissement","Aturdimiento","Stordimento","Atordoamento","Оглушение","기절","昏迷"},
+    {"Incapacitate","Handlungsunfähigkeit","Neutralisation","Incapacitación","Inabilitazione","Incapacitação","Паралич","행동 불가","瘫痪"},
+    {"Disorient","Desorientierung","Désorientation","Desorientación","Disorientamento","Desorientação","Дезориентация","방향 감각 상실","迷惑"},
+    {"Silence","Stille","Silence","Silencio","Silenzio","Silêncio","Немота","침묵","沉默"},
+    {"Root","Bewegungsunfähigkeit","Immobilisation","Enraizamiento","Immobilizzazione","Enraizamento","Обездвиживание","이동 불가","定身"},
+    {"Test mode: all frames shown with samples","Testmodus: alle Fenster mit Beispielen","Mode test : tous les cadres affichés avec des exemples","Modo de prueba: todos los marcos con ejemplos","Modalità test: tutti i riquadri con esempi","Modo de teste: todos os quadros com exemplos","Тестовый режим: все рамки показаны с примерами","테스트 모드: 모든 프레임을 예시로 표시","测试模式：所有框体以示例显示"},
+    {"Exit","Beenden","Quitter","Salir","Esci","Sair","Выход","나가기","退出"},
+    {"Test mode waits until the fight ends.","Der Testmodus wartet, bis der Kampf vorbei ist.","Le mode test attend la fin du combat.","El modo de prueba espera a que termine el combate.","La modalità test attende la fine del combattimento.","O modo de teste espera o combate terminar.","Тестовый режим ждёт окончания боя.","테스트 모드는 전투가 끝날 때까지 기다립니다.","测试模式将等待战斗结束。"},
+    {"Test mode ended: a fight started.","Testmodus beendet: Ein Kampf hat begonnen.","Mode test terminé : un combat a commencé.","Modo de prueba terminado: empezó un combate.","Modalità test terminata: è iniziato un combattimento.","Modo de teste encerrado: um combate começou.","Тестовый режим завершён: начался бой.","테스트 모드 종료: 전투가 시작되었습니다.","测试模式已结束：战斗开始了。"},
+    {"Close Move first, then type /fgui preview frames.","Schließe zuerst das Verschieben, dann gib /fgui preview frames ein.","Fermez d’abord le déplacement, puis tapez /fgui preview frames.","Cierra primero Mover y luego escribe /fgui preview frames.","Chiudi prima Sposta, poi scrivi /fgui preview frames.","Feche primeiro o Mover e depois digite /fgui preview frames.","Сначала закройте перемещение, затем введите /fgui preview frames.","먼저 이동을 닫은 뒤 /fgui preview frames를 입력하세요.","请先关闭移动，然后输入 /fgui preview frames。"},
+    {"Test mode on. Escape, Exit or /fgui preview frames ends it.","Testmodus an. Escape, Beenden oder /fgui preview frames beendet ihn.","Mode test activé. Échap, Quitter ou /fgui preview frames le termine.","Modo de prueba activado. Escape, Salir o /fgui preview frames lo termina.","Modalità test attiva. Esc, Esci o /fgui preview frames la termina.","Modo de teste ligado. Esc, Sair ou /fgui preview frames o encerra.","Тестовый режим включён. Escape, «Выход» или /fgui preview frames завершают его.","테스트 모드 켜짐. Esc, 나가기 또는 /fgui preview frames로 끝냅니다.","测试模式已开启。按 Esc、退出或输入 /fgui preview frames 结束。"},
+    {"Test mode ended.","Testmodus beendet.","Mode test terminé.","Modo de prueba terminado.","Modalità test terminata.","Modo de teste encerrado.","Тестовый режим завершён.","테스트 모드가 끝났습니다.","测试模式已结束。"},
+    {"The 17.0 frames are off. Type /fgui hud on first.","Die 17.0-Fenster sind aus. Gib zuerst /fgui hud on ein.","Les cadres 17.0 sont désactivés. Tapez d’abord /fgui hud on.","Los marcos de 17.0 están apagados. Escribe primero /fgui hud on.","I riquadri 17.0 sono spenti. Scrivi prima /fgui hud on.","Os quadros da 17.0 estão desligados. Digite primeiro /fgui hud on.","Рамки 17.0 выключены. Сначала введите /fgui hud on.","17.0 프레임이 꺼져 있습니다. 먼저 /fgui hud on을 입력하세요.","17.0 框体已关闭。请先输入 /fgui hud on。"},
+}
+-- (end icon tooltips, designer cues and test mode)
 local locales={}
 for code,list in pairs(words) do
     local t={}
@@ -2433,6 +2453,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(smoothTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: smooth bars)
     for _,row in ipairs(previewTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: previews show you)
     for _,row in ipairs(speedTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: speed)
+    for _,row in ipairs(iconsTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: icon tooltips, designer cues and test mode)
     locales[code]=t
 end
 -- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).
