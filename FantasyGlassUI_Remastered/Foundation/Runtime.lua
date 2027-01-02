@@ -84,6 +84,7 @@ function R.stop(o,reason)
     o.state="Stopping"
     o.epoch=o.epoch+1
     R.cancel(o)
+    if R.quietOwner then R.quietOwner(o) end   -- (17.0 speed) its shared tickers stop with it
     for event in pairs(o.listeners) do
         local list=events[event]
         routes[event],o.listeners[event],list[o]=nil,nil,nil
@@ -103,6 +104,19 @@ local function run(o,operation,fn,...)
     end
     return true
 end
+-- (17.0 speed) While a cost measurement is active (R.measure), each handler's time is added to its owner.
+-- Not measuring, delivery takes the plain path above: no clock read at all.
+local function timed(o,operation,fn,...)
+    local at=F.client.number(debugprofilestop)
+    local ok=run(o,operation,fn,...)
+    local finish=at and F.client.number(debugprofilestop)
+    if finish and finish>=at then
+        o.spent=(o.spent or 0)+(finish-at)
+        o.timed=(o.timed or 0)+1
+    end
+    return ok
+end
+R.timed=timed
 function R.start(o)
     if o.state=="Active" then return true end
     if o.unsafe or o.state=="Starting" or o.state=="Stopping" then return false end
@@ -221,6 +235,7 @@ function R.emit(event,...)
         R.rebuilt=R.rebuilt+1
     end
     local token,checked
+    local deliver=R.measuring and timed or run   -- (17.0 speed) timed only while measuring
     for i=1,#calls do
         local sub=calls[i]
         local o=sub.owner
@@ -243,10 +258,10 @@ function R.emit(event,...)
                     -- Ignore unrelated unit IDs before entering the protected
                     -- callback. Linked units change whenever the layout changes.
                     if token and (sub.units[token] or sub.links and sub.links.tokens and sub.links.tokens[token]) then
-                        run(o,event,sub.callback,event,token)
+                        deliver(o,event,sub.callback,event,token)
                     end
-                else run(o,event,sub.callback,event,...) end
-            else run(o,event,sub.callback,event,...) end
+                else deliver(o,event,sub.callback,event,...) end
+            else deliver(o,event,sub.callback,event,...) end
         end
     end
 end
@@ -417,6 +432,7 @@ local function tick()
             end
             local cost=finish-at
             if F.profiler.current then F.profiler.job(j.owner,elapsed,cost) end
+            if R.measuring then j.owner.spent=(j.owner.spent or 0)+cost j.owner.timed=(j.owner.timed or 0)+1 end   -- (17.0 speed)
             remember(j,cost)
             m.steps,m.peak=m.steps+1,math.max(m.peak,cost)
             if finish-start>=budget then
@@ -464,3 +480,116 @@ function R.schedule(o,key,priority,fn)
     if R.pending==1 then frame:SetScript("OnUpdate",tick) end
     return true
 end
+-- (17.0 speed) One redraw per frame per unit. A big pull can bring a unit's health, power, auras and threat many
+-- times in one frame: R.mark(o, unit, kind, fn) marks "kind" of "unit" dirty, and the queue's one shared next-frame
+-- pass (tick above) runs fn once. More marks before then only replace fn. Returns false when it cannot queue:
+-- the caller then draws at once, as before. Cast start and stop never come here: they stay immediate.
+R.coalesced=0
+local function dirtyKey(unit,kind) return kind and kind.."/"..unit or unit end
+function R.isDirty(o,unit,kind)
+    return type(unit)=="string" and o.jobs[dirtyKey(unit,kind)]~=nil
+end
+function R.mark(o,unit,kind,fn)
+    if type(unit)~="string" or type(fn)~="function" then return false end
+    local key=dirtyKey(unit,kind)
+    local was=o.jobs[key]~=nil
+    if not R.schedule(o,key,1,fn) then return false end
+    if was then R.coalesced=R.coalesced+1 end
+    return true
+end
+
+-- (17.0 speed) One shared ticker for periodic work: R.every(name, seconds, fn [, owner]) runs fn(waited) every
+-- `seconds`; the same name again replaces it and starts its wait again; R.quiet(name) stops it. One driver frame,
+-- whose OnUpdate is set only while a job is registered. Nothing here listens for a fight: the jobs keep going in
+-- combat. A job tied to an owner runs as that owner (a failure stops the owner, and the owner's stop removes its
+-- jobs); a job without one is dropped when it fails.
+local pulse=CreateFrame("Frame")
+local tickers,ring={},{}
+R.pulse,R.tickers=pulse,tickers
+local ticking=false
+local function compact()
+    local n=0
+    for i=1,#ring do
+        local t=ring[i]
+        if tickers[t.name]==t then n=n+1 ring[n]=t end
+    end
+    for i=#ring,n+1,-1 do ring[i]=nil end
+    if n==0 then pulse:SetScript("OnUpdate",nil) end
+end
+local function beat(_,dt)
+    if not F.finite(dt) or dt<0 then return end
+    ticking=true
+    local count=#ring
+    for i=1,count do
+        local t=ring[i]
+        if tickers[t.name]==t then
+            t.waited=t.waited+dt
+            if t.waited>=t.every-1e-9 then
+                local waited=t.waited
+                t.waited=0
+                local o=t.owner
+                local ok
+                if o then ok=(R.measuring and timed or run)(o,"sample",t.fn,waited)
+                else
+                    local at=R.measuring and F.client.number(debugprofilestop)
+                    ok=F.try("Runtime","sample",t.fn,waited)
+                    local finish=at and F.client.number(debugprofilestop)
+                    if finish and finish>=at then t.spent=(t.spent or 0)+(finish-at) t.timed=(t.timed or 0)+1 end
+                end
+                if not ok and tickers[t.name]==t then tickers[t.name]=nil end
+            end
+        end
+    end
+    ticking=false
+    compact()
+end
+function R.every(name,seconds,fn,o)
+    assert(type(name)=="string" and F.finite(seconds) and seconds>=0 and type(fn)=="function","invalid ticker")
+    if o and not valid(o,o.epoch) then return false end
+    local t={name=name,every=seconds,fn=fn,owner=o,waited=0}
+    tickers[name]=t
+    ring[#ring+1]=t
+    if not ticking then compact() end
+    pulse:SetScript("OnUpdate",beat)
+    return true
+end
+function R.quiet(name)
+    if not tickers[name] then return false end
+    tickers[name]=nil
+    if not ticking then compact() end
+    return true
+end
+function R.quietOwner(o)
+    for name,t in pairs(tickers) do if t.owner==o then R.quiet(name) end end
+end
+
+-- (17.0 speed) Cost measurement: R.measure(true) starts timing every owner's handlers, queued jobs and tickers
+-- (debugprofilestop around each); R.measure(false) stops. Not measuring costs nothing: no clock is read. R.costs()
+-- lists the last measurement, heaviest first: {name, ms, calls}.
+function R.measure(on)
+    if on and not R.measuring then
+        for _,o in ipairs(order) do o.spent,o.timed=0,0 end
+        for _,t in pairs(tickers) do t.spent,t.timed=0,0 end
+        R.measuredFrom=F.client.number(GetTime)
+        R.measuredFor=nil
+    elseif not on and R.measuring then
+        local now=F.client.number(GetTime)
+        if now and R.measuredFrom and now>=R.measuredFrom then R.measuredFor=now-R.measuredFrom end
+    end
+    R.measuring=on and true or nil
+end
+function R.costs()
+    local rows={}
+    for _,o in ipairs(order) do
+        if (o.timed or 0)>0 then rows[#rows+1]={name=o.name,ms=o.spent or 0,calls=o.timed} end
+    end
+    for name,t in pairs(tickers) do
+        if not t.owner and (t.timed or 0)>0 then rows[#rows+1]={name=name,ms=t.spent or 0,calls=t.timed} end
+    end
+    table.sort(rows,function(a,b)
+        if a.ms~=b.ms then return a.ms>b.ms end
+        return a.name<b.name
+    end)
+    return rows
+end
+-- (end 17.0 speed)

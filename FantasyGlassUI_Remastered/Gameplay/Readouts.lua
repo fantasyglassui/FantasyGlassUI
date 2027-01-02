@@ -318,6 +318,8 @@ end
 function M.invalidate(owner,unit)
     local row=M.rows[unit]
     if row and M.plan and eligible(unit) then
+        -- (17.0 speed) an aura burst: the row is already cleared and its redraw queued for this frame
+        if owner.jobs and owner.jobs["auraStrip/"..unit] and not row:IsShown() then return end
         clear(row)
         paint()
         R.schedule(owner,"auraStrip/"..unit,1,function() M.auras(unit) end)

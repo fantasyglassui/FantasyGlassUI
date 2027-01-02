@@ -127,6 +127,79 @@ local FRAMES = {
 local LISTED = { "C_DamageMeter", "C_Bank", "C_SwingTimer", "C_NewItems", "C_TradeSkillUI", "Enum.Profession", "Enum.DamageMeterType", "Enum.DamageMeterSessionType",
                  "Enum.BagIndex", "Enum.PlayerSwingType", "Enum.BankType" }
 
+-- (17.0 speed) The Cost section of the self-check and of /fgui selftest cost: memory per Fantasy Glass UI folder,
+-- CPU per folder where the game's add-on profiler is there and on (memory only otherwise, and it says so), and, with
+-- 17.0 loaded, its ten heaviest features as timed while a measurement was active. Only reads.
+local function CostTr(s) return ns.Tr and ns:Tr(s) or s end
+local function CostCall(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, v = pcall(fn, ...)
+    if not ok or (ns.IsSecret and ns:IsSecret(v)) then return nil end
+    return v
+end
+local function CostLookup(name, space, key)
+    if type(_G[name]) == "function" then return _G[name] end
+    local t = _G[space]
+    if type(t) == "table" and type(t[key]) == "function" then return t[key] end
+end
+function ns.CostLines()
+    local out = { "COST" }
+    local F17 = _G.FantasyGlassUI17
+    if type(F17) == "table" and type(F17.profiler) == "table" and type(F17.profiler.cost) == "function" then
+        local ok, lines = pcall(F17.profiler.cost)
+        if ok and type(lines) == "table" then
+            for i = 2, #lines do out[#out + 1] = "  " .. tostring(lines[i]) end
+            return out
+        end
+    end
+    local count = tonumber(CostCall(CostLookup("GetNumAddOns", "C_AddOns", "GetNumAddOns"))) or 0
+    local info = CostLookup("GetAddOnInfo", "C_AddOns", "GetAddOnInfo")
+    local loaded = CostLookup("IsAddOnLoaded", "C_AddOns", "IsAddOnLoaded")
+    local refresh = CostLookup("UpdateAddOnMemoryUsage", "C_AddOns", "UpdateAddOnMemoryUsage")
+    local read = CostLookup("GetAddOnMemoryUsage", "C_AddOns", "GetAddOnMemoryUsage")
+    local names = {}
+    for i = 1, math.min(count, 2000) do
+        local name = CostCall(info, i)
+        if type(name) == "string" and name:sub(1, 14) == "FantasyGlassUI" and (not loaded or CostCall(loaded, name)) then names[#names + 1] = name end
+    end
+    table.sort(names)
+    if refresh and read and pcall(refresh) then
+        out[#out + 1] = "  " .. CostTr("Memory per folder")
+        for _, name in ipairs(names) do
+            local kb = tonumber(CostCall(read, name))
+            if kb then out[#out + 1] = format("     %-36s %8.0f KB", name, kb) end
+        end
+    else
+        out[#out + 1] = "  " .. CostTr("Memory unavailable in this game client.")
+    end
+    local P = _G.C_AddOnProfiler
+    local on = type(P) == "table" and CostCall(P.IsEnabled)
+    out[#out + 1] = "  " .. CostTr(type(P) ~= "table" and "This game client has no add-on profiler: memory only."
+        or on == true and "The game's add-on profiler is on: the game's add-on list shows CPU per add-on."
+        or "The game's add-on profiler is off: memory only.")
+    return out
+end
+-- /fgui selftest cost: 17.0 measures its features for a while (play as usual), then the report opens. Without
+-- 17.0 the report opens at once with memory only.
+function ns:SelfTestCost()
+    local F17 = _G.FantasyGlassUI17
+    local seconds = 20
+    local P = type(F17) == "table" and F17.profiler
+    if type(P) == "table" and type(P.costRun) == "function" then
+        local started = P.costRun(seconds, function()
+            ns:ShowTextWindow("Self-test: cost", table.concat(ns.CostLines(), "\n"))
+        end)
+        if started then
+            ns:Print("Measuring for %d seconds: play as usual. The cost report opens after that.", seconds)
+        else
+            ns:Print("A cost run is already measuring.")
+        end
+        return started
+    end
+    ns:ShowTextWindow("Self-test: cost", table.concat(ns.CostLines(), "\n"))
+    return true
+end
+
 function ns:SelfCheck(quiet)
     local out = {}
     local function add(s) out[#out + 1] = s end
@@ -306,6 +379,9 @@ function ns:SelfCheck(quiet)
         add(format("Starting the features at login took %.0f ms; the heaviest (time, memory then; /fgui perf load lists all):", ms))
         for i = 1, math.min(8, #rows) do add(format("  %s: %.1f ms, about %.0f KB", rows[i].key, rows[i].ms, math.max(0, rows[i].kb))) end
     end
+
+    add("")                                                          -- (17.0 speed) memory, CPU and the heaviest features
+    for _, l in ipairs(ns.CostLines()) do add(l) end
 
     add("")
     add("ERRORS THIS SESSION")

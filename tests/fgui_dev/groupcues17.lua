@@ -117,6 +117,7 @@ F.runtime={owners=owners}
 function F.runtime.register(name,spec) local o={name=name,spec=spec} owners[name]=o return o end
 function F.runtime.on(o,ev,fn) listeners[ev]=listeners[ev] or {} listeners[ev][o.name]=fn return true end
 function F.runtime.schedule(_,_,_,fn) fn() return true end
+function F.runtime.mark(_,_,_,fn) fn() return true end   -- (17.0 speed) one redraw per frame per unit
 function F.runtime.cancel() end
 function F.runtime.stop(o) o.stopped=true end
 local function fire(ev,...) for _,fn in pairs(listeners[ev] or {}) do fn(ev,...) end end

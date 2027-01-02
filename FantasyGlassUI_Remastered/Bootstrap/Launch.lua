@@ -198,6 +198,7 @@ function F.command(cmd,args)
     if D.waiting and (cmd=="" or cmd=="status" or cmd=="check" or cmd=="hud" or cmd=="setup" or cmd=="studio") then
         H.retry()
     end
+    if cmd=="status" and args=="cost" then return F.profiler.command("cost") end   -- (17.0 speed) the Cost report
     if cmd=="status" or cmd=="check" or cmd=="diagnose" then return H.status() end
     if (R.loading or C.departing or C.logout) and cmd~="cancel" and cmd~="safe" then return F.T("Waiting for world entry.") end
     if not F.health.ready.inspected then return "Waiting for character login. /fgui help" end

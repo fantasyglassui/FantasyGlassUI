@@ -81,6 +81,14 @@ function F.runtime.on(o,ev,fn) listeners[ev]=listeners[ev] or {} listeners[ev][o
 function F.runtime.schedule(_,_,_,fn) fn() return true end
 function F.runtime.cancel() end
 function F.runtime.emit() end
+-- (17.0 speed) the runtime's shared ticker: R.every(name, seconds, fn) / R.quiet(name)
+local tickers={}
+function F.runtime.every(name,sec,fn) tickers[name]={every=sec,fn=fn,waited=0} return true end
+function F.runtime.quiet(name) local had=tickers[name]~=nil tickers[name]=nil return had end
+local function tick(name,dt)
+    local t=tickers[name]
+    if t then t.waited=t.waited+dt if t.waited>=t.every then local w=t.waited t.waited=0 t.fn(w) end end
+end
 local function fire(ev,...) for _,fn in pairs(listeners[ev] or {}) do fn(ev,...) end end
 -- 17.0's runtime starts an owner while it is wanted and stops it when it is not.
 local function reconcile()
@@ -205,7 +213,7 @@ end)
 test('time moves on; a passed mark is shown as passed; forces update',function()
     local p=panel()
     run.elapsed=1200 clock=clock+1
-    p.OnUpdate(p,1)
+    tick('Keystone',1)
     assert(p.clock.text=='20:00  /  30:00',tostring(p.clock.text))
     assert(p.marks.text=='+3  --:--    +2  04:00    +1  10:00',tostring(p.marks.text))
     run.forces=100
@@ -225,7 +233,7 @@ test('hidden (secret) time and forces: to SetText and the StatusBar only, no mar
     assert(type(p.clock.text)=='table' and p.clock.text[2]==run.elapsed,'the game writes the time')
     assert(p.marks.text=='' and K.state.marks==nil,'no marks from hidden values')
     assert(p.forceBar.value==run.forces and type(p.forces.text)=='table' and p.forces.text[3]==run.forces)
-    p.OnUpdate(p,1)
+    tick('Keystone',1)
     run.level,run.deaths,run.name=secret(12),secret(1),secret('Hidden')
     fire('CHALLENGE_MODE_DEATH_COUNT_UPDATED')
     assert(type(p.deaths.text)=='table' and type(p.title.text)=='table')

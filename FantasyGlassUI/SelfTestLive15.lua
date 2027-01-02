@@ -291,6 +291,10 @@ end
 function ns:SelfTestCommand(text)
     local word = ns.Trim and ns.Trim(text or ""):lower() or ""
     if word == "live" then return ns:SelfTestLive() end
+    if word == "cost" then                                          -- (17.0 speed) the Cost report (Check.lua)
+        if ns.LoadOptions and ns:LoadOptions() and ns.SelfTestCost then return ns:SelfTestCost() end
+        return
+    end
     return ns:SelfTest()
 end
 

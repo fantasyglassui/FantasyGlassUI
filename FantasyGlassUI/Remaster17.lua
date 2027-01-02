@@ -445,26 +445,25 @@ if CreateFrame then
     watch:RegisterEvent("PLAYER_ENTERING_WORLD")
     watch:RegisterEvent("PLAYER_REGEN_ENABLED")
     watch:RegisterEvent("ADDON_LOADED")          -- (17.0 in Fantasy Glass UI: the game's arena frames load later)
-    watch:SetScript("OnEvent", function(self, event)
-        if event == "PLAYER_ENTERING_WORLD" and not self.since then self.since = GetTime and GetTime() end
-        pcall(ns.Park17, ns)
-    end)
     -- a change in the 17.0 studio (the HUD on or off) is seen within two seconds, out of a fight
+    -- (17.0 speed: on the shared two-second ticker, ns:Every, from the first world entry)
     local last
-    watch:SetScript("OnUpdate", function(self, dt)
-        self.t = (self.t or 0) + dt
-        if self.t < 2 then return end
-        self.t = 0
+    local function Check()
         if not ns.Remastered17() then return end
         local now = ""
         for _, key in ipairs({ "unitFrames", "ufParty", "raidFrames", "playerCast", "ufFocus", "ufPet", "ufBoss", "ufArena" }) do now = now .. tostring(ns.Replaced17(key)) end
         if now ~= last then last = now; pcall(ns.Park17, ns) end
-        local settled = self.since and GetTime and (GetTime() - self.since) > 15      -- (the features that start after the loading screen have)
+        local settled = watch.since and GetTime and (GetTime() - watch.since) > 15      -- (the features that start after the loading screen have)
         local other = ns.steppedAside and ns.steppedAside.unitFrames
         local wanted = ns.db and ns.db.unitFrames and not (other and other ~= "FantasyGlassUI_Remastered")
             and not (ns.healthOff and ns.healthOff.unitFrames) and not (ns.initializationFailures and ns.initializationFailures.unitFrames)
-        local note = settled and ns.Reload17Note(ns.Replaced17("unitFrames"), ns.loaded and ns.loaded.unitFrames, wanted, self.said)
-        if note then self.said = true; if ns.Print then ns:Print(note) end end
+        local note = settled and ns.Reload17Note(ns.Replaced17("unitFrames"), ns.loaded and ns.loaded.unitFrames, wanted, watch.said)
+        if note then watch.said = true; if ns.Print then ns:Print(note) end end
+    end
+    watch:SetScript("OnEvent", function(frame, event)
+        if event == "PLAYER_ENTERING_WORLD" and not frame.since then frame.since = GetTime and GetTime() end
+        if event == "PLAYER_ENTERING_WORLD" and not frame.ticking and ns.Every then frame.ticking = true; ns:Every(2, "17.0 frames", Check) end
+        pcall(ns.Park17, ns)
     end)
 end
 -- (17.0 in Fantasy Glass UI: the HUD switched in a session) 16.x's frames start or stand aside only at login: when
