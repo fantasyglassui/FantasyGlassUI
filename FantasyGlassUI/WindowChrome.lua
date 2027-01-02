@@ -38,7 +38,10 @@ end
 -- 131, 150: one corner radius per theme.
 ------------------------------------------------------------------------------------------
 ns.CHROME_RADII = { 4, 8, 10, 12 }
+local function Follow17() return ns.Follow17Panels and ns.Follow17Panels() and ns.PANEL17 or nil end
 function ns.ThemeRadius(key, style)
+    local p17 = key == nil and style == nil and Follow17()      -- (17.0, while following: square, its corner art carries the shape)
+    if p17 then return p17.radius end
     key = key or ThemeKey()
     local t = ns.themes and ns.themes[key]
     style = style or (t and (t.style or "FANTASY")) or ns.style       -- (15.7: a theme with no style is Fantasy, not the one in use)
@@ -184,6 +187,8 @@ ns.CHROME_SPACING = {
 }
 local PLAIN_SPACING = { pad = 14, top = 40, titleY = -12, align = "LEFT" }   -- (as before 14.0, chrome off)
 function ns.ChromeSpacing(style, on)
+    local p17 = style == nil and on ~= false and Follow17()      -- (17.0, while following: its padding on the 4 px grid)
+    if p17 then return p17 end
     if on == nil then on = On() end
     if not on then return PLAIN_SPACING end
     return ns.CHROME_SPACING[style or ns.style] or PLAIN_SPACING
@@ -202,8 +207,8 @@ function ns.ChromeLayoutList(w)
     w.area:SetWidth(math.max(40, width - 2 * sp.pad))
     w.rowWidth = math.max(40, width - 2 * sp.pad - 6)
     if type(w.note) == "table" then
-        w.note:SetPoint("BOTTOMLEFT", sp.pad, 9)
-        w.note:SetPoint("BOTTOMRIGHT", -sp.pad, 9)
+        w.note:SetPoint("BOTTOMLEFT", sp.pad, sp.note or 9)
+        w.note:SetPoint("BOTTOMRIGHT", -sp.pad, sp.note or 9)
     end
     w.chromeTop = sp.top
 end

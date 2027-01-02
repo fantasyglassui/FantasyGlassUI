@@ -140,6 +140,7 @@ ns:NewModule("auraBars", function()
                     ns:Paint(b.suiBorder, "SetBackdropBorderColor", "@border", 1)
                 end
                 if ns.StarcutAuraLook then ns.StarcutAuraLook(b, a, filter == "HARMFUL", false, false) end     -- (14.0)
+                if ns.Icon17Aura then ns.Icon17Aura(b, a.dispelName, filter == "HARMFUL", "row") end    -- (17.0: its ring, meaning colour)
                 if ns.StarcutAuraNew and ns.StarcutAuraNew(key, a) then ns.StarcutAuraPop(b) end      -- (14.0, Starcut ideas 128 and 129)
                 if ns.StarcutAuraWatch then ns.StarcutAuraWatch(b, "player", a) end
                 b:Show()
