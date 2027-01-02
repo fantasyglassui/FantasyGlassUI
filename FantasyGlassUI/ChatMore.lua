@@ -143,6 +143,32 @@ function ns.WhisperAdd(store, name, text, mine, now)
     return c
 end
 local wwin
+-- (17.0) The whisper window's inner spacing: 16.x's numbers, on 17.0's grid while following (Look17.lua ns.Inset17).
+-- The tabs keep their 112 x 20 size; the log starts past them.
+local SPACE16 = {
+    pad = { "pad", 12 }, titleX = { "pad", 14 }, titleY = { "title", 12 }, close = { "edge", 8 }, top = { "top", 40 },
+    tabGap = { "gap", 2 }, logGap = { "space", 8 }, logBottom = { "row", 40 }, boxIn = { "gap", 6 }, boxY = { "foot", 10 },
+}
+ns.SPACING16 = rawget(ns, "SPACING16") or {}
+ns.SPACING16.whispers = SPACE16
+local function Sp(name) local e = SPACE16[name]; return ns.Inset17 and ns.Inset17(e[1], e[2]) or e[2] end
+local function WhisperPlace(w)
+    local pad, top, logX = Sp("pad"), Sp("top"), Sp("pad") + 112 + Sp("logGap")
+    w.title:ClearAllPoints(); w.title:SetPoint("TOPLEFT", Sp("titleX"), -Sp("titleY"))
+    if w.close then w.close:ClearAllPoints(); w.close:SetPoint("TOPRIGHT", -Sp("close"), -Sp("close")) end
+    for i, tab in pairs(w.tabs) do
+        tab:ClearAllPoints()
+        tab:SetPoint("TOPLEFT", pad, -top - (i - 1) * (20 + Sp("tabGap")))
+    end
+    w.log:ClearAllPoints()
+    w.log:SetPoint("TOPLEFT", logX, -top)
+    w.log:SetPoint("BOTTOMRIGHT", -pad, Sp("logBottom"))
+    if w.box then
+        w.box:ClearAllPoints()
+        w.box:SetPoint("BOTTOMLEFT", logX + Sp("boxIn"), Sp("boxY"))
+        w.box:SetPoint("BOTTOMRIGHT", -24, Sp("boxY"))                -- (room for the corner to drag)
+    end
+end
 local function WhisperDraw()
     local w, store = wwin, ns.whispers
     if not w then return end
@@ -152,7 +178,7 @@ local function WhisperDraw()
         if name then
             if not tab then
                 tab = ns:CreateButton(w, "", 112, 20, function(self) w.current = self.who; WhisperDraw() end)
-                tab:SetPoint("TOPLEFT", 12, -40 - (i - 1) * 22)
+                tab:SetPoint("TOPLEFT", Sp("pad"), -Sp("top") - (i - 1) * (20 + Sp("tabGap")))
                 w.tabs[i] = tab
             end
             local c = store.by[name]
@@ -196,14 +222,10 @@ function ns:ShowWhispers(name)
         ns:AddSizeGrip(w, "Whispers", 360, 220, 1200, 900)
         if type(UISpecialFrames) == "table" then ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIWhispers") end   -- (Escape closes it, like every window)
         w.title = ns:NewText(w, 14, "LEFT")
-        w.title:SetPoint("TOPLEFT", 14, -12)
         ns:Paint(w.title, "SetTextColor", "@accent")
-        local close = ns:CreateButton(w, "X", 22, 20, function() w:Hide() end)
-        close:SetPoint("TOPRIGHT", -8, -8)
+        w.close = ns:CreateButton(w, "X", 22, 20, function() w:Hide() end)
         w.tabs = {}
         w.log = CreateFrame("ScrollingMessageFrame", nil, w)
-        w.log:SetPoint("TOPLEFT", 132, -40)
-        w.log:SetPoint("BOTTOMRIGHT", -12, 40)
         if w.log.SetFontObject and _G.ChatFontNormal then w.log:SetFontObject(_G.ChatFontNormal) end
         if w.log.SetJustifyH then w.log:SetJustifyH("LEFT") end
         if w.log.SetFading then w.log:SetFading(false) end
@@ -214,8 +236,6 @@ function ns:ShowWhispers(name)
         local ok, box = pcall(ns.CreateEditBox, ns, w, 318, 22, "Write a reply, then press Enter")
         if ok and box then
             box:ClearAllPoints()
-            box:SetPoint("BOTTOMLEFT", 138, 10)
-            box:SetPoint("BOTTOMRIGHT", -24, 10)                    -- (room for the corner to drag)
             if box.SetMaxLetters then box:SetMaxLetters(255) end
             box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
             box:SetScript("OnEnterPressed", ns:Guard("Whispers", function(self)
@@ -227,6 +247,8 @@ function ns:ShowWhispers(name)
             end))
             w.box = box
         end
+        WhisperPlace(w)
+        if ns.OnSpacing17 then ns.OnSpacing17("whisper window", function() WhisperPlace(w) end) end
         wwin = w
     end
     if name and ns.whispers.by[name] then wwin.current = name end

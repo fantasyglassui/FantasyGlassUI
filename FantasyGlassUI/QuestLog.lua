@@ -1,5 +1,18 @@
 local _, ns = ...
 
+-- (17.0) The quest log's inner spacing: 16.x's numbers, on 17.0's grid while following (Look17.lua ns.Inset17).
+-- The window (820 x 540), the two columns and the buttons keep their sizes; the lists fill what the insets leave.
+local SPACE16 = {
+    titleX = { "pad", 16 }, titleY = { "title", 14 }, countGap = { "pad", 14 }, close = { "edge", 10 },
+    rule = { "row", 38 }, top = { "top", 52 }, side = { "pad", 12 }, right = { "pad", 14 }, bottom = { "pad", 14 },
+    block = { "block", 28 }, buttonGap = { "space", 8 }, rowText = { "space", 6 }, rowIndent = { "header", 16 },
+    titleGap = { "gap", 2 }, para = { "para", 14 }, headGap = { "gap", 4 }, tail = { "space", 8 }, end_ = { "pad", 10 },
+}
+ns.SPACING16 = rawget(ns, "SPACING16") or {}
+ns.SPACING16.questLog = SPACE16
+local function Sp(name) local e = SPACE16[name]; return ns.Inset17 and ns.Inset17(e[1], e[2]) or e[2] end
+local W, H, SPLIT, DETAIL = 820, 540, 298, 312                    -- (the size, the rule between the columns, the details' left)
+
 ns:NewModule("questLog", function()
     local QL = C_QuestLog
     if not (QL and QL.GetNumQuestLogEntries and QL.GetInfo and QL.GetTitleForQuestID) then
@@ -11,7 +24,7 @@ ns:NewModule("questLog", function()
 
     local frame = CreateFrame("Frame", "FantasyGlassUIQuestLog", UIParent, ns.template)
     if ns.WindowThemeMark then ns.WindowThemeMark(frame, "quests") end   -- (14.0) a theme lent to this window (/fgui windowtheme)
-    frame:SetSize(820, 540)
+    frame:SetSize(W, H)
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("HIGH")
     frame:SetBackdrop(ns.BACKDROP)
@@ -29,45 +42,46 @@ ns:NewModule("questLog", function()
 
     local title = frame:CreateFontString(nil, "OVERLAY")
     ns:Font(title, 20, true)
-    title:SetPoint("TOPLEFT", 16, -14)
     title:SetText(ns:Tr("Quest log"))
     ns:Paint(title, "SetTextColor", "@accent")
     local count = frame:CreateFontString(nil, "OVERLAY")
     ns:Font(count, 12)
-    count:SetPoint("LEFT", title, "RIGHT", 14, 0)
     ns:Paint(count, "SetTextColor", "dim")
 
     local close = ns:CreateButton(frame, "X", 24, 24, function() frame:Hide() end)
-    close:SetPoint("TOPRIGHT", -10, -10)
 
-    local function Rule(x1, y1, x2, y2, vertical)
-        local t = frame:CreateTexture(nil, "ARTWORK")
-        t:SetTexture(ns.FLAT)
-        ns:Paint(t, "SetVertexColor", "@accent", 0.6)
-        if vertical then
-            t:SetWidth(1)
-            t:SetPoint("TOPLEFT", x1, y1)
-            t:SetPoint("BOTTOMLEFT", x1, y2)
-        else
-            t:SetHeight(1)
-            t:SetPoint("TOPLEFT", x1, y1)
-            t:SetPoint("TOPRIGHT", x2, y1)
-        end
-    end
+    local split = frame:CreateTexture(nil, "ARTWORK")          -- (the rule between the two columns)
+    split:SetTexture(ns.FLAT)
+    ns:Paint(split, "SetVertexColor", "@accent", 0.6)
+    split:SetWidth(1)
     local div = ns:Divider(frame, 12)
-    div:SetPoint("TOPLEFT", 40, -38)
-    div:SetPoint("TOPRIGHT", -40, -38)
-    Rule(298, -52, nil, 14, true)
 
     -- Left: quest list -------------------------------------------------------------------------------
     local listScroll, listContent = ns:CreateScroll(frame, 270)
-    listScroll:SetPoint("TOPLEFT", 12, -52)
-    listScroll:SetSize(276, 474)
 
     -- Right: details ---------------------------------------------------------------------------------
     local detScroll, det = ns:CreateScroll(frame, 480)
-    detScroll:SetPoint("TOPLEFT", 312, -52)
-    detScroll:SetSize(494, 420)
+
+    -- (17.0) the header and the columns, on 16.x's spacing or 17.0's grid (the buttons: PlaceButtons, below)
+    local function PlaceFrame()
+        local top, bottom = Sp("top"), Sp("bottom")
+        title:ClearAllPoints(); title:SetPoint("TOPLEFT", Sp("titleX"), -Sp("titleY"))
+        count:ClearAllPoints(); count:SetPoint("LEFT", title, "RIGHT", Sp("countGap"), 0)
+        close:ClearAllPoints(); close:SetPoint("TOPRIGHT", -Sp("close"), -Sp("close"))
+        div:ClearAllPoints()
+        div:SetPoint("TOPLEFT", 40, -Sp("rule"))
+        div:SetPoint("TOPRIGHT", -40, -Sp("rule"))
+        split:ClearAllPoints()
+        split:SetPoint("TOPLEFT", SPLIT, -top)
+        split:SetPoint("BOTTOMLEFT", SPLIT, bottom)
+        listScroll:ClearAllPoints()
+        listScroll:SetPoint("TOPLEFT", Sp("side"), -top)
+        listScroll:SetSize(SPLIT - 10 - Sp("side"), H - top - bottom)
+        detScroll:ClearAllPoints()
+        detScroll:SetPoint("TOPLEFT", DETAIL, -top)
+        detScroll:SetSize(W - DETAIL - Sp("right"), H - top - (bottom + 26 + Sp("block")))
+    end
+    PlaceFrame()
 
     local function FS(size, r, g, b)
         local fs = det:CreateFontString(nil, "OVERLAY")
@@ -102,11 +116,12 @@ ns:NewModule("questLog", function()
                 fs:Hide()
             end
         end
-        put(dTitle, 2); put(dLevel, 14)
-        put(hObj, 4); put(dObj, 14)
-        put(hDesc, 4); put(dDesc, 14)
-        put(hRew, 4); put(dRew, 8)
-        detScroll:SetContentHeight(y + 10)
+        local para, head = Sp("para"), Sp("headGap")
+        put(dTitle, Sp("titleGap")); put(dLevel, para)
+        put(hObj, head); put(dObj, para)
+        put(hDesc, head); put(dDesc, para)
+        put(hRew, head); put(dRew, Sp("tail"))
+        detScroll:SetContentHeight(y + Sp("end_"))
         detScroll:SetVerticalScroll(0)
     end
 
@@ -166,7 +181,6 @@ ns:NewModule("questLog", function()
         if Tracked(selectedID) then QL.RemoveQuestWatch(selectedID) else QL.AddQuestWatch(selectedID) end
         Rebuild(); ShowDetails(selectedID)
     end)
-    btnTrack:SetPoint("BOTTOMLEFT", 312, 14)
     ns:ButtonTip(btnTrack, "Show this quest in the quest tracker, or take it off.")
 
     btnMap = ns:CreateButton(frame, "Show on map", 110, 26, function()
@@ -179,7 +193,6 @@ ns:NewModule("questLog", function()
         if QuestMapFrame_OpenToQuestDetails then pcall(QuestMapFrame_OpenToQuestDetails, selectedID)
         elseif ToggleWorldMap then ToggleWorldMap() end
     end)
-    btnMap:SetPoint("LEFT", btnTrack, "RIGHT", 8, 0)
     ns:ButtonTip(btnMap, "Open the map at this quest and point your arrow to it.")
 
     btnShare = ns:CreateButton(frame, "Share", 80, 26, function()
@@ -193,7 +206,6 @@ ns:NewModule("questLog", function()
             if QuestLogPushQuest then QuestLogPushQuest() end
         end
     end)
-    btnShare:SetPoint("LEFT", btnMap, "RIGHT", 8, 0)
     ns:ButtonTip(btnShare, "Offer this quest to your group.")
 
     btnAbandon = ns:CreateButton(frame, "Abandon", 110, 26, function(self)
@@ -218,8 +230,15 @@ ns:NewModule("questLog", function()
             end)
         end
     end)
-    btnAbandon:SetPoint("BOTTOMRIGHT", -14, 14)
     ns:ButtonTip(btnAbandon, "Give up this quest. Click twice: the first click only asks.")
+    local function PlaceButtons()
+        local bottom, gap = Sp("bottom"), Sp("buttonGap")
+        btnTrack:ClearAllPoints(); btnTrack:SetPoint("BOTTOMLEFT", DETAIL, bottom)
+        btnMap:ClearAllPoints(); btnMap:SetPoint("LEFT", btnTrack, "RIGHT", gap, 0)
+        btnShare:ClearAllPoints(); btnShare:SetPoint("LEFT", btnMap, "RIGHT", gap, 0)
+        btnAbandon:ClearAllPoints(); btnAbandon:SetPoint("BOTTOMRIGHT", -Sp("right"), bottom)
+    end
+    PlaceButtons()
 
     -- Details -----------------------------------------------------------------------------------------
     function ShowDetails(id)
@@ -282,7 +301,7 @@ ns:NewModule("questLog", function()
         ns:Font(b.text, 12)
         b.text:SetJustifyH("LEFT")
         b.text:SetWordWrap(false)
-        b.text:SetPoint("LEFT", 6, 0)
+        b.text:SetPoint("LEFT", Sp("rowText"), 0)
         b.text:SetPoint("RIGHT", -20, 0)
         b.mark = b:CreateTexture(nil, "OVERLAY")
         b.mark:SetSize(8, 8)
@@ -341,7 +360,7 @@ ns:NewModule("questLog", function()
                     b.header, b.questID, b.selected = e.header, nil, false
                     b.text:SetText((collapsed[e.header] and "+ " or "- ") .. e.header .. "  |cff9c8c6c(" .. e.n .. ")|r")
                     ns:Paint(b.text, "SetTextColor", "@second")         -- (14.0: a zone heading, the second accent with that switch)
-                    b.text:SetPoint("LEFT", 6, 0)
+                    b.text:SetPoint("LEFT", Sp("rowText"), 0)
                     if ns.HeaderRowWash then ns.HeaderRowWash(b.bg) else b.bg:SetVertexColor(1, 1, 1, 0.03) end   -- (14.0: the lighter header band)
                     b.mark:Hide()
                     b.pick:Hide()
@@ -353,7 +372,7 @@ ns:NewModule("questLog", function()
                     local lvl = q.questLevel
                     b.text:SetText(((lvl and lvl > 0) and ("[" .. lvl .. "] ") or "") .. (q.title or "?") .. (done and ("  " .. ns:SignalHex("good") .. ns:Tr("Done") .. "|r") or ""))
                     b.text:SetTextColor(LevelColor(lvl))
-                    b.text:SetPoint("LEFT", 16, 0)
+                    b.text:SetPoint("LEFT", Sp("rowIndent"), 0)
                     ns:Paint(b.bg, "SetVertexColor", "@second", b.selected and 0.25 or 0)   -- (14.0: the selected row in the second accent with that switch)
                     b.pick:SetShown(b.selected and ns.SecondAccentOn ~= nil and ns.SecondAccentOn())
                     if Tracked(q.questID) then b.mark:Show() else b.mark:Hide() end
@@ -409,6 +428,14 @@ ns:NewModule("questLog", function()
                 ns:ToggleQuestLog()
             end
         end))
+    end
+
+    -- (17.0) laid out again when the spacing worn changes (out of a fight)
+    if ns.OnSpacing17 then
+        ns.OnSpacing17("quest log", function()
+            PlaceFrame(); PlaceButtons()
+            if frame:IsShown() then Rebuild(); ShowDetails(selectedID) end
+        end)
     end
 
     SLASH_FANTASYGLASSUIQL1 = "/ql"

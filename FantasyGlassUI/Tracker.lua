@@ -1,5 +1,16 @@
 local _, ns = ...
 
+-- (17.0) The quest tracker's inner spacing: 16.x's numbers, on 17.0's grid while following (Look17.lua
+-- ns.Inset17). Its width and the quest-item buttons' size stay; the secure item buttons still move only out of
+-- a fight (Update), and the tracker frame itself only changes size between fights (SetTrackerHeight).
+local SPACE16 = {
+    headerX = { "space", 8 }, rule = { "pad", 10 }, rowX = { "space", 8 }, objIndent = { "space", 8 },
+    titleGap = { "gap", 2 }, questGap = { "space", 6 },
+}
+ns.SPACING16 = rawget(ns, "SPACING16") or {}
+ns.SPACING16.tracker = SPACE16
+local function Sp(name) local e = SPACE16[name]; return ns.Inset17 and ns.Inset17(e[1], e[2]) or e[2] end
+
 ns:NewModule("questTracker", function()
     local QL = C_QuestLog
     if not (QL and QL.GetNumQuestWatches and QL.GetQuestIDForQuestWatchIndex and QL.GetQuestObjectives) then
@@ -45,15 +56,19 @@ ns:NewModule("questTracker", function()
     header:SetHeight(24)
     header.text = header:CreateFontString(nil, "OVERLAY")
     ns:Font(header.text, 15, true)
-    header.text:SetPoint("LEFT", 8, 0)
     ns:Paint(header.text, "SetTextColor", "@accent")
     header.fold = header:CreateFontString(nil, "OVERLAY")
     ns:Font(header.fold, 12)
-    header.fold:SetPoint("RIGHT", -8, 0)
     if ns.StarcutTrackerHeader then pcall(ns.StarcutTrackerHeader, ns, header) end     -- (14.0, Starcut idea 17: the header on a pointed plate)
     local line = ns:Divider(tracker, 10)
-    line:SetPoint("TOPLEFT", tracker, "TOPLEFT", 10, -20)
-    line:SetPoint("TOPRIGHT", tracker, "TOPRIGHT", -10, -20)
+    local function PlaceHeader()                             -- (our own header and rule: never secure)
+        header.text:ClearAllPoints(); header.text:SetPoint("LEFT", Sp("headerX"), 0)
+        header.fold:ClearAllPoints(); header.fold:SetPoint("RIGHT", -Sp("headerX"), 0)
+        line:ClearAllPoints()
+        line:SetPoint("TOPLEFT", tracker, "TOPLEFT", Sp("rule"), -20)
+        line:SetPoint("TOPRIGHT", tracker, "TOPRIGHT", -Sp("rule"), -20)
+    end
+    PlaceHeader()
 
     local collapsed = false
     local MarkDirty
@@ -182,7 +197,7 @@ ns:NewModule("questTracker", function()
                 local logIndex = QL.GetLogIndexForQuestID and QL.GetLogIndexForQuestID(id)
                 local info = logIndex and QL.GetInfo(logIndex)
                 local complete = QL.IsComplete and QL.IsComplete(id)
-                local indent = 8
+                local indent = Sp("rowX")
 
                 -- quest item button
                 if itemsOK and not combat and logIndex and GetQuestLogSpecialItemInfo then
@@ -191,7 +206,7 @@ ns:NewModule("questTracker", function()
                         ii = ii + 1
                         local b = items[ii]
                         b:ClearAllPoints()
-                        b:SetPoint("TOPLEFT", tracker, "TOPLEFT", 8, y)
+                        b:SetPoint("TOPLEFT", tracker, "TOPLEFT", Sp("rowX"), y)
                         b:SetAttribute("item", link)
                         local icon = (C_Item and C_Item.GetItemIconByID and itemID and C_Item.GetItemIconByID(itemID))
                                   or select(10, ns:GetItemInfo(link))
@@ -234,7 +249,7 @@ ns:NewModule("questTracker", function()
                 t:SetHeight(h)
                 if superID == id then t.mark:Show() else t.mark:Hide() end
                 t:Show()
-                y = y - h - 2
+                y = y - h - Sp("titleGap")
 
                 -- objectives
                 local any = short                                -- (compact: none, and no "Ready to turn in" line)
@@ -248,7 +263,7 @@ ns:NewModule("questTracker", function()
                         any = true
                         local fs = GetLine(li)
                         fs:ClearAllPoints()
-                        fs:SetPoint("TOPLEFT", tracker, "TOPLEFT", indent + 8, y)
+                        fs:SetPoint("TOPLEFT", tracker, "TOPLEFT", indent + Sp("objIndent"), y)
                         fs:SetWidth(W - indent - 4)
                         if o.finished then ns:Unpaint(fs,"SetTextColor");fs:SetTextColor(ns:Signal("good"))
                         else ns:Paint(fs, "SetTextColor", "text") end
@@ -262,14 +277,14 @@ ns:NewModule("questTracker", function()
                     li = li + 1
                     local fs = GetLine(li)
                     fs:ClearAllPoints()
-                    fs:SetPoint("TOPLEFT", tracker, "TOPLEFT", indent + 8, y)
+                    fs:SetPoint("TOPLEFT", tracker, "TOPLEFT", indent + Sp("objIndent"), y)
                     fs:SetWidth(W - indent - 4)
                     ns:Unpaint(fs,"SetTextColor");fs:SetTextColor(ns:Signal("good"))
                     fs:SetText("- " .. ns:Tr("Ready to turn in"))
                     fs:Show()
                     y = y - fs:GetStringHeight() - 1
                 end
-                y = y - 6
+                y = y - Sp("questGap")
             end
         end
         local entries = {}
@@ -292,7 +307,7 @@ ns:NewModule("questTracker", function()
                 local zh = GetZoneHead(zi)
                 zh.zone = key
                 zh:ClearAllPoints()
-                zh:SetPoint("TOPLEFT", tracker, "TOPLEFT", 8, y)
+                zh:SetPoint("TOPLEFT", tracker, "TOPLEFT", Sp("rowX"), y)
                 zh:SetWidth(W)
                 zh.text:SetText((closed and "+ " or "- ") .. (group.zone or ns:Tr("Other quests")) .. "  " .. ns.WordsHex() .. #group.ids .. "|r")
                 zh:Show()
@@ -346,6 +361,7 @@ ns:NewModule("questTracker", function()
     f:SetScript("OnEvent", ns:Guard("Tracker events", MarkDirty))
     ns:OnTheme(MarkDirty) -- completed-objective and difficulty colors follow the current palette
     MarkDirty()
+    if ns.OnSpacing17 then ns.OnSpacing17("quest tracker", function() PlaceHeader(); MarkDirty() end) end   -- (17.0)
 
     -- Hide Blizzard's tracker
     -- (a managed frame: never Hide() it or hook it; make it see-through and unclickable instead)

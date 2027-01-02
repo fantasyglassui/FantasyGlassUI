@@ -14,6 +14,31 @@ local _, ns = ...
 local LOOK_OF = { FANTASY = "tome", CELESTIAL = "chart", GLASS = "glass" }
 function ns.SpellbookLook(style) return LOOK_OF[style or ns.style or "FANTASY"] or "tome" end
 local covers = setmetatable({}, { __mode = "k" })
+-- (17.0) The cover's insets inside the book: 16.x's numbers, on 17.0's grid while following (Look17.lua ns.Inset17).
+local SPACE16 = { side = { "pad", 14 }, fold = { "space", 6 }, top = { "block", 28 }, bottom = { "header", 16 } }
+ns.SPACING16 = rawget(ns, "SPACING16") or {}
+ns.SPACING16.spellbook = SPACE16
+local function Sp(name) local e = SPACE16[name]; return ns.Inset17 and ns.Inset17(e[1], e[2]) or e[2] end
+-- The two pages and the chart's lines placed on the book (only our textures: never the game's frames).
+local function PlaceCover(book, c)
+    local side = Sp("side")
+    for i, pg in ipairs(c.pages) do
+        local s = (i == 1) and "LEFT" or "RIGHT"
+        pg:ClearAllPoints()
+        pg:SetPoint("TOP" .. s, book, "TOP" .. s, (i == 1) and side or -side, -Sp("top"))
+        pg:SetPoint("BOTTOM" .. s, book, "BOTTOM" .. s, (i == 1) and side or -side, Sp("bottom"))
+        pg:SetPoint((i == 1) and "RIGHT" or "LEFT", book, "CENTER", (i == 1) and -Sp("fold") or Sp("fold"), 0)
+    end
+    local okH, h = pcall(book.GetHeight, book)
+    h = (okH and type(h) == "number" and not ns:IsSecret(h) and h > 100) and h or 500
+    for i, ln in ipairs(c.lines) do
+        local y = -24 - i * 0.2 * (h - 36)
+        ln:ClearAllPoints()
+        ln:SetPoint("TOPLEFT", book, "TOPLEFT", side, y)
+        ln:SetPoint("TOPRIGHT", book, "TOPRIGHT", -side, y)
+    end
+end
+local function PlaceCovers() for book, c in pairs(covers) do PlaceCover(book, c) end end
 local function Flat(book, sub, file)
     local t = book:CreateTexture(nil, "BACKGROUND", nil, sub)
     t:SetTexture(file or ns.FLAT)
@@ -67,29 +92,22 @@ function ns.SpellbookCover(book)
     c.meridian:SetPoint("TOP", book, "TOP", 0, -24); c.meridian:SetPoint("BOTTOM", book, "BOTTOM", 0, 12)
     c.glint = Flat(book, 2); c.glint:SetWidth(1)
     c.glint:SetPoint("TOP", book, "TOP", 0, -24); c.glint:SetPoint("BOTTOM", book, "BOTTOM", 0, 12)
-    for i, side in ipairs({ "LEFT", "RIGHT" }) do
-        local pg = Flat(book, 0)
-        pg:SetPoint("TOP" .. side, book, "TOP" .. side, (i == 1) and 14 or -14, -28)
-        pg:SetPoint("BOTTOM" .. side, book, "BOTTOM" .. side, (i == 1) and 14 or -14, 16)
-        pg:SetPoint((i == 1) and "RIGHT" or "LEFT", book, "CENTER", (i == 1) and -6 or 6, 0)
-        c.pages[i] = pg
+    for i = 1, 2 do                                             -- the left page and the right
+        c.pages[i] = Flat(book, 0)
         local st = Flat(book, 0, ns.MEDIA .. "constellations")
         if st.SetBlendMode then st:SetBlendMode("ADD") end
         st:SetSize(200, 200)
         st:SetPoint("CENTER", book, (i == 1) and "LEFT" or "RIGHT", (i == 1) and 160 or -160, -10)
         c.stars[i] = st
     end
-    local okH, h = pcall(book.GetHeight, book)
-    h = (okH and type(h) == "number" and not ns:IsSecret(h) and h > 100) and h or 500
     for i = 1, 4 do                                             -- the chart's lines, across both pages
         local ln = Flat(book, 0); ln:SetHeight(1)
-        local y = -24 - i * 0.2 * (h - 36)
-        ln:SetPoint("TOPLEFT", book, "TOPLEFT", 14, y)
-        ln:SetPoint("TOPRIGHT", book, "TOPRIGHT", -14, y)
         c.lines[i] = ln
     end
+    PlaceCover(book, c)
     book.suiCover = c
     covers[book] = c
+    if ns.OnSpacing17 then ns.OnSpacing17("spellbook", PlaceCovers) end      -- (17.0: laid out again, out of a fight)
     PaintCover(c)
     return c
 end
