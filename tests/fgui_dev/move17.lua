@@ -121,6 +121,9 @@ local S,L,O,K=F.settings,F.layout,F.opponents,F.keystone
 F.client.transitions=true
 F.saved=S.resolve({buttons=true})
 F.current=S.resolve({})
+-- (17.0 in Fantasy Glass UI: previews show you) the studio's preview helpers (Preview.lua): samples as they are
+F.preview=F.preview or {draw=function(c,m) return F.units.draw(c,m) end,self=function(m) return m end,target=function(m) return m end,
+    member=function(_,m) return m end,watch=function() end}
 local Move=assert(loadfile('FantasyGlassUI_Remastered_Options/Move.lua'),'Move.lua: the one Move mode')
 Move('FantasyGlassUI_Remastered_Options',F)
 local M=assert(F.moveMode,'F.moveMode')

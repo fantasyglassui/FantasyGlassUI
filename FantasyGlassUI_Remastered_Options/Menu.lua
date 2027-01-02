@@ -43,6 +43,8 @@ join("Layout","Placement","editModeFollow")
 join("Layout","Placement","partyDX partyDY linkDX linkDY castDX castDY barDX barDY raidDX raidDY opponentDX opponentDY keystoneDX keystoneDY")
 -- (17.0 in Fantasy Glass UI: colour vision) with the other reading settings
 join("Comfort","Reading","colorVision")
+-- (17.0 in Fantasy Glass UI: previews show you) with the look of the studio
+join("Studio","Appearance","previewSelf")
 
 function M.count(v)
     if v.font>=175 or v.menuDensity=="Roomy" then return 4 end

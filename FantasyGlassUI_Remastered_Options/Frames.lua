@@ -24,6 +24,7 @@ local people={"Tess","Rowan","Linden","Nessa","Mira","Bran","Sel","Estel","Niles
 local classes={"PRIEST","HUNTER","WARRIOR","ROGUE","MAGE"}
 local role={"HEALER","DAMAGER","TANK","DAMAGER","DAMAGER"}
 local p,draw
+local Pv=F.preview       -- (17.0 in Fantasy Glass UI: previews show you) you, your group and your target in the samples
 local function card(i,x,y,w,h,v,kind,m,flip)
     local c=p.cards[i] or F.units.card(p.scene)
     p.cards[i]=c
@@ -33,8 +34,8 @@ local function card(i,x,y,w,h,v,kind,m,flip)
     F.units.format(c,v,w,h,flip,small,kind=="Party" or kind=="Raid" and v.raidCues,group and kind or nil)
     m.threshold=v.low
     if m.hp then m.maximum=10000 m.value=math.floor(m.hp*m.maximum+.5) end
-    c.previewMira=m.name=="Mira"
-    F.units.draw(c,m)
+    c.previewMira=not m.real and m.name=="Mira"          -- (a real name may be secret: never compared)
+    Pv.draw(c,m)
     if c.detail and c.detail:IsShown() then c.detail:SetText(m.status or "") end
     if c.petRow and c.petRow:IsShown() then c.petRow:SetText(m.pet or "") end
     -- (17.0 in Fantasy Glass UI: range fade) the sample member who is too far away, faded as rangeFade would
@@ -47,8 +48,8 @@ local function pair(v)
     local gap=v.pairGap>0 and v.pairGap or (L.forms[v.layout] or L.forms.Centred).gap
     local stack=L.forms[v.layout].stack
     local scene=B.index
-    local a={name="Mira",hp=.78,power=.64,class="MAGE"}
-    local b={name="Warden",hp=.09,power=.29,class="WARRIOR"}
+    local a=Pv.self({name="Mira",hp=.78,power=.64,class="MAGE"},v)
+    local b=Pv.target({name="Warden",hp=.09,power=.29,class="WARRIOR"},v)
     if scene==2 then
         a.hp,a.incoming,a.shield=.41,v.forecast and .26 or nil,v.shields and .18 or nil
         b.hp=.62
@@ -77,21 +78,31 @@ local function pair(v)
         note or scene==3 and "Target withdrawn. The player stays in position." or
         scene==4 and "No health or power report. Empty readings stay unknown." or
         scene==2 and "Incoming healing and shields have separate bands when enabled." or
+        a.real and T("You and your target, as the game names them. Health and power are samples.") or
         "Mira at 78%   /   Warden at 9%. Switch to Party for the same moment."
 end
 local function party(v)
     local base,line=L.groupMetrics(v)
     local width=L.dimensions(v)
     local height=base+(v.groupDetail and line or 0)+(v.partyPets and line or 0)
-    local order=v.partySelf and {5,1,2,3,4} or {1,2,3,4}
-    F.group.order(order,v.partyOrder,role)
-    for i,n in ipairs(order) do
-        local m={name=people[n],class=classes[n],role=role[n],hp=({.41,.89,.95,.73,.78})[n],power=.35+n*.1}
+    -- (previews show you) yourself (sample 5) when Player in party is on, your members, then samples 1-4 to fill
+    local list={}
+    for n=1,4 do list[n]={slot=n,name=people[n],class=classes[n],role=role[n],hp=({.41,.89,.95,.73})[n],power=.35+n*.1} end
+    local models=Pv.party(list,v,v.partySelf,{slot=5,name=people[5],class=classes[5],role=role[5],hp=.78,power=.85})
+    local order,roles={},{}
+    for i,m in ipairs(models) do order[i]=i roles[i]=m.role end
+    F.group.order(order,v.partyOrder,roles)
+    for i,k in ipairs(order) do
+        local m=models[k]
+        local n=m.slot
         if n==1 then m.status="Focus  /  Ready" elseif n==3 then m.status="Aggro" else m.status="Ready" end
         if n==2 then m.pet="Pet   63%   Lynx" end
         if n==4 and v.rangeFade~="Off" then m.far,m.status=true,"Far" end   -- (17.0 in Fantasy Glass UI: range fade)
         if n==(B.index==2 and 1 or 2) and v.debuff~="Off" then m.effect=v.debuff end
-        if B.index==3 and n==1 then m.name,m.hp,m.class,m.status="Ari",.95,"MONK","Waiting" end
+        if B.index==3 and n==1 then
+            m.hp,m.status=.95,"Waiting"
+            if not m.real then m.name,m.class="Ari","MONK" end
+        end
         if B.index==4 then m.hp,m.power,m.status,m.effect,m.pet=nil,nil,nil,nil,nil end
         card(i,0,(i-1)*(height+8),width,base,v,"Party",m)
     end
@@ -101,8 +112,12 @@ end
 local function raid(v)
     local n=({20,40,10,19})[B.index]
     local r=L.roster(v,3200,2400,n)
+    -- (previews show you) the real roster in the first cells, samples after it
+    local models=Pv.raid(function(j)
+        return {name=people[(j-1)%10+1].." "..j,hp=(j*17%70+30)/100,power=.55,role=role[1+(j-1)%5]}
+    end,n,v)
     local order,roles={},{}
-    for i=1,n do order[i]=i roles[i]=role[1+(i-1)%5] end
+    for i=1,n do order[i]=i roles[i]=models[i].role end
     F.group.order(order,v.raidOrder,roles)
     if v.raidOrder=="Group" or v.raidOrder=="Bands" then
         table.sort(order,function(a,b)
@@ -124,12 +139,11 @@ local function raid(v)
     end
     for i=first,last do
         local j=order[i]
-        local n1=(j-1)%10+1
-        local m={name=people[n1].." "..j,hp=(j*17%70+30)/100,power=.55,role=roles[j]}
+        local m=models[j]
         if j==1 then m.hp=.41 m.status="Target" end
         if j%6==2 and v.debuff~="Off" then m.effect=v.debuff end
         if j==7 then m.status,m.far="Far",true end   -- (17.0 in Fantasy Glass UI: range fade: faded when rangeFade is on)
-        if B.index==4 and j==1 then m.name="Ari" m.hp=.87 m.status="New" end
+        if B.index==4 and j==1 then m.hp,m.status=.87,"New" if not m.real then m.name="Ari" end end
         if j==11 then m.state="Offline" end
         local x,y=(i-first)%cols*(r.width+6),math.floor((i-first)/cols)*(r.height+6)
         if r.bands and not B.zoom then
@@ -199,17 +213,19 @@ local function opponents(v)
     local O=F.opponents
     local w,base,step,_,_,line=O.geometry(v)
     local sets={}
-    if B.index~=2 and v.bossFrames then sets[#sets+1]={kind="boss",names={"Boss 1   /   Onyxia","Boss 2   /   Whelp","Boss 3   /   Whelp"}} end
-    if B.index~=1 and v.arenaFrames then sets[#sets+1]={kind="arena",names={"Arena 1   /   Sel","Arena 2   /   Orrin","Arena 3   /   Nessa"}} end
+    -- (previews show you) labelled samples, or the real boss or arena enemy while such a fight is on
+    if B.index~=2 and v.bossFrames then sets[#sets+1]={kind="boss",rows=Pv.opponents("boss",{"Onyxia","Whelp","Whelp"},v)} end
+    if B.index~=1 and v.arenaFrames then sets[#sets+1]={kind="arena",rows=Pv.opponents("arena",{"Sel","Orrin","Nessa"},v)} end
     local cols=#sets
     local right=(cols>1 and 2*w+12 or w)
-    local n=0
+    local n,live=0,false
     for c,set in ipairs(sets) do
         local x=cols>1 and set.kind=="arena" and 0 or right-w
-        for i,name in ipairs(set.names) do
+        for i,row in ipairs(set.rows) do
             n=n+1
+            live=live or row.real==true
             local y=(i-1)*step
-            card(n,x,y,w,base,v,"Linked",{name=name,hp=.9-i*.17,power=.5})
+            card(n,x,y,w,base,v,"Linked",{name=row.name,real=row.real,hp=.9-i*.17,power=.5})
             if line>0 and i==1 and c==1 then
                 W.move(p.cast,p.scene,x+4,y+base)
                 p.cast:SetSize(w-8,line)
@@ -218,6 +234,7 @@ local function opponents(v)
         end
     end
     if n==0 then return w,base,"Boss frames and Arena frames are both off. The game's own frames show instead." end
+    if live then return math.max(w,right),3*step-8,T("Names from this fight. Health and power are samples.") end
     return math.max(w,right),3*step-8,"Sample rows only. The frames stand down the right side; with both sets on, the arena column stands one column in."
 end
 local samples={Frames=pair,Portrait=pair,Party=party,Raid=raid,Linked=linked,Opponents=opponents}

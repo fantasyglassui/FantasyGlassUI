@@ -306,6 +306,13 @@ S.fields.dispelCue.optional,S.fields.aggroCue.optional=true,true
 field("colorVision","Colour vision","Typical",{"Typical","Protanopia","Deuteranopia","Tritanopia"},"Comfort")
 S.fields.colorVision.optional=true
 -- (end colour vision)
+-- (17.0 in Fantasy Glass UI: previews show you) The studio's previews show you, your group and your target in place of
+-- the sample people (FantasyGlassUI_Remastered_Options/Preview.lua); off: samples only, for players who stream or
+-- record. Polish only, nothing in the game changes, so on. Optional: saved data from before lacks it. Personal: share
+-- codes leave it out.
+field("previewSelf","Show me in previews",true,toggle,"Studio")
+S.fields.previewSelf.optional,S.fields.previewSelf.personal=true,true
+-- (end previews show you)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}

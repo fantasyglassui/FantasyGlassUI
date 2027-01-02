@@ -74,8 +74,9 @@ function V.picture(card,model,unit)
             p.image:SetTexCoord(inset,1-inset,inset,1-inset)
             card.shownSource="Sample"
         else seal(card,p.image) end
-    elseif card.source=="Portrait" and unit and p.canPicture and type(SetPortraitTexture)=="function" then
-        local ok,result=pcall(SetPortraitTexture,p.image,unit)
+    elseif card.source=="Portrait" and (unit or card.previewUnit) and p.canPicture and type(SetPortraitTexture)=="function" then
+        -- (17.0 in Fantasy Glass UI: previews show you) a studio preview of a real person: their own portrait
+        local ok,result=pcall(SetPortraitTexture,p.image,unit or card.previewUnit)
         if ok and not C.hidden(result) and result~=false then
             local inset=({Full=0,Standard=.12,Close=.22})[card.crop] or .12
             p.image:SetTexCoord(inset,1-inset,inset,1-inset)
@@ -288,7 +289,13 @@ function V.draw(f,m)
     end
     if f.roleFile and f.roleMode=="Emblem" and f.roleIcon:IsShown() then role=nil end
     local low=f.cue and f.cue~="Off" and not m.state and m.hp and f.limit>0 and m.hp<=f.limit/100 or false
-    f.name:SetText((low and "! " or "")..(role and "["..role.."]  " or "")..m.name)
+    local prefix=(low and "! " or "")..(role and "["..role.."]  " or "")
+    -- (17.0 in Fantasy Glass UI: previews show you) a studio preview's level after the name; a secret name (a preview
+    -- reads names as the game gives them) goes to the game's text writers unjoined
+    if m.level or C.hidden(m.name) then
+        if prefix=="" and not m.level then f.name:SetText(m.name)
+        else f.name:SetFormattedText(m.level and "%s%s   %d" or "%s%s",prefix,m.name,m.level) end
+    else f.name:SetText(prefix..m.name) end
     if f.lastLow~=low and f.ink then
         f.lastLow=low
         local warn=low and f.cue=="Mark and colour"

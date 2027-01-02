@@ -124,6 +124,9 @@ local style={size=15,bg={0,0,0},accent={.3,.8,.9},secondary={.4,.5,.9},light={1,
 F.style=F.style or {forView=function() return style end,finish=function() end}
 F.finishUI=F.finishUI or {face=function() end,control=function() end}
 F.art=F.art or {font=function() end}
+-- (17.0 in Fantasy Glass UI: previews show you) the studio's preview helpers (Preview.lua): samples as they are
+F.preview=F.preview or {draw=function(c,m) return F.units.draw(c,m) end,self=function(m) return m end,target=function(m) return m end,
+    member=function(_,m) return m end,watch=function() end}
 local Move=assert(loadfile('FantasyGlassUI_Remastered_Options/Move.lua'),'Move.lua')
 Move('FantasyGlassUI_Remastered_Options',F)
 local M=assert(F.moveMode,'F.moveMode')

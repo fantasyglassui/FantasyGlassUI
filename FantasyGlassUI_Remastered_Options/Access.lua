@@ -51,9 +51,9 @@ draw=function()
     U.paint(p.sampleBG,s.bg)
     p.caption:SetText(s.family.."   /   "..v.design.."   ·   "..v.font.."%   ·   "..v.motion)
     F.units.format(p.card,v,396,100,false,false)
-    F.units.draw(p.card,{name="Dawnwatcher",class="PRIEST",hp=.72,value=7200,maximum=10000,power=.48})
+    F.preview.draw(p.card,F.preview.self({name="Dawnwatcher",class="PRIEST",hp=.72,value=7200,maximum=10000,power=.48},v))   -- (previews show you)
     F.units.format(p.group,v,396,76,false,true,true)
-    F.units.draw(p.group,{name="Tess",role="HEALER",hp=.29,value=2900,maximum=10000,threshold=45,effect="Magic"})
+    F.preview.draw(p.group,F.preview.member(1,{name="Tess",role="HEALER",hp=.29,value=2900,maximum=10000,threshold=45,effect="Magic"},v))
     U.font(p.reading,s.size)
     p.marker:SetWidth(v.focusRing=="Strong" and 10 or 4)
     local item=steps[A.index]
@@ -129,3 +129,5 @@ function A.open(hub,section)
     draw()
 end
 function A.release() A.work,A.suggestion,A.result=nil,nil,nil end
+-- (17.0 in Fantasy Glass UI: previews show you) a roster or target change while open redraws the sample cards
+F.preview.watch(function() if W.active==A and A.work and p and p:IsShown() then draw() end end)

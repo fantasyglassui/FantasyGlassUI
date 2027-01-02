@@ -78,12 +78,12 @@ function M.places(v,w,h)
         out.hud={x=X,y=Y,w=plan.w,h=plan.h,live=true}
         out.lead={x=X+plan.px,y=Y+plan.py,w=plan.span,h=plan.height,live=true}
         out.target={x=X+plan.tx,y=Y+plan.ty,w=plan.span,h=plan.height,live=shown(cards.target),
-            samples={{kind="card",x=0,y=0,w=plan.span,h=plan.height,target=true,name="Warden",hp=.62}}}
+            samples={{kind="card",x=0,y=0,w=plan.span,h=plan.height,target=true,name="Warden",hp=.62,who="target"}}}
         if v.party and plan.partyCount>0 then
             local p={x=X+plan.partyX,y=Y+plan.partyY,w=plan.span,h=plan.partyCount*(plan.row+8)-8,live=shown(cards.party1),samples={}}
             local names={"Tess","Rowan","Lark","Briar","Mira"}
             for i=1,plan.partyCount do
-                p.samples[i]={kind="card",x=0,y=(i-1)*(plan.row+8),w=plan.span,h=plan.row,party=true,name=names[i],hp=1-i*.13}
+                p.samples[i]={kind="card",x=0,y=(i-1)*(plan.row+8),w=plan.span,h=plan.row,party=true,name=names[i],hp=1-i*.13,who="party"}
             end
             out.party=p
         end
@@ -190,8 +190,12 @@ local function sample(h,spec,v,s,i)
         end
         L.place(card,h.sample,spec.x,spec.y)
         F.units.format(card,v,spec.w,spec.h,spec.target==true,spec.party==true,spec.party==true)
-        F.units.draw(card,{name=spec.name,hp=spec.hp or .8,power=.6,threshold=v.low,maximum=1000,
-            value=math.floor((spec.hp or .8)*1000),class="WARRIOR"})
+        local m={name=spec.name,hp=spec.hp or .8,power=.6,threshold=v.low,maximum=1000,
+            value=math.floor((spec.hp or .8)*1000),class="WARRIOR"}
+        -- (17.0 in Fantasy Glass UI: previews show you) the target's sample: your target; party rows: your members
+        if spec.who=="target" then m=F.preview.target(m,v)
+        elseif spec.who=="party" then m=F.preview.member(i,m,v) end
+        F.preview.draw(card,m)
         card:Show()
         return
     end
@@ -566,3 +570,5 @@ function M.toggle()
     if M.active and M.host then M.host.finish(true) return true end
     return false
 end
+-- (17.0 in Fantasy Glass UI: previews show you) a roster or target change while Move is open redraws its samples
+F.preview.watch(function() if M.active then M.refresh() end end)

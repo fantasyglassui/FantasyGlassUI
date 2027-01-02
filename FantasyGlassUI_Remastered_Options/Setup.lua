@@ -75,7 +75,7 @@ draw=function()
     else p.shadow:Hide() end
     F.finishUI.tint(p.border,s.light,.35)
     F.units.format(p.card,v,402,116,false,false)
-    F.units.draw(p.card,{name="Mira",hp=.78,value=7800,maximum=10000,power=.64,class="MAGE"})
+    F.preview.draw(p.card,F.preview.self({name="Mira",hp=.78,value=7800,maximum=10000,power=.64,class="MAGE"},v))   -- (previews show you)
     local result=F.layout.simulate(v,UIParent:GetWidth(),UIParent:GetHeight(),v.raid and 40 or 0)
     local warning=table.concat(result.warnings,"   /   ")
     p.fit:SetText(#warning>0 and warning or T(v.hud and "HUD fits the current display." or "Sample only. Companion HUD is off."))
@@ -191,3 +191,5 @@ function A.pauseForNavigation()
     end
 end
 function A.release() A.base,A.work,A.message=nil,nil,nil end
+-- (17.0 in Fantasy Glass UI: previews show you) a roster or target change while open redraws the sample card
+F.preview.watch(function() if W.active==A and A.work and p and p:IsShown() then draw() end end)
