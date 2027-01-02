@@ -326,6 +326,13 @@ S.fields.barMotion.optional,S.fields.damageTrail.optional=true,true
 field("previewSelf","Show me in previews",true,toggle,"Studio")
 S.fields.previewSelf.optional,S.fields.previewSelf.personal=true,true
 -- (end previews show you)
+-- (17.0 in Fantasy Glass UI: member status) Party rows and raid cells show an incoming resurrection or summon, another
+-- phase or instance group, away or busy, and the leader's or an assistant's crown, as small game icons at the start of
+-- the name line (Gameplay/Group.lua G.statusShow). Core information every raid frame shows, so on. Optional: saved data
+-- from before lacks it.
+field("groupStatus","Member status",true,toggle,"Layout")
+S.fields.groupStatus.optional=true
+-- (end member status)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}

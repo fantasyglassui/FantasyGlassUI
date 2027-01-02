@@ -2377,6 +2377,26 @@ local speedTerms={
     {"Features are timed while this page is open.","Funktionen werden gemessen, solange diese Seite offen ist.","Les fonctions sont chronométrées tant que cette page est ouverte.","Las funciones se cronometran mientras esta página está abierta.","Le funzioni vengono cronometrate finché questa pagina è aperta.","Os recursos são cronometrados enquanto esta página está aberta.","Функции замеряются, пока эта страница открыта.","이 페이지가 열려 있는 동안 기능 시간을 잽니다.","此页面打开期间会为各功能计时。"},
 }
 -- (end speed)
+-- (17.0 in Fantasy Glass UI: member status; same columns as beta4Terms) the setting and the reasons behind each icon
+local statusTerms={
+    {"Member status","Mitgliederstatus","État des membres","Estado de los miembros","Stato dei membri","Status dos membros","Состояние участников","구성원 상태","成员状态"},
+    {"Resurrection incoming","Wiederbelebung unterwegs","Résurrection en cours","Resurrección en camino","Resurrezione in arrivo","Ressurreição a caminho","Воскрешение в пути","부활 시전 중","正在被复活"},
+    {"Summon pending","Beschwörung ausstehend","Invocation en attente","Invocación pendiente","Evocazione in attesa","Invocação pendente","Призыв ожидает ответа","소환 대기 중","召唤待确认"},
+    {"Summon accepted","Beschwörung angenommen","Invocation acceptée","Invocación aceptada","Evocazione accettata","Invocação aceita","Призыв принят","소환 수락","已接受召唤"},
+    {"Summon declined","Beschwörung abgelehnt","Invocation refusée","Invocación rechazada","Evocazione rifiutata","Invocação recusada","Призыв отклонён","소환 거절","已拒绝召唤"},
+    {"In another phase","In einer anderen Phase","Dans une autre phase","En otra fase","In un'altra fase","Em outra fase","В другой фазе","다른 위상에 있음","处于其他相位"},
+    {"On another shard","Auf einem anderen Shard","Sur un autre fragment","En otro fragmento","Su un altro frammento","Em outro fragmento","В другом осколке мира","다른 샤드에 있음","处于其他分片"},
+    {"War Mode differs","Kriegsmodus unterschiedlich","Mode Guerre différent","Modo guerra distinto","Modalità guerra diversa","Modo Guerra diferente","Другой режим войны","전쟁 모드가 다름","战争模式不同"},
+    {"In another timeline","In einer anderen Zeitlinie","Dans une autre ligne temporelle","En otra línea temporal","In un'altra linea temporale","Em outra linha do tempo","В другой временной линии","다른 시간대에 있음","处于其他时间线"},
+    {"In another world tier","In einer anderen Weltstufe","Dans un autre palier de monde","En otro nivel de mundo","In un altro livello del mondo","Em outro nível de mundo","На другом уровне мира","다른 세계 등급에 있음","处于其他世界等级"},
+    {"Under other rules","Unter anderen Regeln","Sous d'autres règles","Con otras reglas","Con altre regole","Com outras regras","По другим правилам","다른 규칙 적용 중","适用其他规则"},
+    {"In another group","In einer anderen Gruppe","Dans un autre groupe","En otro grupo","In un altro gruppo","Em outro grupo","В другой группе","다른 파티에 있음","在其他队伍中"},
+    {"Away","Abwesend","Absent","Ausente","Assente","Ausente","Отошёл","자리 비움","暂离"},
+    {"Busy","Beschäftigt","Occupé","Ocupado","Occupato","Ocupado","Занят","다른 용무 중","忙碌"},
+    {"Group leader","Gruppenleiter","Chef de groupe","Líder del grupo","Capogruppo","Líder do grupo","Лидер группы","파티장","队长"},
+    {"Assistant","Assistent","Assistant","Asistente","Assistente","Assistente","Помощник","부공격대장","助理"},
+}
+-- (end member status)
 local locales={}
 for code,list in pairs(words) do
     local t={}
@@ -2433,6 +2453,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(smoothTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: smooth bars)
     for _,row in ipairs(previewTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: previews show you)
     for _,row in ipairs(speedTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: speed)
+    for _,row in ipairs(statusTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: member status)
     locales[code]=t
 end
 -- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).

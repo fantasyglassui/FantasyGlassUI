@@ -274,7 +274,9 @@ end
 -- (17.0 in Fantasy Glass UI: card polish) The name gives way on its line: to the role emblem at its start and to
 -- the party status cue at its end (Units.cue). The name is cut first; it never runs under either.
 function V.fitName(f)
-    local inset,cue=f.roleInset or 0,f.cueRoom or 0
+    -- (17.0 in Fantasy Glass UI: member status) the crown and status icon sit after the role emblem and take room too
+    if f.statusSlot and F.group and F.group.statusPlace then F.group.statusPlace(f) end
+    local inset,cue=(f.roleInset or 0)+(f.statusInset or 0),f.cueRoom or 0
     F.layout.place(f.name,f,f.nameX+(f.mirrorText and 0 or inset),f.labelTop)
     f.name:SetWidth(math.max(1,(f.labelWidth or f.name:GetWidth())-inset-cue))
 end

@@ -253,7 +253,7 @@ function Units.cue(f,low,effectText,kind)
         room=math.min(f.cueWidth,used and used>0 and math.ceil(used)+2 or f.cueWidth)
         -- The name is cut first, down to a few letters; past that the cue is cut too.
         local keep=math.min(math.ceil(f.textSize*2.5),math.floor(f.labelWidth*.35))
-        room=math.max(1,math.min(room,f.labelWidth-(f.roleInset or 0)-keep-4))
+        room=math.max(1,math.min(room,f.labelWidth-(f.roleInset or 0)-(f.statusInset or 0)-keep-4))   -- (17.0 member status: its icons too)
         local x=f.valueX-room-4
         place(shown,f,x,f.labelTop,room,f.labelHeight)
         room=room+4
@@ -295,6 +295,7 @@ function Units.draw(f,model,unit)
     -- (17.0 in Fantasy Glass UI: range fade) a new reading (a death, a reconnect, a new member) updates the fade at once
     local fade=F.current.rangeFade
     if unit and f.groupKind and F.group.cueDraw then F.group.cueDraw(f,unit) end   -- (17.0 in Fantasy Glass UI: group cues)
+    if unit and f.groupKind and F.group.statusDraw then F.group.statusDraw(f,unit) end   -- (17.0 in Fantasy Glass UI: member status)
     if unit and F.group.fade and (fade=="Party and raid" or fade=="All" or f.rangeAlpha and f.rangeAlpha~=1) then F.group.fade(f,unit) end
     f:Show()
 end

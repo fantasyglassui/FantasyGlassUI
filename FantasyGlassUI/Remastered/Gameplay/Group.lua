@@ -183,6 +183,7 @@ function G.format(f,v,w,body,kind,style)
     if f.petRow then f.petRow:Hide() f.petRow:SetText("") end
     if f.statusWell then f.statusWell:Hide() end
     f.cueUnit=nil                                     -- (17.0 in Fantasy Glass UI: group cues) drawn again on the next reading
+    if G.statusFormat then G.statusFormat(f,kind,style or kind and F.style.forView(v)) end   -- (17.0 in Fantasy Glass UI: member status)
     if not kind then return G.clearCue(f) end
     local _,line,size=L.groupMetrics(v)
     local s=style or F.style.forView(v)
@@ -673,3 +674,192 @@ R.register("GroupCues",{world=true,
         for _,card in ipairs(F.raid and F.raid.cells or {}) do card.cueUnit=nil end
     end})
 -- (end group cues)
+-- (17.0 in Fantasy Glass UI: member status) What every raid frame shows, on party rows and raid cells: an incoming
+-- resurrection (UnitHasIncomingResurrection), an incoming summon (C_IncomingSummon: pending, accepted, declined), another
+-- phase, shard, War Mode or instance group (UnitPhaseReason, UnitInOtherParty), away or busy (UnitIsAFK, UnitIsDND), as
+-- one small game icon at the start of the name line, most pressing first: resurrection and summon, then phase, then
+-- away. The leader's crown or an assistant's mark (UnitIsGroupLeader, UnitIsGroupAssistant) has its own small spot just
+-- before it, in the design's accent. The name gives way to them as it does to the role emblem (Vitality.lua V.fitName),
+-- and keeps a few letters: the crown is dropped first, then the icon, when the line is too short. So nothing lies over
+-- the name, value or cue, and the cue border and aggro edge along the card's rim stay clear. f.statusReason holds a
+-- short reason in words (for a tooltip, where a card has one). groupStatus (on) turns it all off. Each function is
+-- looked up as the client offers it; a secret answer is never compared: it shows nothing (SetShown takes no secret,
+-- and a hidden-by-alpha icon would still push the name). Drawn on 17.0's own plain cards, never a secure frame.
+-- Information only.
+local statusArt={
+    res="raidframe-icon-rez",
+    pending="raidframe-icon-summonpending",accepted="raidframe-icon-summonaccepted",declined="raidframe-icon-summondeclined",
+    phase="raidframe-icon-phasing",away="friends-status-away",busy="friends-status-busy",
+}
+local crownFile={leader="Interface\\GroupFrame\\UI-Group-LeaderIcon",assist="Interface\\GroupFrame\\UI-Group-AssistantIcon"}
+local summonWords={"Summon pending","Summon accepted","Summon declined"}
+local phaseWords={Phasing="In another phase",Sharding="On another shard",WarMode="War Mode differs",
+    ChromieTime="In another timeline",TimerunningHwt="In another world tier",RuleSet="Under other rules"}
+local function yes(fn,unit) return C.get(fn,unit)==true end
+local function enumName(kind,value)
+    local e=rawget(_G,"Enum")
+    local t=type(e)=="table" and e[kind]
+    if type(t)~="table" or type(value)~="number" then return end
+    for name,v in pairs(t) do if v==value then return name end end
+end
+-- The status icon's key and reason, and the crown's key, for a member; state: "Offline", "Dead" or nil.
+function G.memberStatus(unit,state)
+    local key,reason
+    if yes(UnitHasIncomingResurrection,unit) then key,reason="res","Resurrection incoming" end
+    local summon=rawget(_G,"C_IncomingSummon")
+    if not key and yes(C.method(summon,"HasIncomingSummon"),unit) then
+        local kind=enumName("SummonStatus",C.number(C.method(summon,"IncomingSummonStatus"),unit))
+        local i=kind=="Pending" and 1 or kind=="Accepted" and 2 or kind=="Declined" and 3
+        if i then key,reason=({"pending","accepted","declined"})[i],summonWords[i] end
+    end
+    if not key and state~="Offline" then
+        local why=C.number(UnitPhaseReason,unit)
+        if why then key,reason="phase",phaseWords[enumName("PhaseReason",why) or "Phasing"] or "In another phase"
+        elseif yes(UnitInOtherParty,unit) then key,reason="phase","In another group"
+        elseif yes(UnitIsAFK,unit) then key,reason="away","Away"
+        elseif yes(UnitIsDND,unit) then key,reason="busy","Busy" end
+    end
+    local crown
+    if yes(UnitIsGroupLeader,unit) then crown="leader" elseif yes(UnitIsGroupAssistant,unit) then crown="assist" end
+    return key,reason,crown
+end
+-- The slot's size for this card's name line (G.format); nil where the card has no room or no name line.
+function G.statusFormat(f,kind,style)
+    f.statusSlot,f.statusInset,f.statusKey,f.statusCrownKey,f.statusReason,f.statusUnit=nil,0,nil,nil,nil,nil
+    if f.statusIcon then f.statusIcon:Hide() end
+    if f.statusCrown then f.statusCrown:Hide() end
+    if not kind or f.mirrorText or not f.labelTop or not f.labelHeight then return end
+    local h,top=f.labelHeight,f.labelTop
+    local size=math.min(h-4,18)
+    local y=top+math.floor((h-size)/2)
+    if y<5 then size,y=size-(5-y)*2,5 end             -- below the aggro edge (the card's top 4 px)
+    if size<10 then return end
+    local small=math.max(10,math.floor(size*.8+.5))
+    f.statusSlot={size=size,y=y,crown=small,crownY=top+math.floor((h-small)/2)}
+    f.statusAccent=(style and style.accent) or {1,.85,.4}
+end
+local function art(t,key)
+    if t.statusArt==key then return true end
+    local ok,done
+    if crownFile[key] then ok,done=pcall(t.SetTexture,t,crownFile[key])
+    else ok,done=pcall(t.SetAtlas,t,statusArt[key]) end
+    if not ok or done==false then t.statusArt=nil return false end
+    t.statusArt=key
+    return true
+end
+-- Where the crown and the icon go, and how much of the name's line they take (V.fitName calls it before it places the
+-- name). The name keeps a few letters (as Units.cue): the crown goes first, then the icon.
+function G.statusPlace(f)
+    local slot=f.statusSlot
+    if not slot or not (f.statusKey or f.statusCrownKey) then
+        f.statusInset=0
+        if f.statusIcon then f.statusIcon:Hide() end
+        if f.statusCrown then f.statusCrown:Hide() end
+        return
+    end
+    local keep=math.min(math.ceil((f.textSize or 12)*2.5),math.floor((f.labelWidth or 0)*.35))
+    local room=(f.labelWidth or 0)-(f.roleInset or 0)-(f.cueRoom or 0)-keep
+    local icon=f.statusKey and slot.size+3 or 0
+    local crown=f.statusCrownKey and slot.crown+3 or 0
+    if icon+crown>room then crown=0 end
+    if icon>room then icon=0 end
+    if crown==0 and f.statusCrownKey and icon==0 and slot.crown+3<=room then crown=slot.crown+3 end
+    local x=f.nameX+(f.roleInset or 0)
+    if crown>0 then
+        L.place(f.statusCrown,f,x,slot.crownY)
+        f.statusCrown:SetSize(slot.crown,slot.crown)
+        f.statusCrown:Show()
+    elseif f.statusCrown then f.statusCrown:Hide() end
+    if icon>0 then
+        L.place(f.statusIcon,f,x+crown,slot.y)
+        f.statusIcon:SetSize(slot.size,slot.size)
+        f.statusIcon:Show()
+    elseif f.statusIcon then f.statusIcon:Hide() end
+    f.statusInset=icon+crown
+end
+local function statusClear(f)
+    local had=f.statusKey or f.statusCrownKey or (f.statusInset or 0)>0
+    f.statusKey,f.statusCrownKey,f.statusReason=nil,nil,nil
+    if f.statusIcon then f.statusIcon:Hide() end
+    if f.statusCrown then f.statusCrown:Hide() end
+    if had then f.statusInset=0 F.vitality.fitName(f) end
+end
+G.statusClear=statusClear
+-- Read the member and draw both marks on the card.
+function G.statusShow(f,unit,v)
+    if not f or not f.groupKind then return end
+    v=v or F.current
+    if not (v and v.groupStatus) or not f.statusSlot or type(unit)~="string" or secure(f) then return statusClear(f) end
+    local key,reason,crown=G.memberStatus(unit,f.groupState)
+    if key then
+        f.statusIcon=f.statusIcon or f:CreateTexture(nil,"ARTWORK")
+        if not art(f.statusIcon,key) then key,reason=nil,nil end
+    end
+    if crown then
+        local t=f.statusCrown
+        if not t then
+            t=f:CreateTexture(nil,"ARTWORK")
+            f.statusCrown=t
+        end
+        if art(t,crown) then
+            if t.SetDesaturated then t:SetDesaturated(true) end
+            local c=f.statusAccent or {1,.85,.4}
+            t:SetVertexColor(c[1],c[2],c[3],crown=="leader" and 1 or .8)
+        else crown=nil end
+    end
+    reason=reason or (crown=="leader" and "Group leader" or crown=="assist" and "Assistant") or nil
+    f.statusReason=reason and F.T(reason) or nil
+    f.statusUnit,f.statusState=unit,f.groupState
+    if key==f.statusKey and crown==f.statusCrownKey then return end
+    f.statusKey,f.statusCrownKey=key,crown
+    F.vitality.fitName(f)
+end
+-- A new reading (Units.draw): only when the member or their state changed since the last look.
+function G.statusDraw(f,unit)
+    local v=F.current
+    if not (v and v.groupStatus) then
+        if f.statusKey or f.statusCrownKey then statusClear(f) end
+        return
+    end
+    if f.statusUnit==unit and f.statusState==f.groupState then return end
+    G.statusShow(f,unit,v)
+end
+function G.statusAll(reset)
+    local v=reset and {} or F.current
+    local units,raid=F.units,F.raid
+    for u,card in pairs(units and units.party or {}) do
+        if card.eligible and card:IsShown() then G.statusShow(card,u,v) else statusClear(card) end
+    end
+    for i,card in ipairs(raid and raid.cells or {}) do
+        if i<=(raid.count or 0) and card:IsShown() then G.statusShow(card,card.raidToken,v) else statusClear(card) end
+    end
+end
+local function statusUnit(_,u)
+    if C.hidden(u) or type(u)~="string" then return end
+    local units,raid=F.units,F.raid
+    local i=raid and raid.tokens and raid.tokens[u]
+    if i and i<=(raid.count or 0) and raid.cells[i]:IsShown() then G.statusShow(raid.cells[i],u) end
+    local card=units and units.party and units.party[u]
+    if card and card.eligible and card:IsShown() then G.statusShow(card,u) end
+end
+R.register("GroupMemberStatus",{world=true,
+    wanted=function()
+        local v=F.current
+        return v.groupStatus==true and (v.hud and v.party or v.raid) and true or false
+    end,
+    start=function(o)
+        local function all() if not R.schedule(o,"status",2,G.statusAll) then G.statusAll() end end
+        for _,event in ipairs({"GROUP_ROSTER_UPDATE","PARTY_LEADER_CHANGED","PLAYER_ENTERING_WORLD","@settings","@raidBounds"}) do
+            R.on(o,event,all)
+        end
+        for _,event in ipairs({"INCOMING_RESURRECT_CHANGED","INCOMING_SUMMON_CHANGED","PLAYER_FLAGS_CHANGED","UNIT_PHASE",
+            "UNIT_OTHER_PARTY_CHANGED"}) do
+            R.on(o,event,function(ev,u)
+                if C.hidden(u) or type(u)~="string" then return all() end
+                statusUnit(ev,u)
+            end)
+        end
+        G.statusAll()
+    end,
+    stop=function() G.statusAll(true) end})
+-- (end member status)
