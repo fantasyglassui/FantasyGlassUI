@@ -1,4 +1,5 @@
-local _, ns = ...
+local ns = _G.FantasyGlassUI
+if type(ns) ~= "table" then return end
 local Secret = function(v) return ns:IsSecret(v) end
 
 ------------------------------------------------------------------------------------------
@@ -531,3 +532,4 @@ ns:NewModule("leaveTownCheck", function()
     ev:SetScript("OnEvent", ns:Guard("Leaving town", function() Check() end))
     ns.leaveTownTest = { Check = Check, Have = Have, Set = function(v) resting = v; lastSaid = nil end }
 end)
+ns.FolderFileDone("extras", "CombatSecF155.lua")

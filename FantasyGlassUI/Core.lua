@@ -3756,6 +3756,7 @@ f:SetScript("OnEvent", function(_, event, name)
         if ns.HealthLogin then pcall(ns.HealthLogin, ns) end     -- (the check after a game update: may leave parts off, Health.lua)
         local count, startedCount = 0, {}
         local stepped = {}
+        if ns.FolderExtrasLogin then pcall(ns.FolderExtrasLogin, ns) end   -- (17.0) the extras folder, when a switch of it is on (Folders.lua)
         if ns.StartupPlanNow then pcall(ns.StartupPlanNow, ns) end     -- (15.0) the slow ones wait (StartupBudget15.lua)
         for _, m in ipairs(ns.modules) do
             local available = ns:ReforgedFeatureAvailable(m.key)

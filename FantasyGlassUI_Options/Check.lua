@@ -142,6 +142,15 @@ local function CostLookup(name, space, key)
     local t = _G[space]
     if type(t) == "table" and type(t[key]) == "function" then return t[key] end
 end
+-- (17.0) The extras folders (Folders.lua's ns.FOLDERS.extras, 17.0's F.extras): whether each is loaded.
+function ns.CostExtras(out, loaded)
+    out[#out + 1] = "  " .. CostTr("Extras folders (loaded only while an extra that needs them is on)")
+    for _, name in ipairs({ "FantasyGlassUI_Extras", "FantasyGlassUI_Remastered_Extras" }) do
+        local on = loaded and CostCall(loaded, name) == true
+        out[#out + 1] = format("     %-36s %s", name, CostTr(on and "loaded" or "not loaded"))
+    end
+    return out
+end
 function ns.CostLines()
     local out = { "COST" }
     local F17 = _G.FantasyGlassUI17
@@ -172,6 +181,7 @@ function ns.CostLines()
     else
         out[#out + 1] = "  " .. CostTr("Memory unavailable in this game client.")
     end
+    ns.CostExtras(out, loaded)
     local P = _G.C_AddOnProfiler
     local on = type(P) == "table" and CostCall(P.IsEnabled)
     out[#out + 1] = "  " .. CostTr(type(P) ~= "table" and "This game client has no add-on profiler: memory only."
@@ -249,6 +259,14 @@ function ns:SelfCheck(quiet)
         for _, line in ipairs(moved) do add("Moved game frame - " .. line) end
     end
     add("Raid tools: " .. (ns.db.raidTools and tostring(ns.raidToolsState or "not started") or "feature off"))
+    if ns.FOLDERS and ns.FOLDERS.extras then                   -- (17.0) the extras folder, loaded while an extra of it is on (Folders.lua)
+        local broken = ns.folderBroken and ns.folderBroken.extras
+        local wanted = ns.FolderExtrasWanted and ns.FolderExtrasWanted(ns.db)
+        add("Extras folder (FantasyGlassUI_Extras): " .. ((ns.folderReady and ns.folderReady.extras) and "loaded"
+            or type(broken) == "table" and ("stopped part way: " .. table.concat(broken, ", "))
+            or wanted and "not loaded although an extra of it is on: is the folder there, and enabled in the AddOns list?"
+            or "not loaded (no extra of it is on)"))
+    end
     add("Chat typing bar: " .. (ns.db.chat and tostring(ns.chatEditState or "not placed") or "left where the game puts it"))
     add("Chat history: " .. (ns.db.chatExtras and tostring(ns.chatHistoryState or "not started") or "off (needs Chat links & copy button)"))
     add("Greed on greens: " .. (ns.db.autoGreed and (tostring(ns.greedState or "not started") .. (ns.greedLast and ("; last roll: " .. ns.greedLast) or "")) or "off"))

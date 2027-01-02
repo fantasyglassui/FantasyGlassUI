@@ -1,4 +1,5 @@
-local _, ns = ...
+local ns = _G.FantasyGlassUI
+if type(ns) ~= "table" then return end
 local Secret = function(v) return ns:IsSecret(v) end
 
 ------------------------------------------------------------------------------------------
@@ -531,3 +532,4 @@ function ns:AssignCommand(text)
     ns:ListCommand("healAssign", text, "Tanks I heal")
     if ns.HealAssignRefresh then pcall(ns.HealAssignRefresh) end
 end
+ns.FolderFileDone("extras", "CombatCues15.lua")

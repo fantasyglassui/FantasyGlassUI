@@ -390,7 +390,7 @@ function ns:ShowPackStartup16()
     local memory = {}
     if type(UpdateAddOnMemoryUsage) == "function" and type(GetAddOnMemoryUsage) == "function" and ns:CanColdLoadAddon() then
         pcall(UpdateAddOnMemoryUsage)
-        for _, addon in ipairs({ "FantasyGlassUI", "FantasyGlassUI_Planner", "FantasyGlassUI_Gold", "FantasyGlassUI_Analytics", "FantasyGlassUI_Workbench" }) do
+        for _, addon in ipairs({ "FantasyGlassUI", "FantasyGlassUI_Planner", "FantasyGlassUI_Gold", "FantasyGlassUI_Analytics", "FantasyGlassUI_Workbench", "FantasyGlassUI_Extras" }) do
             local ok, kb = pcall(GetAddOnMemoryUsage, addon)
             if ok and Plain(kb) and type(kb) == "number" and kb > 0 then memory[addon] = kb end
         end

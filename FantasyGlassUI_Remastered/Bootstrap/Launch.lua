@@ -33,6 +33,7 @@ local function inspectCharacter()
     -- until the player reviews it there.
     -- (17.0 in Fantasy Glass UI: the "What changed" tour) A 16.2 player who has not taken the tour hears it here, next
     -- to the setup, in place of the 16.2 step: the tour opens a moment later and its last card offers that step.
+    if F.extras then F.extras.login() end   -- (17.0 in Fantasy Glass UI: extras on demand) the tour's folder, when it is due
     local tour=F.tour and F.tour.due() and "    ·    "..F.T("Take the tour").."  /fgui tour"
     local legacy=not D.row and (tour or F.legacy and F.legacy.offer and F.legacy.offer()
         and "    ·    "..F.T("Bring your 16.2 settings").."  /fgui legacyreview") or ""
@@ -125,6 +126,7 @@ local function lifecycle(o)
     R.on(o,"ADDON_ACTION_FORBIDDEN",C.notice)
     local function onExit()
         H.retry()
+        if F.extras then F.extras.resume() end   -- (17.0 in Fantasy Glass UI: extras on demand) a load that waited for the fight
         if P.pendingLanguage and not F.safe then F.try("Locales","resume",P.language) end
         record("Combat end")
         refreshRules()
@@ -403,7 +405,7 @@ function F.command(cmd,args)
     if cmd=="runtime" then return P.open("RuntimeReport",nil,args) end
     if cmd=="exchange" then return P.open("Exchange",nil,args) end
     if cmd=="setup" then return P.open("Setup") end
-    if cmd=="tour" then return F.tour.command(args) end   -- (17.0 in Fantasy Glass UI: the "What changed" tour)
+    if cmd=="tour" then return F.extras.tour(args) end   -- (17.0 in Fantasy Glass UI: the "What changed" tour)
     if cmd=="stars" then return P.open("Stars") end
     if cmd=="gallery" then return P.open("Gallery") end
     if cmd=="design" then return P.open("Design") end

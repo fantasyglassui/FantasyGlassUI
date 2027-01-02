@@ -674,3 +674,32 @@ do
     end
 end
 -- (end speed)
+-- (17.0 in Fantasy Glass UI: extras on demand) the extras folder (Folders.lua) and the cost report's lines (Check.lua)
+do
+    local keys = {
+        "Extras folders (loaded only while an extra that needs them is on)",
+        "loaded",
+        "An extra could not start: /fgui check lists why.",
+        "The extras folder is switched off: tick \"Fantasy Glass UI - extras\" in the AddOns list, then try again.",
+        "This extra could not be loaded (%s). It is in a folder, FantasyGlassUI_Extras, which must sit beside FantasyGlassUI in Interface/AddOns and be enabled.",
+    }
+    local lodTerms = {
+        deDE = { "Extras-Ordner (nur geladen, solange ein Extra an ist, das sie braucht)", "geladen", "Ein Extra konnte nicht starten: /fgui check nennt den Grund.", "Der Extras-Ordner ist ausgeschaltet: Hake \"Fantasy Glass UI - extras\" in der Add-on-Liste an und versuche es dann erneut.", "Dieses Extra konnte nicht geladen werden (%s). Es liegt im Ordner FantasyGlassUI_Extras, der neben FantasyGlassUI in Interface/AddOns liegen und aktiviert sein muss." },
+        frFR = { "Dossiers des extras (chargés seulement quand un extra qui en a besoin est activé)", "chargé", "Un extra n’a pas pu démarrer : /fgui check indique pourquoi.", "Le dossier des extras est désactivé : cochez \"Fantasy Glass UI - extras\" dans la liste des add-ons, puis réessayez.", "Cet extra n’a pas pu être chargé (%s). Il se trouve dans le dossier FantasyGlassUI_Extras, qui doit être à côté de FantasyGlassUI dans Interface/AddOns et être activé." },
+        esES = { "Carpetas de extras (solo se cargan mientras haya activo un extra que las necesite)", "cargado", "Un extra no pudo iniciarse: /fgui check indica por qué.", "La carpeta de extras está desactivada: marca \"Fantasy Glass UI - extras\" en la lista de addons y vuelve a intentarlo.", "No se pudo cargar este extra (%s). Está en la carpeta FantasyGlassUI_Extras, que debe estar junto a FantasyGlassUI en Interface/AddOns y activada." },
+        itIT = { "Cartelle degli extra (caricate solo mentre è attivo un extra che ne ha bisogno)", "caricato", "Un extra non è partito: /fgui check dice perché.", "La cartella degli extra è disattivata: spunta \"Fantasy Glass UI - extras\" nell’elenco degli add-on, poi riprova.", "Questo extra non è stato caricato (%s). È nella cartella FantasyGlassUI_Extras, che deve stare accanto a FantasyGlassUI in Interface/AddOns ed essere attiva." },
+        ptBR = { "Pastas de extras (carregadas só enquanto um extra que precisa delas estiver ligado)", "carregado", "Um extra não pôde iniciar: /fgui check diz por quê.", "A pasta de extras está desativada: marque \"Fantasy Glass UI - extras\" na lista de addons e tente de novo.", "Este extra não pôde ser carregado (%s). Ele está na pasta FantasyGlassUI_Extras, que deve ficar ao lado de FantasyGlassUI em Interface/AddOns e estar ativada." },
+        ruRU = { "Папки дополнений (загружаются, только пока включено дополнение, которому они нужны)", "загружено", "Дополнение не запустилось: /fgui check покажет причину.", "Папка дополнений выключена: отметьте \"Fantasy Glass UI - extras\" в списке модификаций и попробуйте снова.", "Это дополнение не удалось загрузить (%s). Оно в папке FantasyGlassUI_Extras, которая должна лежать рядом с FantasyGlassUI в Interface/AddOns и быть включена." },
+        koKR = { "추가 기능 폴더 (필요한 추가 기능이 켜져 있을 때만 불러옴)", "불러옴", "추가 기능을 시작하지 못했습니다: /fgui check에서 이유를 볼 수 있습니다.", "추가 기능 폴더가 꺼져 있습니다: 애드온 목록에서 \"Fantasy Glass UI - extras\"를 선택한 뒤 다시 시도하세요.", "이 추가 기능을 불러오지 못했습니다 (%s). FantasyGlassUI_Extras 폴더에 있으며, 이 폴더는 Interface/AddOns에서 FantasyGlassUI 옆에 있고 켜져 있어야 합니다." },
+        zhCN = { "附加功能文件夹（仅在需要它们的附加功能开启时加载）", "已加载", "有附加功能无法启动：/fgui check 会列出原因。", "附加功能文件夹已关闭：请在插件列表中勾选“Fantasy Glass UI - extras”，然后重试。", "无法加载此附加功能（%s）。它在 FantasyGlassUI_Extras 文件夹中，该文件夹必须与 FantasyGlassUI 并排放在 Interface/AddOns 中并已启用。" },
+    }
+    for code, words in pairs(lodTerms) do
+        local t = ns.locales[code]
+        if type(t) == "table" then
+            for i, key in ipairs(keys) do
+                if t[key] == nil then t[key] = words[i] end
+            end
+        end
+    end
+end
+-- (end extras on demand)

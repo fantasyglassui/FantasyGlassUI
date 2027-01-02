@@ -4,7 +4,7 @@
     python3 tools/set_version.py 15.0.0-beta.1    # a beta (raise the number for the next one)
     python3 tools/set_version.py 15.0.0           # the release
 
-It writes the same version into the places that carry it: "## Version:" in the ten TOCs, `ns.version` in
+It writes the same version into the places that carry it: "## Version:" in the twelve TOCs, `ns.version` in
 FantasyGlassUI/Core.lua, `F.version` in FantasyGlassUI_Remastered/Bootstrap/Start.lua and "Version X" in FantasyGlassUI/README.md. A release must be newer than the version there
 now (a beta of the same version counts as older); --same-ok allows writing it again. Nothing else is changed: the
 notes (RELEASE.md, CHANGELOG.md, What's new) are written by hand, and tools/whats_new_draft.py helps with them.
@@ -17,7 +17,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FOLDERS = ('FantasyGlassUI', 'FantasyGlassUI_Options', 'FantasyGlassUI_Locales', 'FantasyGlassUI_Planner', 'FantasyGlassUI_Gold', 'FantasyGlassUI_Analytics', 'FantasyGlassUI_Workbench',
-           'FantasyGlassUI_Remastered', 'FantasyGlassUI_Remastered_Options', 'FantasyGlassUI_Remastered_Locales')   # (17.0: the 17.0 build's three)
+           'FantasyGlassUI_Remastered', 'FantasyGlassUI_Remastered_Options', 'FantasyGlassUI_Remastered_Locales',   # (17.0: the 17.0 build's three)
+           'FantasyGlassUI_Extras', 'FantasyGlassUI_Remastered_Extras')   # (17.0: the two extras folders, load on demand)
 FORMAT = re.compile(r'\d+\.\d+\.\d+(?:-beta\.\d+)?')
 # (file, the pattern whose first group is the version, how the line is written)
 PLACES = [(f'{f}/{f}.toc', re.compile(r'^## Version: *(\S+) *$', re.M), '## Version: {v}') for f in FOLDERS] + [

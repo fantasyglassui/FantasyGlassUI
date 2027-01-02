@@ -259,7 +259,7 @@ test('one greeting: the first line offers the tour next to the guided setup, in 
     local s = read('FantasyGlassUI_Remastered/Bootstrap/Launch.lua')
     assert(s:find('F.T("Take the tour").."  /fgui tour"', 1, true), 'the greeting names the tour')
     assert(s:find('local legacy=not D.row and (tour or', 1, true), 'the tour takes the place of the 16.2 step')
-    assert(s:find('F.tour.login()', 1, true) and s:find('if cmd=="tour" then return F.tour.command(args) end', 1, true))
+    assert(s:find('F.tour.login()', 1, true) and s:find('if cmd=="tour" then return F.extras.tour(args) end', 1, true))   -- (17.0: through the extras loader)
     assert(s:find('if F.tour then F.tour.pause("combat") end', 1, true), 'the fight closes it with the editors')
     local core = read('FantasyGlassUI/Core.lua')
     assert(core:find('if not (ns.Remastered17 and ns.Remastered17()) then', 1, true), '16.x stays quiet while 17.0 greets')
@@ -267,7 +267,7 @@ test('one greeting: the first line offers the tour next to the guided setup, in 
     assert(r:find('tour = "bare"', 1, true) and r:find(' tour ', 1, true), 'the core passes /fgui tour to 17.0, /fgui tour windows stays')
     assert(r:find('{ "/fgui tour", ', 1, true))
     assert(read('FantasyGlassUI/README.md'):find('| `/fgui tour` | What changed in 17.0', 1, true))
-    assert(read('FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc'):find('Presentation\\Tour.lua', 1, true))
+    assert(read('FantasyGlassUI_Remastered_Extras/FantasyGlassUI_Remastered_Extras.toc'):find('Presentation\\Tour.lua', 1, true))
 end)
 
 test('every step and button is translated in all eight languages, 16.x help line too', function()

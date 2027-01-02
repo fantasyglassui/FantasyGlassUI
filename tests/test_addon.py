@@ -63,7 +63,8 @@ def test_startup_pack_tocs():
 
 # The two load-on-demand folders (the folders plan, rulings 1-6): what their TOCs say, what is in them,
 # and what the main add-on may call in them.
-FOLDER_KEYS = {"planner": "FantasyGlassUI_Planner", "gold": "FantasyGlassUI_Gold"}
+FOLDER_KEYS = {"planner": "FantasyGlassUI_Planner", "gold": "FantasyGlassUI_Gold",
+               "extras": "FantasyGlassUI_Extras"}   # (17.0: the extras that come switched off; part of the core zip)
 
 
 def folders_lua():
@@ -96,6 +97,8 @@ def test_folder_tocs():
                 "## RequiredDeps: FantasyGlassUI", "## Category: User Interface", "## X-License: All Rights Reserved",
                 "## X-Curse-Project-ID: " + PACK_PROJECTS.get(key, "1798626"), "## IconTexture: Interface\\AddOns\\FantasyGlassUI\\Media\\icon.tga",
                 "## OptionalDeps: Questie" if key == "planner" else "## OptionalDeps: Questie, FantasyGlassUI_Planner"]
+        if key == "extras":                # (17.0: it needs nothing but the core)
+            want = want[:-1]
         for w in want:
             assert w in meta, f"{folder}.toc lacks {w!r}"
         names = sorted(l.split(":")[0] for l in meta if not l.startswith("## X-FGUI-Build:"))   # (15.6: the build name, optional)
@@ -118,7 +121,8 @@ def test_folder_titles():
                 titles[key] = m.group(2)
             if m and m.group(1) == "Notes":
                 assert "Leave it enabled." in m.group(2), f"{folder}.toc's Notes"
-    assert titles == {"planner": "|cff33ccffFantasy Glass|r UI - planner", "gold": "|cff33ccffFantasy Glass|r UI - gold"}, titles
+    assert titles == {"planner": "|cff33ccffFantasy Glass|r UI - planner", "gold": "|cff33ccffFantasy Glass|r UI - gold",
+                      "extras": "|cff33ccffFantasy Glass|r UI - extras"}, titles
 
 
 def test_folder_files():
@@ -208,7 +212,8 @@ def test_packaging():
     # Since 15.6 each optional pack is a separate project. Assert the exact
     # archive boundaries instead of the obsolete five-folder bundled layout.
     core = ("FantasyGlassUI", "FantasyGlassUI_Options", "FantasyGlassUI_Locales",
-            "FantasyGlassUI_Remastered", "FantasyGlassUI_Remastered_Options", "FantasyGlassUI_Remastered_Locales")   # (17.0)
+            "FantasyGlassUI_Remastered", "FantasyGlassUI_Remastered_Options", "FantasyGlassUI_Remastered_Locales",   # (17.0)
+            "FantasyGlassUI_Extras", "FantasyGlassUI_Remastered_Extras")   # (17.0: the extras folders, load on demand)
     packs = {key: "FantasyGlassUI_" + key.capitalize() for key in PACK_PROJECTS}
     def section(meta, key):
         m = re.search(r"(?m)^" + re.escape(key) + r":\n((?:[ \t]+[^\n]+\n)+)", meta)

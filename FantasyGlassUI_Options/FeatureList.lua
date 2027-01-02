@@ -1454,6 +1454,11 @@ do
     local instant = ns.ApplyInstant
     function ns:ApplyInstant() instant(self); if ns.ApplySignature16 then pcall(ns.ApplySignature16, ns) end end
 end
+-- (17.0) an extra of the extras folder switched on (the nameplate extras show at once): the folder loads (Folders.lua)
+do
+    local instant = ns.ApplyInstant
+    function ns:ApplyInstant() instant(self); if ns.FolderExtrasCheck then pcall(ns.FolderExtrasCheck) end end
+end
 
 
 -- (16.0, batch C) frames, nameplates and reading a fight (Readable16C.lua, Frames16C.lua, Combat16C.lua)

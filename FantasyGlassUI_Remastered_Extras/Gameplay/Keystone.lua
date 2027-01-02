@@ -1,5 +1,5 @@
-local _,F=...
-if F~=_G.FantasyGlassUI17 then return end
+local F=_G.FantasyGlassUI17
+if type(F)~="table" then return end
 -- (17.0 retail: Mythic+ timer) During a Mythic+ keystone run on retail World of Warcraft, a small panel in the 17.0
 -- design: the dungeon and key level, the time run against the map's time limit (C_ChallengeMode.GetMapUIInfo) with the
 -- +3 (60 %), +2 (80 %) and +1 (the limit) marks and the time left to each, enemy forces (the scenario's weighted

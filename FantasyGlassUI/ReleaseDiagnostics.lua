@@ -12,6 +12,7 @@ local folders = {
     "FantasyGlassUI_Gold",
     "FantasyGlassUI_Analytics",
     "FantasyGlassUI_Workbench",
+    "FantasyGlassUI_Extras",                -- (17.0: the extras that come switched off, load on demand)
 }
 local run, latest, cancel
 local function say(s)

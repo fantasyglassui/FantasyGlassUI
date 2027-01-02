@@ -1,5 +1,5 @@
-local _,F=...
-if F~=_G.FantasyGlassUI17 then return end
+local F=_G.FantasyGlassUI17
+if type(F)~="table" then return end
 -- (17.0 in Fantasy Glass UI: quiet when idle) When nothing is happening, 17.0's HUD rests at restAlpha % and comes
 -- back to full the moment anything does. restFade: Off (default, a new extra) / Frames / Frames and bars.
 --

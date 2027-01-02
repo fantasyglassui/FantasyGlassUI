@@ -25,7 +25,7 @@ local function points(s)
 end
 local files={}
 for _,toc in ipairs({'FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc','FantasyGlassUI_Remastered_Options/FantasyGlassUI_Remastered_Options.toc',
-    'FantasyGlassUI_Remastered_Locales/FantasyGlassUI_Remastered_Locales.toc'}) do
+    'FantasyGlassUI_Remastered_Locales/FantasyGlassUI_Remastered_Locales.toc','FantasyGlassUI_Remastered_Extras/FantasyGlassUI_Remastered_Extras.toc'}) do
     local folder=toc:match('^[^/]+')
     local text=assert(read(toc),toc)
     for line in text:gmatch('[^\r\n]+') do
@@ -33,7 +33,8 @@ for _,toc in ipairs({'FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc','
     end
 end
 for _,f in ipairs({'FantasyGlassUI/Remaster17.lua','FantasyGlassUI/Look17.lua','FantasyGlassUI/Look17Art.lua','FantasyGlassUI/Plates17.lua','FantasyGlassUI_Planner/Provider17.lua',
-    'FantasyGlassUI_Gold/Provider17.lua','FantasyGlassUI_Analytics/Provider17.lua','FantasyGlassUI_Workbench/Provider17.lua'}) do files[#files+1]=f end
+    'FantasyGlassUI_Gold/Provider17.lua','FantasyGlassUI_Analytics/Provider17.lua','FantasyGlassUI_Workbench/Provider17.lua',
+    'FantasyGlassUI_Extras/PlatesPlus.lua'}) do files[#files+1]=f end
 assert(#files>=100,'the 17.0 TOCs list its files: '..#files)
 local bad={}
 for _,f in ipairs(files) do

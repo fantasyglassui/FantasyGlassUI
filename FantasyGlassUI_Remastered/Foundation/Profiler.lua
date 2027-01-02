@@ -220,6 +220,10 @@ function A.cost()
     local out={T("Cost")}
     local list=folders()
     memory(out,list)
+    if F.extras and F.extras.costLines then   -- (17.0 in Fantasy Glass UI: extras on demand) the two extras folders
+        local ok,lines=pcall(F.extras.costLines)
+        if ok and type(lines)=="table" then for _,line in ipairs(lines) do out[#out+1]=line end end
+    end
     cpu(out,list)
     local rows=R.costs()
     if #rows==0 then

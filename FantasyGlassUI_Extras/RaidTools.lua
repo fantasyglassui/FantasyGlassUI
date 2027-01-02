@@ -1,4 +1,5 @@
-local _, ns = ...
+local ns = _G.FantasyGlassUI
+if type(ns) ~= "table" then return end
 
 -- A small pull-down for group leaders: ready check, role check, pull countdown, target markers.
 --
@@ -194,3 +195,4 @@ ns:NewModule("raidTools", function()
 
     ns:RegisterMovable(tab, "raidTools", "Raid tools")
 end)
+ns.FolderFileDone("extras", "RaidTools.lua")

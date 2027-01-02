@@ -67,7 +67,8 @@ NOT_THE_GAMES.update(RETAIL_ONLY)
 LAYERS = {"BACKGROUND", "BORDER", "ARTWORK", "OVERLAY", "HIGHLIGHT"}
 
 FOLDERS = ["FantasyGlassUI", "FantasyGlassUI_Options", "FantasyGlassUI_Locales", "FantasyGlassUI_Planner", "FantasyGlassUI_Gold", "FantasyGlassUI_Analytics", "FantasyGlassUI_Workbench",
-           "FantasyGlassUI_Remastered", "FantasyGlassUI_Remastered_Options", "FantasyGlassUI_Remastered_Locales"]   # (17.0)
+           "FantasyGlassUI_Remastered", "FantasyGlassUI_Remastered_Options", "FantasyGlassUI_Remastered_Locales",   # (17.0)
+           "FantasyGlassUI_Extras", "FantasyGlassUI_Remastered_Extras"]   # (17.0: the extras folders, load on demand)
 files = sorted(f for d in FOLDERS for f in glob.glob(ROOT + d + "/**/*.lua", recursive=True))
 src = {f: open(f, encoding="utf-8").read() for f in files}
 

@@ -1,5 +1,5 @@
-local _,F=...
-if F~=_G.FantasyGlassUI17 then return end
+local F=_G.FantasyGlassUI17
+if type(F)~="table" then return end
 -- (17.0 retail: Edit Mode) With editModeFollow on (Layout, off), retail World of Warcraft's Edit Mode opening opens 17.0's
 -- own placement, the same as /fgui move, so 17.0's frames are dragged while the game's are; Edit Mode closing closes it.
 -- What was placed is applied when Edit Mode's layouts were saved in that session ("EditMode.SavedLayouts"); otherwise

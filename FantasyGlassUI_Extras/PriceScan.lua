@@ -1,4 +1,5 @@
-local _, ns = ...
+local ns = _G.FantasyGlassUI
+if type(ns) ~= "table" then return end
 local Secret = function(v) return ns:IsSecret(v) end
 
 ------------------------------------------------------------------------------------------
@@ -380,3 +381,4 @@ ns:NewModule("auctionScan", function()
         end
     end))
 end)
+ns.FolderFileDone("extras", "PriceScan.lua")

@@ -9,6 +9,7 @@ import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, 'FantasyGlassUI')
 TARGET = os.path.join(ADDON, 'StartupBudget15.lua')
+EXTRAS = os.path.join(ROOT, 'FantasyGlassUI_Extras')
 
 # What makes a feature start at login.
 LOGIN = re.compile(r'PLAYER_ENTERING_WORLD|PLAYER_LOGIN|ADDON_LOADED|VARIABLES_LOADED|Secure|RegisterStateDriver|'
@@ -30,10 +31,11 @@ def body(lines, i, indent):
     return '\n'.join(lines[i:j + 1])
 
 def scan():
-    files = sorted(f for f in os.listdir(ADDON) if f.endswith('.lua') and f != 'StartupBudget15.lua')
+    # (17.0) and the extras folder (FantasyGlassUI_Extras): its features start in the same login loop once it is loaded
+    files = sorted((d, f) for d in (ADDON, EXTRAS) if os.path.isdir(d) for f in os.listdir(d) if f.endswith('.lua') and f != 'StartupBudget15.lua')
     funcs, local_funcs, modules = {}, {}, {}
-    for name in files:
-        lines = open(os.path.join(ADDON, name), encoding='utf-8', errors='replace').read().split('\n')
+    for folder, name in files:
+        lines = open(os.path.join(folder, name), encoding='utf-8', errors='replace').read().split('\n')
         local_funcs[name] = {}
         for i, s in enumerate(lines):
             m = FUNC.match(s)

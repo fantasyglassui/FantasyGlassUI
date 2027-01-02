@@ -623,3 +623,4 @@ local remastered = {
 files["FantasyGlassUI_Remastered"] = remastered
 files["FantasyGlassUI_Remastered_Options"] = remastered
 files["FantasyGlassUI_Remastered_Locales"] = remastered
+files["FantasyGlassUI_Remastered_Extras"] = remastered   -- (17.0: the 17.0 extras, load on demand)

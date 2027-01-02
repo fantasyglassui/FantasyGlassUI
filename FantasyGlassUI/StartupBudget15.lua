@@ -140,6 +140,8 @@ local function StartOne(m)
     end
 end
 
+ns.StartModuleLate = StartOne      -- (17.0) the extras folder loaded after a fight at login starts its features this way (Folders.lua)
+
 -- Start the queue, one feature a frame; a fight pauses it until the fight is over.
 local running, entered, ticket, retryFrame = false, false, nil, nil
 local function InFight()

@@ -13,6 +13,7 @@
 Bootstrap\Start.lua
 Client\Capabilities.lua
 Foundation\Runtime.lua
+Foundation\Extras.lua
 Configuration\Settings.lua
 Foundation\Storage.lua
 Configuration\Presets.lua
@@ -46,10 +47,8 @@ Gameplay\PointLog.lua
 Gameplay\Encounter.lua
 Gameplay\Vitality.lua
 Gameplay\Group.lua
-Gameplay\Resting.lua
 Gameplay\Units.lua
 Gameplay\Opponents.lua
-Gameplay\BossAuras.lua
 Gameplay\Raid.lua
 Gameplay\Trial.lua
 Gameplay\Journal.lua
@@ -59,9 +58,6 @@ Gameplay\Signals.lua
 Gameplay\QuestWatch.lua
 Gameplay\Field.lua
 Gameplay\Inspect.lua
-Gameplay\Keystone.lua
 Integration\Windows.lua
-Integration\EditMode.lua
 Recovery\Comfort.lua
-Presentation\Tour.lua
 Bootstrap\Launch.lua

@@ -1,0 +1,17 @@
+## Interface: 16001, 120107
+## Author: DustyMouse
+## Version: 16.2.1
+## Category: User Interface
+## X-License: All Rights Reserved
+## Title: Fantasy Glass UI 17.0 - Extras
+## Notes: Optional 17.0 extras that come switched off: the Mythic+ timer, Follow Edit Mode, quiet when idle, boss and arena debuffs, and the "What changed" tour. Loaded by itself when one is switched on. Leave it enabled.
+## RequiredDeps: FantasyGlassUI_Remastered
+## LoadOnDemand: 1
+## IconTexture: Interface\AddOns\FantasyGlassUI\Media\icon.tga
+
+Gameplay\Resting.lua
+Gameplay\BossAuras.lua
+Gameplay\Keystone.lua
+Integration\EditMode.lua
+Presentation\Tour.lua
+Ready.lua

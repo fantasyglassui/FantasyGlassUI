@@ -1,5 +1,5 @@
-local _,F=...
-if F~=_G.FantasyGlassUI17 then return end
+local F=_G.FantasyGlassUI17
+if type(F)~="table" then return end
 -- (17.0 in Fantasy Glass UI: boss debuffs) Under each of 17.0's boss frames (Gameplay/Opponents.lua), a row of small
 -- icons for the debuffs on that boss: the player's own (bossAuras Mine) or the whole group's (Group), so a raider can
 -- watch dots, armor and damage debuffs on every boss at once. arenaAuras does the same on the arena frames;

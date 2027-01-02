@@ -16,7 +16,7 @@ esac
 
 version=$(grep -m1 '^## Version:' "$dir/FantasyGlassUI/FantasyGlassUI.toc" | sed 's/^## Version: *//' | tr -d '\r')
 if ! echo "$version" | grep -Eq "$rule"; then echo "not a $kind version: $version"; exit 1; fi
-for f in FantasyGlassUI_Options/FantasyGlassUI_Options.toc FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc FantasyGlassUI_Remastered_Options/FantasyGlassUI_Remastered_Options.toc FantasyGlassUI_Remastered_Locales/FantasyGlassUI_Remastered_Locales.toc FantasyGlassUI_Locales/FantasyGlassUI_Locales.toc FantasyGlassUI_Planner/FantasyGlassUI_Planner.toc FantasyGlassUI_Gold/FantasyGlassUI_Gold.toc FantasyGlassUI_Analytics/FantasyGlassUI_Analytics.toc FantasyGlassUI_Workbench/FantasyGlassUI_Workbench.toc; do
+for f in FantasyGlassUI_Options/FantasyGlassUI_Options.toc FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc FantasyGlassUI_Remastered_Options/FantasyGlassUI_Remastered_Options.toc FantasyGlassUI_Remastered_Locales/FantasyGlassUI_Remastered_Locales.toc FantasyGlassUI_Remastered_Extras/FantasyGlassUI_Remastered_Extras.toc FantasyGlassUI_Extras/FantasyGlassUI_Extras.toc FantasyGlassUI_Locales/FantasyGlassUI_Locales.toc FantasyGlassUI_Planner/FantasyGlassUI_Planner.toc FantasyGlassUI_Gold/FantasyGlassUI_Gold.toc FantasyGlassUI_Analytics/FantasyGlassUI_Analytics.toc FantasyGlassUI_Workbench/FantasyGlassUI_Workbench.toc; do
   tr -d '\r' < "$dir/$f" | grep -qxF "## Version: $version" || { echo "$f does not say $version"; exit 1; }
 done
 tr -d '\r' < "$dir/FantasyGlassUI/Core.lua" | grep -qxF "ns.version = \"$version\"" || { echo "Core.lua does not say $version"; exit 1; }   # (the whole line)

@@ -2,7 +2,7 @@
 local n=0
 local function test(name,fn) fn();n=n+1;print('PASS DEV07: '..name) end
 local function read(path)local f=assert(io.open(path,'rb'));local s=f:read('*a');f:close();return s end
-local function loadmod(name,ns)return assert(loadfile('FantasyGlassUI/'..name..'.lua'))('FantasyGlassUI',ns) end
+local function loadmod(name,ns)_G.FantasyGlassUI=ns;ns.FolderFileDone=ns.FolderFileDone or function()end;return assert(loadfile('FantasyGlassUI/'..name..'.lua'))('FantasyGlassUI',ns) end   -- (17.0: a file of the extras folder reads the core's global)
 strlower=string.lower;format=string.format
 local function fixture()
  local ns={db={},root={},IsSecret=function()return false end,Tr=function(_,s)return s end,Print=function(self,s)self.msg=s end}

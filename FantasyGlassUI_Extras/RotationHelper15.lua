@@ -1,4 +1,5 @@
-local _, ns = ...
+local ns = _G.FantasyGlassUI
+if type(ns) ~= "table" then return end
 local Secret = function(v) return ns:IsSecret(v) end
 
 ------------------------------------------------------------------------------------------
@@ -423,3 +424,4 @@ function ns:RotationCommand(text)
     end
     return ns:ShowRotationEditor()
 end
+ns.FolderFileDone("extras", "RotationHelper15.lua")

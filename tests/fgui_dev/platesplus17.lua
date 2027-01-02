@@ -122,7 +122,9 @@ local function Load(db)
     function ns:OnTheme() end
     ns.Remastered17 = function() return F17 end
     ns.Follow17On = function() return F17 ~= nil end
-    assert(loadfile('FantasyGlassUI/PlatesPlus.lua'))('FantasyGlassUI', ns)
+    _G.FantasyGlassUI = ns                                   -- (17.0: the extras folder's files read the core's global)
+    ns.FolderFileDone = ns.FolderFileDone or function() end
+    assert(loadfile('FantasyGlassUI_Extras/PlatesPlus.lua'))('FantasyGlassUI_Extras', {})
     return ns
 end
 local function Extra(unit)
@@ -313,9 +315,11 @@ test('wired: Nameplates.lua calls this file, options list the four switches, the
                             'ns.PlateKickTick16' }) do
         assert(np:find(want, 1, true), 'Nameplates.lua: ' .. want)
     end
+    -- (17.0: extras on demand) Nameplates.lua is the core's; this file is in the extras folder, which loads after the core
     local toc = io.open('FantasyGlassUI/FantasyGlassUI.toc'):read('*a')
-    local a, b = toc:find('\nNameplates.lua', 1, true), toc:find('\nPlatesPlus.lua', 1, true)
-    assert(a and b and b > a, 'toc order')
+    local ex = io.open('FantasyGlassUI_Extras/FantasyGlassUI_Extras.toc'):read('*a')
+    assert(toc:find('\nNameplates.lua', 1, true) and not toc:find('\nPlatesPlus.lua', 1, true), 'core toc')
+    assert(ex:find('\nPlatesPlus.lua', 1, true) and ex:find('## RequiredDeps: FantasyGlassUI', 1, true), 'extras toc')
     local fl = io.open('FantasyGlassUI_Options/FeatureList.lua'):read('*a')
     local cat = io.open('FantasyGlassUI_Options/Categories.lua'):read('*a')
     for _, k in ipairs({ 'plateThreat16', 'plateCastTarget16', 'plateImportant16', 'plateInterrupt16' }) do

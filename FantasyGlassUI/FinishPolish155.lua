@@ -134,6 +134,7 @@ end
 -- Does switching it show only after a /reload? (a feature with its own start, not one that changes at once)
 function ns.ExtraNeedsReload155(key)
     if ns.featureInstant and ns.featureInstant[key] then return false end
+    if ns.EXTRAS16_MODULES and ns.EXTRAS16_MODULES[key] then return true end   -- (17.0) its start is in the extras folder (Folders.lua)
     for _, m in ipairs(ns.modules or {}) do if m.key == key then return true end end
     return false
 end

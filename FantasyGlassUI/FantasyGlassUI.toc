@@ -106,7 +106,6 @@ Auras.lua
 XPBar.lua
 ChatExtras.lua
 ChatBubbles.lua
-RaidTools.lua
 Toasts.lua
 SpeechNotes.lua
 BubbleNotesExtra.lua
@@ -144,7 +143,6 @@ ThemeFinder.lua
 WindowChrome.lua
 Economy.lua
 Prices.lua
-PriceScan.lua
 SellHints.lua
 GoldRecorders.lua
 ProfLevelRecords.lua
@@ -185,10 +183,8 @@ PvPSecG155.lua
 Upgrades.lua
 AltSetup.lua
 Raid.lua
-CombatCues15.lua
 CombatReview15.lua
 RotationData15.lua
-RotationHelper15.lua
 Safety.lua
 Data.lua
 Auction.lua
@@ -204,10 +200,8 @@ Goals14Gear.lua
 Goals14Lockouts.lua
 Endgame15Prep.lua
 Endgame15Runs.lua
-Endgame155Runs.lua
 Endgame155Raid.lua
 Goals14Class.lua
-CombatSecF155.lua
 Belongings15.lua
 CollectPlanner.lua
 ProfTrade15.lua
@@ -275,4 +269,3 @@ Layout16.lua
 Look17.lua
 Look17Art.lua
 Plates17.lua
-PlatesPlus.lua

@@ -161,7 +161,7 @@ A whole category of its own, and a [page on the website](https://fantasyglassui.
 
 ## Getting started
 
-1. **Install** with the CurseForge app, or put the zip's **three folders** side by side in `Interface/AddOns`. Each optional pack is one more folder.
+1. **Install** with the CurseForge app, or put the zip's **eight folders** side by side in `Interface/AddOns`. Each optional pack is one more folder.
 2. **Log in:** the setup opens by itself. Choose your role, your look and your layout.
 3. **Make it yours:** `/fgui` opens the settings, `/fgui move` arranges your panels, and **Tools > Commands** lists every command. `/fgui new` shows what changed.
 

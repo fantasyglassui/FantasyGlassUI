@@ -1,5 +1,5 @@
-local _,F=...
-if F~=_G.FantasyGlassUI17 then return end
+local F=_G.FantasyGlassUI17
+if type(F)~="table" then return end
 -- (17.0 in Fantasy Glass UI: the "What changed" tour) A short guided tour the first time a player who used 16.2 opens
 -- 17.0: six small cards (Back / Next / Skip tour, step dots drawn with textures), the studio step pointing at the
 -- minimap button. Who sees it: a character with a 16.2 profile (F.legacy.offer) while the account has not finished or

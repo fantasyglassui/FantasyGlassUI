@@ -4,7 +4,7 @@ Five minutes from install to a screen that feels like yours.
 
 ## 1. Install
 
-Install the **three Core folders**: `FantasyGlassUI`, `FantasyGlassUI_Options` and `FantasyGlassUI_Locales` side by side in `World of Warcraft/_forever_/Interface/AddOns/`. Back up old addon folders and SavedVariables before updating. Each .toc belongs directly inside its folder.
+Install the **eight Core folders**: `FantasyGlassUI`, `FantasyGlassUI_Options`, `FantasyGlassUI_Locales`, `FantasyGlassUI_Extras`, `FantasyGlassUI_Remastered`, `FantasyGlassUI_Remastered_Options`, `FantasyGlassUI_Remastered_Locales` and `FantasyGlassUI_Remastered_Extras` side by side in `World of Warcraft/_forever_/Interface/AddOns/`. Back up old addon folders and SavedVariables before updating. Each .toc belongs directly inside its folder.
 
 The optional packs are separate: Planner (written campaigns and route tools), Gold (economy workflows), Analytics (historical fight and economy reports), and Workbench (advanced tools). Install only what you want. Analytics must be enabled before logging in to record history. The live damage and threat meters are always part of Core.
 

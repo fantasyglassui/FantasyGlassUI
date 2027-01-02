@@ -199,6 +199,7 @@ function O.NoteChange(quiet)
     end
     while #watch.stack > 40 do table.remove(watch.stack, 1) end
     if O.DrawUndo then O.DrawUndo() end
+    if ns.FolderExtrasCheck then pcall(ns.FolderExtrasCheck, true) end   -- (17.0) an extra of the extras folder switched on: it loads (Folders.lua)
 end
 function O.Undo()
     O.NoteChange()

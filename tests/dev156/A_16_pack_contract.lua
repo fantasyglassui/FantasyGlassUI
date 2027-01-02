@@ -28,7 +28,7 @@ local function defines(text, into)
   return into
 end
 local core = {}
-for _, folder in ipairs({ 'FantasyGlassUI', 'FantasyGlassUI_Options' }) do
+for _, folder in ipairs({ 'FantasyGlassUI', 'FantasyGlassUI_Options', 'FantasyGlassUI_Extras' }) do   -- (17.0: the extras folder, loaded when one is on)
   for _, path in ipairs(tocFiles(folder)) do defines(code(read(path)), core) end
 end
 -- the stand-ins (Core.lua's options stubs, Folders.lua's folder stubs): made in a loop over quoted names

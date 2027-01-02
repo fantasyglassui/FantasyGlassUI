@@ -1,4 +1,5 @@
-local _, ns = ...
+local ns = _G.FantasyGlassUI
+if type(ns) ~= "table" then return end
 ------------------------------------------------------------------------------------------
 -- (17.0 in Fantasy Glass UI: nameplate extras) Four switches for 16.x's nameplates (Nameplates.lua), each off as it
 -- comes, the same while following the 17.0 design (Plates17.lua dresses the same bars):
@@ -346,3 +347,4 @@ if CreateFrame then
         end
     end)
 end
+ns.FolderFileDone("extras", "PlatesPlus.lua")

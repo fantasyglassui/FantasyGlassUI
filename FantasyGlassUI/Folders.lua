@@ -95,6 +95,13 @@ ns.FOLDERS = {
         broken = "Ways to make gold could not start: /fgui check lists why.",
         disabled = "The gold folder is switched off: tick \"Fantasy Glass UI - gold\" in the AddOns list, then try again.",
         missing = "Ways to make gold could not be opened (%s). It is in a folder, FantasyGlassUI_Gold, which must sit beside FantasyGlassUI in Interface/AddOns and be enabled." },
+    -- (17.0 in Fantasy Glass UI: extras on demand) the extras that come switched off (ns.EXTRAS16_KEYS, below)
+    extras = { addon = "FantasyGlassUI_Extras", files = {
+        "RaidTools.lua", "PriceScan.lua", "CombatCues15.lua", "RotationHelper15.lua", "Endgame155Runs.lua", "CombatSecF155.lua", "PlatesPlus.lua",
+    },
+        broken = "An extra could not start: /fgui check lists why.",
+        disabled = "The extras folder is switched off: tick \"Fantasy Glass UI - extras\" in the AddOns list, then try again.",
+        missing = "This extra could not be loaded (%s). It is in a folder, FantasyGlassUI_Extras, which must sit beside FantasyGlassUI in Interface/AddOns and be enabled." },
 }
 ns.folderReady, ns.folderBroken = {}, {}
 
@@ -214,6 +221,8 @@ function ns:LoadGold(quiet) return ns:LoadFolder("gold", quiet) end
 local FOLDER_STUBS = {
     planner = { "PlannerStart", "PlannerOpen", "PlannerCatchUp" },
     gold = { "GoldOpen" },
+    extras = { "AssignCommand", "FinisherCommand", "RangeSpellCommand", "RotationCommand", "CastWatchCommand", "ShowClassGuide",
+        "ShowDeathExport", "TalentPlanCommand", "PlayGroupLowSound", "DungeonReadyCommand155", "LootHistoryCommand155", "RunCardCommand155" },
 }
 ns.folderStubs = {}
 for key, names in pairs(FOLDER_STUBS) do
@@ -353,5 +362,81 @@ do
     else                                                        -- (Companion.lua loads after this file: it takes them as it loads)
         ns.toolExtrasWaiting = ns.toolExtrasWaiting or {}
         for _, e in ipairs(entries) do ns.toolExtrasWaiting[#ns.toolExtrasWaiting + 1] = e end
+    end
+end
+
+------------------------------------------------------------------------------------------
+-- (17.0 in Fantasy Glass UI: extras on demand) The extras that come switched off live in the load-on-demand folder
+-- FantasyGlassUI_Extras (ns.FOLDERS.extras): until one of them is on they cost no memory and no login time.
+--   * At login (Core.lua, right before the features start): a switch of the folder already on loads it, so its features
+--     start in the same loop as before. In a fight (a /reload in one) it waits for the fight's end, then loads and starts
+--     the ones that are on (ns.StartModuleLate, StartupBudget15.lua).
+--   * Switched on later (the options window, a preset, an instant switch, 17.0's interrupt mark): the folder loads at
+--     once (in a fight: after it). Its features start at the next /reload, as every 16.x switch says; the nameplate
+--     extras (PlatesPlus.lua) read their switches live and show at once.
+--   * Switched off again, the folder stays loaded (the game cannot unload an add-on) and the feature stops as before.
+-- The folder's commands (FOLDER_STUBS.extras above) load it first, out of a fight.
+------------------------------------------------------------------------------------------
+ns.EXTRAS16_KEYS = {
+    plateThreat16 = true, plateCastTarget16 = true, plateImportant16 = true, plateInterrupt16 = true,   -- PlatesPlus.lua
+    auctionScan = true,                                                                                -- PriceScan.lua
+    raidTools = true,                                                                                  -- RaidTools.lua
+    procAlerts = true, powerTicks = true, comboPlanner = true, rangeDot = true, healAssign = true,      -- CombatCues15.lua
+    rotationHelper = true,                                                                             -- RotationHelper15.lua
+    castWatch = true, myAggroRim = true, groupLowSound = true, leaveTownCheck = true,                   -- CombatSecF155.lua
+    runLog = true, bossNotes = true,                                                                   -- Endgame155Runs.lua
+}
+-- The features whose start is in the folder: switching one shows after a /reload (FinishPolish155.lua).
+ns.EXTRAS16_MODULES = {
+    auctionScan = true, raidTools = true, procAlerts = true, powerTicks = true, comboPlanner = true, rangeDot = true, healAssign = true,
+    rotationHelper = true, castWatch = true, myAggroRim = true, groupLowSound = true, leaveTownCheck = true, runLog = true, bossNotes = true,
+}
+-- Is the folder needed? Its switches, the analytics pack's fight details (what you forgot to press reads the rotation
+-- lists and the spellbook reader of RotationHelper15.lua and CombatSecF155.lua), and 17.0's interrupt mark (shown on
+-- 16.x's nameplates by PlatesPlus.lua).
+function ns.FolderExtrasWanted(db)
+    if type(db) ~= "table" then return false end
+    for key in pairs(ns.EXTRAS16_KEYS) do
+        if db[key] == true then return true end
+    end
+    if ns.reforgedAnalyticsReady == true and db.fightDetails == true then return true end
+    local F = rawget(_G, "FantasyGlassUI17")
+    local v = type(F) == "table" and F.current
+    if type(v) == "table" and v.interruptMark == true then return true end
+    return false
+end
+-- After a fight that held up the login load: load, then start what is on (as the login loop would have).
+local function ExtrasAfterFight()
+    if ns.folderReady.extras or not ns.FolderExtrasWanted(ns.db) then return end
+    local before = #(ns.modules or {})
+    if not ns:LoadFolder("extras", true) then return end
+    if type(ns.StartModuleLate) ~= "function" then return end
+    for i = before + 1, #ns.modules do
+        local m = ns.modules[i]
+        if type(m) == "table" and ns.db[m.key] then pcall(ns.StartModuleLate, m) end
+    end
+end
+-- Core.lua's login, right before its start loop.
+function ns:FolderExtrasLogin()
+    if ns.folderReady.extras or not ns.FolderExtrasWanted(ns.db) then return end
+    if ns:CanColdLoadAddon() then
+        ns:LoadFolder("extras", true)
+    elseif ns.AfterFight then
+        ns:AfterFight("Extras", ExtrasAfterFight, true)
+    end
+end
+-- A switch changed (Config.lua's O.NoteChange, the instant switches, 17.0's reconcile): load the folder when one of its
+-- switches is on now. Before the login: nothing (the login load does it). `loud`: the player's own change in the options
+-- window: a folder that is missing or switched off in the AddOns list is said (at most every 10 s); otherwise quiet.
+function ns.FolderExtrasCheck(loud)
+    if ns.folderReady.extras or ns.folderBroken.extras or not ns.FolderExtrasWanted(ns.db) then return end
+    if type(IsLoggedIn) == "function" then
+        local ok, v = pcall(IsLoggedIn)
+        if not (ok and ns.Yes(v)) then return end
+    end
+    if ns:CanColdLoadAddon() then
+        ns:LoadFolder("extras", not loud)
+    elseif ns.AfterFight then
+        ns:AfterFight("Extras", ns.FolderExtrasCheck, true)
     end
 end

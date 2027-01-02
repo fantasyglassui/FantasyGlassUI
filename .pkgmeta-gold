@@ -21,6 +21,8 @@ ignore:
   - FantasyGlassUI_Remastered
   - FantasyGlassUI_Remastered_Options
   - FantasyGlassUI_Remastered_Locales
+  - FantasyGlassUI_Remastered_Extras
+  - FantasyGlassUI_Extras
   - FantasyGlassUI
   - FantasyGlassUI_Options
   - FantasyGlassUI_Locales

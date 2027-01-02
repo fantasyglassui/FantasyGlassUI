@@ -1,4 +1,5 @@
-local _, ns = ...
+local ns = _G.FantasyGlassUI
+if type(ns) ~= "table" then return end
 local Secret = function(v) return ns:IsSecret(v) end
 
 ------------------------------------------------------------------------------------------
@@ -513,3 +514,4 @@ ns:NewModule("bossNotes", function()
         ns:PrintRaw(ns:AccentHex() .. name .. ":|r " .. tostring(e.text):gsub("|", "||"))
     end))
 end)
+ns.FolderFileDone("extras", "Endgame155Runs.lua")

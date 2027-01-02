@@ -15,7 +15,7 @@ local function test(name, fn) fn(); passed = passed + 1; print('PASS art17: ' ..
 
 local FOLDERS = 'FantasyGlassUI FantasyGlassUI_Options FantasyGlassUI_Locales FantasyGlassUI_Remastered '
     .. 'FantasyGlassUI_Remastered_Options FantasyGlassUI_Remastered_Locales FantasyGlassUI_Planner FantasyGlassUI_Gold '
-    .. 'FantasyGlassUI_Analytics FantasyGlassUI_Workbench'
+    .. 'FantasyGlassUI_Analytics FantasyGlassUI_Workbench FantasyGlassUI_Extras FantasyGlassUI_Remastered_Extras'
 
 -- Every file of the add-on folders: `find` (Lua CLI), or Python's os.walk where io.popen is missing (run.py's Lupa).
 local function allFiles()

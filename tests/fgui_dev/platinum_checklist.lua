@@ -23,7 +23,7 @@ format=string.format;time=function()return 86400 end;GetTime=function()return 1 
 local function nsnew()
  return {root={},db={},api={},errors={},MEDIA='',NewModule=noop,OnTheme=noop,OnFrameStyle=noop,OnAurasBack=noop,OnPreview=noop,After=noop,Every=noop,Guard=function(_,_,f)return f end,PrintRaw=noop,Print=noop,Tr=function(_,s)return s end,Trim=function(s)return (s:gsub('^%s+',''):gsub('%s+$',''))end}
 end
-local function loadmod(ns,n) assert(loadfile('FantasyGlassUI/'..n..'.lua'))('FantasyGlassUI',ns)end
+local function loadmod(ns,n) _G.FantasyGlassUI=ns ns.FolderFileDone=ns.FolderFileDone or function()end assert(loadfile('FantasyGlassUI/'..n..'.lua'))('FantasyGlassUI',ns)end   -- (17.0: an extras folder file reads the global)
 local ns=nsnew();loadmod(ns,'ClientValues');loadmod(ns,'API')
 local w={CreateTexture=noop,GetRegions=noop,IsForbidden=function()return false end}
 local calls=0;ns.StarcutWindow=function()calls=calls+1 end

@@ -12,7 +12,8 @@ OPT = '../FantasyGlassUI_Options/'
 # The pack folders: prefix in `sources`, folder, add-on name. The planner and the gold advisor load on demand;
 # (15.6) the optional Analytics and Workbench packs load at startup, right after the core (STARTUP_PACKS in the harness).
 FOLDERS = [('planner/', '../FantasyGlassUI_Planner/', 'FantasyGlassUI_Planner'), ('gold/', '../FantasyGlassUI_Gold/', 'FantasyGlassUI_Gold'),
-           ('analytics/', '../FantasyGlassUI_Analytics/', 'FantasyGlassUI_Analytics'), ('workbench/', '../FantasyGlassUI_Workbench/', 'FantasyGlassUI_Workbench')]
+           ('analytics/', '../FantasyGlassUI_Analytics/', 'FantasyGlassUI_Analytics'), ('workbench/', '../FantasyGlassUI_Workbench/', 'FantasyGlassUI_Workbench'),
+           ('extras/', '../FantasyGlassUI_Extras/', 'FantasyGlassUI_Extras')]   # (17.0: the extras that come switched off, load on demand)
 folder_lua = sum((sorted(glob.glob(d + '*.lua')) for _, d, _ in FOLDERS), [])
 # (17.0) The 17.0 build, brought in whole: prefix in `sources`, folder, add-on name. The Remastered core loads at
 # startup after the core (the packs that list it in OptionalDeps, Analytics and Workbench, after it); its studio and
@@ -20,7 +21,8 @@ folder_lua = sum((sorted(glob.glob(d + '*.lua')) for _, d, _ in FOLDERS), [])
 # tests/test_addon.py reads a blocked line's file as [A-Za-z_/]+.lua.)
 R17 = [('remastered/', '../FantasyGlassUI_Remastered/', 'FantasyGlassUI_Remastered'),
        ('remastered_options/', '../FantasyGlassUI_Remastered_Options/', 'FantasyGlassUI_Remastered_Options'),
-       ('remastered_locales/', '../FantasyGlassUI_Remastered_Locales/', 'FantasyGlassUI_Remastered_Locales')]
+       ('remastered_locales/', '../FantasyGlassUI_Remastered_Locales/', 'FantasyGlassUI_Remastered_Locales'),
+       ('remastered_extras/', '../FantasyGlassUI_Remastered_Extras/', 'FantasyGlassUI_Remastered_Extras')]   # (17.0: its extras, load on demand)
 def _toc_files(path):
     return [l.strip().replace('\\', '/') for l in open(path, encoding='utf-8') if l.strip().endswith('.lua') and not l.startswith('#')]
 def _toc_field(path, field):
@@ -1097,6 +1099,9 @@ end
 -- has them on, as a player who turned them on would; the tests of how the add-on comes read ns.defaults instead.
 FEATURES_156_OFF = { "loginBriefing", "weeklyRecap", "lifetimeStats", "milestones", "gearCheck", "runLog", "runSummary15", "farming", "goldAuctionPanel", "goldLedger", "bossNotes", "bossGuide", "auctionHelper", "minimapPlanner", "minimapGold", "raidTools", "wipeReview", "fightLog", "questGuide", "followLeaderRoute", "tradeLog", "auctionMemory", "auctionScan", "sellHints", "otherAddonPrices", "goldPriceChart", "goldScanRemind", "goldBuybackWarn", "goldLogoutLine", "goldActivity", "profCooldowns", "goalsPanel", "reagentWatch" }
 for _, k in ipairs(FEATURES_156_OFF) do ns.db[k] = true end
+-- (17.0) The extras that come switched off are in a load-on-demand folder (FantasyGlassUI_Extras, Folders.lua): this
+-- player has some of them on (above), so the game loads it at login, before the features start.
+if folderFiles.FantasyGlassUI_Extras then LoadFolderFiles("FantasyGlassUI_Extras") end
 local timers = {}                            -- (C_Timer.After's queue; the game's timers from here on: see env.C_Timer below)
 -- (17.0) With 17.0 the login is the game's, and in the game C_Timer is there at login: what the features schedule
 -- then (16.x's look following 17.0's design, Look17.lua, starts so) runs when the loading screen ends, below.
