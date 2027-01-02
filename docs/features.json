@@ -4260,6 +4260,11 @@
    "new": true
   },
   {
+   "cmd": "/fgui selftest cost",
+   "desc": "memory per add-on folder, CPU where the game offers it, and the heaviest 17.0 features, measured while you play",
+   "new": true
+  },
+  {
    "cmd": "/fgui report",
    "desc": "everything needed to report a problem, ready to copy (the Report a problem button in /fgui does the same)"
   },
