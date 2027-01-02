@@ -57,6 +57,7 @@ test('FantasyGlassUI.toc: every saved variable kept, 16.x files first, then 17.0
     assert(files[first17]=='Remastered\\Bootstrap\\Start.lua','17.0 starts with Start.lua')
     assert(files[#files]=='Remastered\\Bootstrap\\Launch.lua','and ends with Launch.lua')
     local count=0 for i=first17,#files do count=count+1 end
+    for _,f in ipairs(files) do if f=='Remastered\\Gameplay\\GroupCooldowns.lua' then count=count-1 end end   -- (17.0 in Fantasy Glass UI: group cooldowns) one new file, counted apart
     assert(count==55,'all 55 of 17.0\'s core files: '..count)
     -- 16.x's own glue comes before 17.0, as when 17.0 was a folder that loaded after the core
     local at={} for i,f in ipairs(files) do at[f]=i end

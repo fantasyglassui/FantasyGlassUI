@@ -2397,6 +2397,22 @@ local statusTerms={
     {"Assistant","Assistent","Assistant","Asistente","Assistente","Assistente","Помощник","부공격대장","助理"},
 }
 -- (end member status)
+-- (17.0 in Fantasy Glass UI: group cooldowns; same columns as beta4Terms) the battle res and lust panel
+local brezTerms={
+    {"Group cooldowns","Gruppenabklingzeiten","Temps de recharge du groupe","Reutilizaciones del grupo","Ricariche del gruppo","Recargas do grupo","Восстановление группы","파티 재사용 대기시간","团队冷却"},
+    {"Dungeons and raids","Dungeons und Schlachtzüge","Donjons et raids","Mazmorras y bandas","Spedizioni e incursioni","Masmorras e raides","Подземелья и рейды","던전과 공격대","地下城和团队副本"},
+    {"Always in a group","Immer in einer Gruppe","Toujours en groupe","Siempre en grupo","Sempre in gruppo","Sempre em grupo","Всегда в группе","파티 중 항상","组队时始终"},
+    {"Group cooldowns X","Gruppenabklingzeiten X","Temps de recharge du groupe X","Reutilizaciones del grupo X","Ricariche del gruppo X","Recargas do grupo X","Восстановление группы X","파티 재사용 대기시간 X","团队冷却 X"},
+    {"Group cooldowns Y","Gruppenabklingzeiten Y","Temps de recharge du groupe Y","Reutilizaciones del grupo Y","Ricariche del gruppo Y","Recargas do grupo Y","Восстановление группы Y","파티 재사용 대기시간 Y","团队冷却 Y"},
+    {"Battle res","Kampfwiederbelebung","Rez en combat","Resurrección en combate","Resurrezione in combattimento","Ressurreição em combate","Боевое воскрешение","전투 부활","战复"},
+    {"next","nächste","prochaine","siguiente","prossima","próxima","след.","다음","下次"},
+    {"Bloodlust / Heroism","Kampfrausch / Heldentum","Furie sanguinaire / Héroïsme","Ansia de sangre / Heroísmo","Brama di sangue / Eroismo","Sede de Sangue / Heroísmo","Жажда крови / Героизм","피의 욕망 / 영웅심","嗜血 / 英勇"},
+    {"Ready","Bereit","Prêt","Listo","Pronto","Pronto","Готово","준비됨","就绪"},
+    {"Running","Aktiv","En cours","Activo","Attivo","Ativo","Действует","진행 중","生效中"},
+    {"Sated","Gesättigt","Rassasié","Saciado","Sazio","Saciado","Пресыщение","만족함","心满意足"},
+    {"WoW: Forever: lust only, no shared battle res","WoW: Forever: nur Kampfrausch, kein gemeinsamer Wiederbelebungsvorrat","WoW: Forever : Furie seulement, pas de réserve de rez partagée","WoW: Forever: solo ansia, sin reserva de resurrecciones compartida","WoW: Forever: solo brama, nessuna riserva condivisa di resurrezioni","WoW: Forever: só sede, sem reserva compartilhada de ressurreições","WoW: Forever: только жажда крови, без общего запаса воскрешений","WoW: Forever: 피의 욕망만, 공유 전투 부활 없음","WoW: Forever：仅嗜血，无共享战复"},
+}
+-- (end group cooldowns)
 local locales={}
 for code,list in pairs(words) do
     local t={}
@@ -2454,6 +2470,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(previewTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: previews show you)
     for _,row in ipairs(speedTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: speed)
     for _,row in ipairs(statusTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: member status)
+    for _,row in ipairs(brezTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: group cooldowns)
     locales[code]=t
 end
 -- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).

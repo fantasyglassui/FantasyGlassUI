@@ -51,6 +51,9 @@ join("Studio","Information","barMotion damageTrail")
 join("Studio","Appearance","previewSelf")
 -- (17.0 in Fantasy Glass UI: member status) with the other party and raid settings
 join("Layout","Party and raid","groupStatus")
+-- (17.0 in Fantasy Glass UI: group cooldowns) with the other group activity; its Move offsets with the placement
+join("Field","Activity","groupCooldowns")
+join("Layout","Placement","groupCdDX groupCdDY")
 
 function M.count(v)
     if v.font>=175 or v.menuDensity=="Roomy" then return 4 end
