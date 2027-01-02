@@ -113,7 +113,7 @@ local cards={}
 F.units={cards={},card=function(parent) local c=CreateFrame('Frame',nil,parent) cards[#cards+1]=c return c end,
     format=function() end,draw=function(c,d) c.drawn=d end}
 F.encounter={additional={},slots={}}
-for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Configuration/Presets.lua','Presentation/Controls.lua','Presentation/Layout.lua',
+for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Configuration/Presets.lua','Presentation/Type.lua','Presentation/Controls.lua','Presentation/Layout.lua',
     'Presentation/Docking.lua','Gameplay/Opponents.lua','Gameplay/Keystone.lua'}) do
     assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
 end

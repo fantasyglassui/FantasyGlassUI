@@ -24,9 +24,10 @@ function U.rect(p,x,y,w,h,c,layer)
     U.paint(t,c)
     return t
 end
-function U.font(fs,n)
-    local base=GameFontNormal and GameFontNormal:GetFont() or STANDARD_TEXT_FONT
-    if base then fs:SetFont(base,n,"") end
+-- (17.0 in Fantasy Glass UI: one type system) n: a step of F.type (Presentation/Type.lua), in its own face, or a
+-- pixel size in the words face. s: the style to draw with (F.current when nil).
+function U.font(fs,n,s)
+    F.type.set(fs,n or "label",s)
 end
 function U.label(p,x,y,w,h,s,n,c,align)
     local a=p:CreateFontString(nil,"OVERLAY","GameFontHighlight")
@@ -35,8 +36,8 @@ function U.label(p,x,y,w,h,s,n,c,align)
     a:SetSize(w,h)
     a:SetJustifyH(align or "LEFT")
     a:SetJustifyV("MIDDLE")
-    U.font(a,n or 14)
-    if p.headings and n and n>=19 then p.headings[#p.headings+1]={a,n} end
+    U.font(a,n or "label")
+    if p.headings and n and (type(n)=="number" and n>=19 or F.type.kind(n)=="heading") then p.headings[#p.headings+1]={a,n} end
     a:SetTextColor(unpack(c or {1,1,1}))
     a:SetText(s or "")
     return a
@@ -149,7 +150,7 @@ function U.button(p,x,y,w,h,label,fn)
     local b=U.box(p,x,y,w,h,"Button")
     if p.crestTitle and y and y<=25 and h>=30 and h<=52 then b.uiKind="section" end
     b.surface=U.rect(b,0,0,w,h,{.09,.17,.25})
-    b.caption=U.label(b,4,0,w-8,h,label,14,nil,"CENTER")
+    b.caption=U.label(b,4,0,w-8,h,label,"label",nil,"CENTER")
     b.stripe=U.rect(b,0,h-2,w,2,{.46,.85,1},"ARTWORK")
     b.stripe:Hide()
     local panel=p.panel or p

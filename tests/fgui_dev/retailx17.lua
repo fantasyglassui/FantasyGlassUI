@@ -100,7 +100,7 @@ local style={size=15,bg={0,0,0},accent={.3,.8,.9},secondary={.4,.5,.9},light={1,
 F.style={forView=function() return style end}
 local moves={}
 F.dispatch=function(cmd) moves[#moves+1]=cmd end
-for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Controls.lua',
+for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Type.lua','Presentation/Controls.lua',
     'Gameplay/Keystone.lua','Integration/EditMode.lua'}) do
     assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
 end

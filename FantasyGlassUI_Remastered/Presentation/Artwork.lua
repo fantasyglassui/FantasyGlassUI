@@ -3,7 +3,6 @@ if F~=_G.FantasyGlassUI17 then return end
 local U,L=F.ui,F.layout
 local A={media="Interface\\AddOns\\FantasyGlassUI\\Media\\"}
 F.art=A
-local faces={Glass="Exo2-SemiBold",Fantasy="Spectral-SemiBold",Celestial="Marcellus-Regular"}
 local function mix(a,b,t)
     return {a[1]*(1-t)+b[1]*t,a[2]*(1-t)+b[2]*t,a[3]*(1-t)+b[3]*t}
 end
@@ -73,24 +72,15 @@ function A.describe(s,v,design)
         "Interface\\AddOns\\FantasyGlassUI\\Starcut\\"..design:lower():gsub(" ","_").."_"
     return s
 end
+-- (17.0 in Fantasy Glass UI: one type system) size: a step of F.type or a pixel size. heading: the design's heading
+-- face; otherwise the step's own face (words for a pixel size). F.type keeps the game's fonts for other alphabets.
 function A.font(label,size,s,heading)
-    -- Game fonts keep the full character repertoire for player names and untested locales.
-    local locale=F.client.get(GetLocale)
-    local file
-    if locale=="enUS" or locale=="enGB" then
-        if s.typeface=="Atkinson" then file="AtkinsonHyperlegible-Regular"
-        elseif heading and s.typeface=="Family" then file=faces[s.family] end
-    end
-    if file then
-        local ok,accepted=pcall(label.SetFont,label,A.media..file..".ttf",size,"")
-        if ok and not F.client.hidden(accepted) and accepted then return file end
-    end
-    U.font(label,size)
-    return "Game"
+    return F.type.set(label,size,s,heading and {kind="heading"} or nil)
 end
 -- Fit a heading after its final width and face have been applied. Preserve
 -- the reading floor and the user's high-contrast and larger text settings.
 function A.title(label,size,s)
+    size=F.type.size(size,s)
     A.font(label,size,s,true)
     if s.clean or s.largeCaption then return end
     local floor=math.max(17,size-4)

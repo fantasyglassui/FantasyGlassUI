@@ -61,8 +61,8 @@ function Units.card(parent)
     f.baseEdge=U.rect(f,0,0,320,1,{1,1,1},"BORDER")
     f.inlay=U.rect(f,0,0,3,1,{1,1,1},"BORDER")
     f.lip=f.inlay
-    f.name=U.label(f,0,0,190,28,"",15)
-    f.amount=U.label(f,0,0,72,28,"",15,nil,"RIGHT")
+    f.name=U.label(f,0,0,190,28,"","name")
+    f.amount=U.label(f,0,0,72,28,"","value",nil,"RIGHT")
     if f.amount.SetDrawLayer then f.amount:SetDrawLayer("OVERLAY",5) end
     f.track=U.rect(f,0,0,180,12,{.12,.18,.24},"BORDER")
     f.hp=U.rect(f,0,0,180,12,{.32,.84,.92},"ARTWORK")
@@ -155,8 +155,8 @@ function Units.format(f,v,w,h,reverse,small,party,kind,style)
     -- its own two-line column at the top right, which pushed the value toward the middle of the row.
     f.cueWidth,f.textSize=cueWidth,size
     if party and not f.low then
-        f.low=U.label(f,0,0,70,18,"",12,{1,.76,.36},"RIGHT")
-        f.effect=U.label(f,0,0,70,18,"",12,{.59,.94,1},"RIGHT")
+        f.low=U.label(f,0,0,70,18,"","body",{1,.76,.36},"RIGHT")
+        f.effect=U.label(f,0,0,70,18,"","body",{.59,.94,1},"RIGHT")
     end
     f:SetSize(w,h)
     f.base:SetSize(w,h)

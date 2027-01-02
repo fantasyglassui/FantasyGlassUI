@@ -31,15 +31,9 @@ function Cut.mount(p,v,s,d)
         else p.rim:SetTexture(F.style.root.."ring") end
     end
 end
--- Text is drawn over the world or inside health. Use the current locale's
--- font and give it a dark outline without requiring a private font file.
+-- Text is drawn over the world or inside health: over a Starcut bar it gets a dark outline (F.type.set).
 local white={1,1,1}
 local shadow={.012,.02,.044}
-local function outline(label,enabled)
-    if not enabled or not label.GetFont then return end
-    local file,size=label:GetFont()
-    if file and size then label:SetFont(file,size,"OUTLINE") end
-end
 local function block(f,key,x,y,w,h,colour)
     local t=f[key] or U.rect(f,x,y,w,h,colour,"BACKGROUND")
     f[key]=t
@@ -167,13 +161,13 @@ function A.card(f,s,w,h,small)
     -- The art's trail runs from its left edge into the spark (texels 76-104 of 128): keep the trail's last
     -- stretch and the spark, drop the rest.
     if t then t:SetTexCoord(f.reverse and .9375 or .375,f.reverse and .375 or .9375,0,1) end
-    A.font(f.name,s.size+(small and 0 or 1),s,not small)
-    A.font(f.amount,s.size,s,false)
-    outline(f.name,f.sleek)
-    outline(f.amount,f.sleek)
+    -- (17.0 in Fantasy Glass UI: one type system) the name (the design's face on the large cards), the value in the
+    -- number face (tabular digits: a count never nudges what is beside it), the cues as words at the value's size.
+    local Type,lined=F.type,{outline=f.sleek}
+    Type.set(f.name,small and "body" or "name",s,small and {kind="text",outline=f.sleek} or lined)
+    Type.set(f.amount,"value",s,lined)
     if f.party then
         -- (17.0 in Fantasy Glass UI: card polish) the cue is set like the value it stands beside
-        A.font(f.low,s.size,s,false) A.font(f.effect,s.size,s,false)
-        outline(f.low,f.sleek) outline(f.effect,f.sleek)
+        Type.set(f.low,"body",s,lined) Type.set(f.effect,"body",s,lined)
     end
 end

@@ -27,6 +27,7 @@ Foundation\Profiler.lua
 Integration\Providers.lua
 Integration\Installation.lua
 Presentation\Style.lua
+Presentation\Type.lua
 Presentation\Controls.lua
 Presentation\Finish.lua
 Presentation\Navigation.lua

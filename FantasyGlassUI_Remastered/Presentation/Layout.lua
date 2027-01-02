@@ -28,7 +28,7 @@ function L.dimensions(v,form)
 end
 -- Reserve the same footprint for unreadable, absent and changing status lines.
 function L.groupMetrics(v)
-    local size=math.max(12,math.floor(13*v.font/100+.5))
+    local size=F.type.size("body",v)   -- (17.0 in Fantasy Glass UI: one type system)
     local line=math.max(20,size+5)
     local base=math.max(({Compact=42,Regular=48,Roomy=62})[v.groupSize] or 48,math.ceil(v.font*.32))
     return base,line,size

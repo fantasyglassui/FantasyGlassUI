@@ -156,13 +156,13 @@ local function showPreview(v,s)
     local cap=A.layer(p,"headerSeal",decorated and s.starcut.."seal",29,9,66,66,1,"ARTWORK")
     W.move(p.brand,p,cap and 105 or 36,10)
     W.move(p.edition,p,cap and 108 or 38,45)
-    A.font(p.brand,29,s,true) ink(p.brand,pale)
+    A.font(p.brand,"display",s) ink(p.brand,pale)   -- (17.0 in Fantasy Glass UI: one type system) the studio's heading steps
     ink(p.edition,trim)
-    A.title(p.pageTitle,30,s)
+    A.title(p.pageTitle,"display",s)
     ink(p.pageTitle,pale)
     p.family:SetText(T(v.design))
     p.previewLabel:SetText(T(s.family).."    /    "..T("Preview"))
-    A.title(p.family,28,s) ink(p.family,pale)
+    A.title(p.family,"display",s) ink(p.family,pale)
     -- A restrained palette line connects the illustration and the sample.
     for i,c in ipairs({s.accent,s.secondary,s.light}) do
         local t=p.palette[i]
@@ -462,7 +462,8 @@ local function fill(b,def,s,top,height)
         b.sub:Hide()
         W.move(b.title,b,10,pad+14)
     end
-    A.font(b.value,review and 15 or math.min(18,size),s,false)
+    -- (17.0 in Fantasy Glass UI: one type system) a number setting's value in the number face: it never jumps as it steps
+    F.type.set(b.value,review and 15 or math.min(18,size),s,number and {kind="number"} or nil)
     ink(b.title,{1,1,1}) ink(b.value,s.activeInk) ink(b.sub,changed and s.activeInk or s.muted)
     visible(b.value,not step or number)
     b.helpText=title.."   /   "..value
