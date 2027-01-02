@@ -4338,6 +4338,76 @@
   {
    "cmd": "/fgui strings",
    "desc": "every label shown so far, laid out for translators"
+  },
+  {
+   "cmd": "/fgui preview frames",
+   "desc": "test mode: every 17.0 frame shown with samples (party, raid, boss, arena, casts); again or Escape ends it",
+   "new": true
+  },
+  {
+   "cmd": "/fgui studio",
+   "desc": "the 17.0 studio settings",
+   "new": true
+  },
+  {
+   "cmd": "/fgui hud on",
+   "desc": "the 17.0 frames on (off: the game's own, or the 16.x frames after a /reload)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui search <words>",
+   "desc": "find a 17.0 setting",
+   "new": true
+  },
+  {
+   "cmd": "/fgui layout",
+   "desc": "17.0 placement: where the frames sit and how they fit",
+   "new": true
+  },
+  {
+   "cmd": "/fgui units",
+   "desc": "17.0 frame presets",
+   "new": true
+  },
+  {
+   "cmd": "/fgui formation",
+   "desc": "raid formation",
+   "new": true
+  },
+  {
+   "cmd": "/fgui status",
+   "desc": "how 17.0 is doing",
+   "new": true
+  },
+  {
+   "cmd": "/fgui profiles",
+   "desc": "17.0 profiles: copy from a character, history",
+   "new": true
+  },
+  {
+   "cmd": "/fgui share",
+   "desc": "your whole 17.0 setup as one code to copy; paste one there to preview it",
+   "new": true
+  },
+  {
+   "cmd": "/fgui roles",
+   "desc": "link a saved 17.0 profile to each role and spec",
+   "new": true
+  },
+  {
+   "cmd": "/fgui resume",
+   "desc": "17.0 out of its safe mode",
+   "new": true
+  },
+  {
+   "cmd": "/fgui classic <command>",
+   "desc": "the 16.x command of that name",
+   "new": true
+  },
+  {
+   "cmd": "/fgui17 <command>",
+   "desc": "a 17.0 command, whatever the core has",
+   "new": true
   }
  ]
 }

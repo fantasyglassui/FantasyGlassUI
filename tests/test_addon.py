@@ -223,6 +223,9 @@ def test_three_core_folders():
     for rel in tracked:
         if not rel or rel in OLD_NAMES_ALLOWED or rel.endswith((".blp", ".tga", ".png", ".jpg", ".ttf", ".otf", ".zip", ".ico", ".webp")):
             continue
+        # the site's changelog pages and feed are built from the changelogs, whose history rightly names the old folders
+        if rel.startswith("docs/") and ("/changelog/" in rel or rel.endswith("feed.xml")):
+            continue
         path = os.path.join(ROOT, rel)
         if not os.path.isfile(path):
             continue

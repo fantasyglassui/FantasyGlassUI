@@ -145,7 +145,7 @@ A whole category of its own, and a [page on the website](https://fantasyglassui.
 
 ## Every switch, section by section
 
-521 switches and 337 commands, each one searchable on [the website](https://fantasyglassui.com/features/):
+521 switches and 351 commands, each one searchable on [the website](https://fantasyglassui.com/features/):
 
 - **[Frames, bars and nameplates](https://fantasyglassui.com/features/#s-frames-bars-and-nameplates)**: 52 switches
 - **[Action bars](https://fantasyglassui.com/features/#s-action-bars)**: 8 switches

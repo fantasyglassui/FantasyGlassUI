@@ -2399,11 +2399,11 @@ local statusTerms={
 -- (end member status)
 -- (17.0 in Fantasy Glass UI: group cooldowns; same columns as beta4Terms) the battle res and lust panel
 local brezTerms={
-    {"Group cooldowns","Gruppenabklingzeiten","Temps de recharge du groupe","Reutilizaciones del grupo","Ricariche del gruppo","Recargas do grupo","Восстановление группы","파티 재사용 대기시간","团队冷却"},
+    {"Battle res and Bloodlust","Kampfwiederbelebung und Kampfrausch","Résurrection en combat et Furie sanguinaire","Resurrección en combate y Ansia de sangre","Resurrezione in combattimento e Brama di Sangue","Ressurreição em combate e Sede de Sangue","Боевое воскрешение и Жажда крови","전투 부활과 피의 욕망","战复与嗜血"},
     {"Dungeons and raids","Dungeons und Schlachtzüge","Donjons et raids","Mazmorras y bandas","Spedizioni e incursioni","Masmorras e raides","Подземелья и рейды","던전과 공격대","地下城和团队副本"},
     {"Always in a group","Immer in einer Gruppe","Toujours en groupe","Siempre en grupo","Sempre in gruppo","Sempre em grupo","Всегда в группе","파티 중 항상","组队时始终"},
-    {"Group cooldowns X","Gruppenabklingzeiten X","Temps de recharge du groupe X","Reutilizaciones del grupo X","Ricariche del gruppo X","Recargas do grupo X","Восстановление группы X","파티 재사용 대기시간 X","团队冷却 X"},
-    {"Group cooldowns Y","Gruppenabklingzeiten Y","Temps de recharge du groupe Y","Reutilizaciones del grupo Y","Ricariche del gruppo Y","Recargas do grupo Y","Восстановление группы Y","파티 재사용 대기시간 Y","团队冷却 Y"},
+    {"Battle res and Bloodlust X","Kampfwiederbelebung und Kampfrausch X","Résurrection en combat et Furie sanguinaire X","Resurrección en combate y Ansia de sangre X","Resurrezione in combattimento e Brama di Sangue X","Ressurreição em combate e Sede de Sangue X","Боевое воскрешение и Жажда крови X","전투 부활과 피의 욕망 X","战复与嗜血 X"},
+    {"Battle res and Bloodlust Y","Kampfwiederbelebung und Kampfrausch Y","Résurrection en combat et Furie sanguinaire Y","Resurrección en combate y Ansia de sangre Y","Resurrezione in combattimento e Brama di Sangue Y","Ressurreição em combate e Sede de Sangue Y","Боевое воскрешение и Жажда крови Y","전투 부활과 피의 욕망 Y","战复与嗜血 Y"},
     {"Battle res","Kampfwiederbelebung","Rez en combat","Resurrección en combate","Resurrezione in combattimento","Ressurreição em combate","Боевое воскрешение","전투 부활","战复"},
     {"next","nächste","prochaine","siguiente","prossima","próxima","след.","다음","下次"},
     {"Bloodlust / Heroism","Kampfrausch / Heldentum","Furie sanguinaire / Héroïsme","Ansia de sangre / Heroísmo","Brama di sangue / Eroismo","Sede de Sangue / Heroísmo","Жажда крови / Героизм","피의 욕망 / 영웅심","嗜血 / 英勇"},

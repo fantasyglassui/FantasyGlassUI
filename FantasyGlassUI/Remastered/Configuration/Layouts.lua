@@ -10,12 +10,15 @@ local keys={"layout","anchor","edge","offsetX","offsetY","snap","fieldDock","rai
 local L4=#keys
 for _,k in ipairs({"partyDX","partyDY","linkDX","linkDY","castDX","castDY","barDX","barDY","raidDX","raidDY",
     "opponentDX","opponentDY","keystoneDX","keystoneDY"}) do keys[#keys+1]=k end
+-- (17.0 in Fantasy Glass UI: battle res and Bloodlust) FG17L6 adds that panel's place; an FG17L5 code leaves it where it is.
+local L5=#keys
+for _,k in ipairs({"groupCdDX","groupCdDY"}) do keys[#keys+1]=k end
 local function decode(code)
     if not F.clean(code,400) then return end
     local parts={}
     for s in (code..";"):gmatch("(.-);") do parts[#parts+1]=s end
     local n=parts[1]=="FG17L1" and 9 or parts[1]=="FG17L2" and 12 or parts[1]=="FG17L3" and 22 or parts[1]=="FG17L4" and L4
-        or parts[1]=="FG17L5" and #keys
+        or parts[1]=="FG17L5" and L5 or parts[1]=="FG17L6" and #keys
     if not n or #parts~=n+1 then return end
     local values={}
     for i,key in ipairs(keys) do
@@ -38,7 +41,7 @@ local function decode(code)
     return values
 end
 function L.export(v)
-    local parts={"FG17L5"}
+    local parts={"FG17L6"}
     for _,key in ipairs(keys) do
         local value=v[key]
         if value==nil then value=S.fields[key].default end

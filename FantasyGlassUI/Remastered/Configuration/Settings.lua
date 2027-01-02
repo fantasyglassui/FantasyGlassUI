@@ -337,10 +337,10 @@ S.fields.groupStatus.optional=true
 -- (Gameplay/GroupCooldowns.lua): Off, in dungeons and raids, or also whenever you are in a group. Information only; a
 -- new extra, so Off. On WoW: Forever the battle res row is left out (no shared pool): foreverNote is the studio's reason.
 -- groupCdDX/groupCdDY: where Move puts it (G.spot). Optional: saved data from before lacks them.
-field("groupCooldowns","Group cooldowns","Off",{"Off","Dungeons and raids","Always in a group"},"Field")
+field("groupCooldowns","Battle res and Bloodlust","Off",{"Off","Dungeons and raids","Always in a group"},"Field")
 S.fields.groupCooldowns.optional=true
 S.fields.groupCooldowns.foreverNote="WoW: Forever: lust only, no shared battle res"
-for _,k in ipairs({{"groupCdDX","Group cooldowns X"},{"groupCdDY","Group cooldowns Y"}}) do
+for _,k in ipairs({{"groupCdDX","Battle res and Bloodlust X"},{"groupCdDY","Battle res and Bloodlust Y"}}) do
     field(k[1],k[2],0,{-200,-100,-50,-10,0,10,50,100,200},"Layout")
     S.fields[k[1]].optional=true
     S.placementShift[k[1]]=true

@@ -24,7 +24,7 @@ M.pieces={
     {key="raid",label="Raid roster",x="raidDX",y="raidDY"},
     {key="opponents",label="Boss and arena",x="opponentDX",y="opponentDY"},
     {key="keystone",label="Mythic+ timer",x="keystoneDX",y="keystoneDY"},
-    {key="groupCd",label="Group cooldowns",x="groupCdDX",y="groupCdDY"},   -- (17.0 in Fantasy Glass UI: group cooldowns)
+    {key="groupCd",label="Battle res and Bloodlust",x="groupCdDX",y="groupCdDY"},   -- (17.0 in Fantasy Glass UI: group cooldowns)
 }
 M.byKey,M.keys={},{}
 for i,piece in ipairs(M.pieces) do
@@ -168,7 +168,7 @@ function M.places(v,w,h)
         local gx,gy=G.spot(v,w,h)
         local gw,gh=G.size[1],G.height()
         out.groupCd={x=w+gx-gw,y=-gy,w=gw,h=gh,live=shown(G.panel),
-            samples={{kind="panel",x=0,y=0,w=gw,h=gh,text="Group cooldowns"}}}
+            samples={{kind="panel",x=0,y=0,w=gw,h=gh,text="Battle res and Bloodlust"}}}
     end
     -- (end group cooldowns)
     return out

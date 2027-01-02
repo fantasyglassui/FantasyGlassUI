@@ -288,9 +288,9 @@ test('the whole-profile share code carries every piece position',function()
     for k,v in pairs(pieces(10)) do assert(values[k]==v,k) end
 end)
 
-test('the Layout Library code carries the piece positions (FG17L5) and round-trips',function()
+test('the Layout Library code carries the piece positions (FG17L6) and round-trips',function()
     local code=L.export(F.saved)
-    assert(code:match('^FG17L5;'),code)
+    assert(code:match('^FG17L6;'),code)
     local d=S.begin()
     for _,k in ipairs(NEW) do S.edit(d,k,0) end
     assert(L.load(d,code))
@@ -298,7 +298,7 @@ test('the Layout Library code carries the piece positions (FG17L5) and round-tri
     local defaults={}
     for _,def in ipairs(S.ordered) do defaults[def.id]=def.default end
     local plain=L.export(defaults)
-    assert(plain:match('^FG17L5;'),'a new code always says where the pieces are')
+    assert(plain:match('^FG17L6;'),'a new code always says where the pieces are')
     local e=S.begin()
     assert(L.load(e,plain))
     for _,k in ipairs(NEW) do assert(e.values[k]==0,k) end
@@ -323,7 +323,22 @@ test('an older layout code still imports; the pieces it never held keep their pl
     for i=1,9 do l1[#l1+1]=tostring(v[old[i]]) end
     assert(L.load(d,table.concat(l1,';')),'an FG17L1 code imports')
     assert(d.values.partyDX==77)
-    assert(not L.load(d,'FG17L5;1;2'),'a short new code is refused')
+    assert(not L.load(d,'FG17L6;1;2'),'a short new code is refused')
+end)
+
+test('(battle res and Bloodlust) an FG17L6 code carries that panel\'s place; an FG17L5 code leaves it where it is',function()
+    local d0=S.begin() S.edit(d0,'groupCdDX',30) S.edit(d0,'groupCdDY',-12) assert(D.commit(d0))
+    local code=L.export(F.saved)
+    assert(code:match('^FG17L6;'),code)
+    local parts={} for x in (code..';'):gmatch('(.-);') do parts[#parts+1]=x end
+    local d=S.begin() S.edit(d,'groupCdDX',0) S.edit(d,'groupCdDY',0)
+    assert(L.load(d,code))
+    assert(d.values.groupCdDX==30 and d.values.groupCdDY==-12,'round-trips')
+    local l5={} for i=1,#parts-2 do l5[i]=parts[i] end
+    l5[1]='FG17L5'
+    local e=S.begin() S.edit(e,'groupCdDX',5)
+    assert(L.load(e,table.concat(l5,';')),'an FG17L5 code imports')
+    assert(e.values.groupCdDX==5,'the panel keeps its place')
 end)
 
 test('the experience library keeps the piece positions',function()

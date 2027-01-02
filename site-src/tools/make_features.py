@@ -58,7 +58,13 @@ def guide_switches():
 def commands():
     src = read('FantasyGlassUI/Core.lua')
     block = between(src, 'ns.helpLines = {', '\n}')
-    return [{'cmd': unq(c), 'desc': unq(d)} for c, d in re.findall(r'^\s*\{\s*' + STR + r',\s*' + STR + r'\s*\}', block, re.M)]
+    out = [{'cmd': unq(c), 'desc': unq(d)} for c, d in re.findall(r'^\s*\{\s*' + STR + r',\s*' + STR + r'\s*\}', block, re.M)]
+    # (17.0) and 17.0's own help lines (ns.HELP17 in FantasyGlassUI/Remaster17.lua), the ones the classic list doesn't have
+    have = {c['cmd'] for c in out}
+    block17 = between(read('FantasyGlassUI/Remaster17.lua'), 'ns.HELP17 = {', '\n}')
+    for c, d in re.findall(r'^\s*\{\s*' + STR + r',\s*' + STR + r'\s*\}', block17, re.M):
+        if unq(c) not in have: out.append({'cmd': unq(c), 'desc': unq(d)}); have.add(unq(c))
+    return out
 
 
 if __name__ == '__main__':
