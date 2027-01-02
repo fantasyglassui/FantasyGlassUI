@@ -131,7 +131,7 @@ F.style={root='Interface\\AddOns\\FantasyGlassUI\\Media\\starcut\\'}
 F.warnings={watched=function() return false end}
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Type.lua','Presentation/Controls.lua','Presentation/Layout.lua','Presentation/Starcut.lua',
     'Gameplay/Readouts.lua','Gameplay/Encounter.lua','Gameplay/Vitality.lua','Gameplay/Units.lua','Gameplay/Opponents.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',F)
 end
 F.client.transitions=true
 local style={size=15,starcut=false,solid=false,family='Fantasy',design='Astral',bg={0,0,0},accent={.3,.8,.9},secondary={.4,.5,.9},
@@ -180,10 +180,10 @@ test('two new settings, off by default, optional, in the studio next to arenaFra
         assert(d.optional,'a saved record from before lacks it: '..k)
         assert(v[k]==false,'off in a fresh profile: '..k)
     end
-    local menu=read('FantasyGlassUI_Remastered_Options/Menu.lua')
+    local menu=read('FantasyGlassUI_Options/Remastered/Menu.lua')
     assert(menu:find('group%("Layout","Placement","[^"]*arenaFrames arenaDetails'),'next to arenaFrames')
     assert(menu:find('group%("Layout","Casting","[^"]*interruptMark'),'in the Casting group')
-    local frames=read('FantasyGlassUI_Remastered_Options/Frames.lua')
+    local frames=read('FantasyGlassUI_Options/Remastered/Frames.lua')
     local list=frames:match('Opponents=(%b{})')
     assert(list and list:find('"arenaDetails"'),'on the designer\'s Opponents tab')
     local count=0 for _ in list:gmatch('"%w+"') do count=count+1 end
@@ -405,7 +405,7 @@ test('the mark is off by default and goes with the setting; in a fight nothing p
     assert(not mark('target').kick.shown and not card('boss1').cast.kick.shown,'off: no mark')
 end)
 test('information only: nothing is cast, pressed or used for the player',function()
-    for _,file in ipairs({'FantasyGlassUI_Remastered/Gameplay/Opponents.lua','FantasyGlassUI_Remastered/Gameplay/Encounter.lua'}) do
+    for _,file in ipairs({'FantasyGlassUI/Remastered/Gameplay/Opponents.lua','FantasyGlassUI/Remastered/Gameplay/Encounter.lua'}) do
         local s=read(file)
         for _,bad in ipairs({'CastSpell','UseAction','RunMacro','SpellStopCasting','UseItem','TargetUnit','"*type1","spell"','"spell"'}) do
             assert(not s:find(bad,1,true),file..' uses '..bad)

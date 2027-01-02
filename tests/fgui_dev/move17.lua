@@ -115,7 +115,7 @@ F.units={cards={},card=function(parent) local c=CreateFrame('Frame',nil,parent) 
 F.encounter={additional={},slots={}}
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Configuration/Presets.lua','Presentation/Type.lua','Presentation/Controls.lua','Presentation/Layout.lua',
     'Presentation/Docking.lua','Gameplay/Opponents.lua','Gameplay/Keystone.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',F)
 end
 local S,L,O,K=F.settings,F.layout,F.opponents,F.keystone
 F.client.transitions=true
@@ -124,8 +124,8 @@ F.current=S.resolve({})
 -- (17.0 in Fantasy Glass UI: previews show you) the studio's preview helpers (Preview.lua): samples as they are
 F.preview=F.preview or {draw=function(c,m) return F.units.draw(c,m) end,self=function(m) return m end,target=function(m) return m end,
     member=function(_,m) return m end,watch=function() end}
-local Move=assert(loadfile('FantasyGlassUI_Remastered_Options/Move.lua'),'Move.lua: the one Move mode')
-Move('FantasyGlassUI_Remastered_Options',F)
+local Move=assert(loadfile('FantasyGlassUI_Options/Remastered/Move.lua'),'Move.lua: the one Move mode')
+Move('FantasyGlassUI_Options',F)
 local M=assert(F.moveMode,'F.moveMode')
 
 -- The 16.x core's side: its panel movers (FantasyGlassUI/MoveMode.lua ns:MovePanels17 / ns:ShowMovePanels17).
@@ -162,7 +162,7 @@ test('the new placement settings: numbers, default 0, optional, -2000..2000, in 
         assert(not S.valid(k,2001) and not S.valid(k,1.5) and not S.valid(k,'x'),k)
     end
     assert(S.fields.keystoneDX.retail and S.fields.keystoneDY.retail)
-    local menu=assert(io.open('FantasyGlassUI_Remastered_Options/Menu.lua')):read('*a')
+    local menu=assert(io.open('FantasyGlassUI_Options/Remastered/Menu.lua')):read('*a')
     for _,k in ipairs(NEW) do assert(menu:find('join%("Layout","Placement","[^"]*'..k),k..' in Placement') end
 end)
 
@@ -394,14 +394,14 @@ test('nothing opens in combat; nothing secure moves in combat',function()
 end)
 
 test('Hub and the core wire the one Move',function()
-    local hub=assert(io.open('FantasyGlassUI_Remastered_Options/Hub.lua')):read('*a')
+    local hub=assert(io.open('FantasyGlassUI_Options/Remastered/Hub.lua')):read('*a')
     assert(not hub:find('ghost.bg',1,true) and not hub:find('"Mira","Warden"',1,true),'the old opaque ghost is gone')
     assert(hub:find('F.moveMode',1,true) and hub:find('function Hub.placing',1,true) and hub:find('function Hub.endMove',1,true))
-    local toc=assert(io.open('FantasyGlassUI_Remastered_Options/FantasyGlassUI_Remastered_Options.toc')):read('*a')
+    local toc=assert(io.open('FantasyGlassUI_Options/FantasyGlassUI_Options.toc')):read('*a')
     assert(toc:find('Move.lua\r?\n.-Hub.lua'),'Move.lua before Hub.lua')
     local mm=assert(io.open('FantasyGlassUI/MoveMode.lua')):read('*a')
     assert(mm:find('function ns:MovePanels17',1,true) and mm:find('function ns:ShowMovePanels17',1,true))
-    local enc=assert(io.open('FantasyGlassUI_Remastered/Gameplay/Encounter.lua')):read('*a')
+    local enc=assert(io.open('FantasyGlassUI/Remastered/Gameplay/Encounter.lua')):read('*a')
     assert(enc:find('plan.playerCastX',1,true) and enc:find('plan.targetCastX',1,true))
 end)
 

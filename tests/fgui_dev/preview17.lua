@@ -123,7 +123,7 @@ F.warnings={watched=function() return false end}
 F.finishUI={root='Interface\\AddOns\\FantasyGlassUI\\Media\\finish\\'}
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Configuration/RoleProfiles.lua','Presentation/Type.lua','Presentation/Controls.lua',
     'Presentation/Layout.lua','Presentation/Starcut.lua','Gameplay/Readouts.lua','Gameplay/Encounter.lua','Gameplay/Vitality.lua','Gameplay/Units.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',F)
 end
 F.client.transitions=true
 local style={size=15,starcut=false,solid=false,family='Fantasy',design='Astral',bg={0,0,0},accent={.3,.8,.9},secondary={.4,.5,.9},
@@ -131,7 +131,7 @@ local style={size=15,starcut=false,solid=false,family='Fantasy',design='Astral',
 F.style.forView=function() return style end
 F.current=F.settings.resolve({})
 local v=F.current
-assert(loadfile('FantasyGlassUI_Remastered_Options/Preview.lua'),'the studio\'s preview file')()
+assert(loadfile('FantasyGlassUI_Options/Remastered/Preview.lua'),'the studio\'s preview file')()
 local P=assert(F.preview,'F.preview')
 local mira={name='Mira',hp=.78,value=7800,maximum=10000,power=.64,class='MAGE'}
 local warden={name='Warden',hp=.09,power=.29,class='WARRIOR'}
@@ -141,9 +141,9 @@ test('previewSelf: a 17.0 setting in the studio\'s Look area, on, optional, tran
     assert(d and d.default==true and d.choices[1]==false and d.choices[2]==true,'a switch, on')
     assert(d.optional,'saved data from before lacks it')
     assert(d.group=='Studio','with the look of the studio')
-    local menu=read('FantasyGlassUI_Remastered_Options/Menu.lua')
+    local menu=read('FantasyGlassUI_Options/Remastered/Menu.lua')
     assert(menu:find('join%("Studio","Appearance","previewSelf"%)'),'listed with Appearance')
-    local words=read('FantasyGlassUI_Remastered_Locales/Languages.lua')
+    local words=read('FantasyGlassUI_Locales/Remastered/Languages.lua')
     assert(words:find('local previewTerms={',1,true) and words:find('ipairs(previewTerms)',1,true),'its own table and loop line')
     local block=assert(words:match('local previewTerms={(.-)\n}'))
     local rows=0
@@ -154,7 +154,7 @@ test('previewSelf: a 17.0 setting in the studio\'s Look area, on, optional, tran
         assert(count==9,'English and eight languages: '..row:sub(1,40))
     end
     assert(rows>=3 and block:find('{"'..d.label..'",',1,true),'the label and the notes')
-    local frames=read('FantasyGlassUI_Remastered_Options/Frames.lua')
+    local frames=read('FantasyGlassUI_Options/Remastered/Frames.lua')
     for row in block:gmatch('{"([^"]*)"') do
         if row~=d.label then assert(frames:find('T("'..row..'")',1,true),'used, translated: '..row) end
     end
@@ -291,14 +291,14 @@ test('the previews follow the group and target only while the studio is open',fu
 end)
 test('the studio\'s previews use it: designer, studio preview, Setup, Gallery, Design, Access, Controls, Move',function()
     for _,f in ipairs({'Frames','Hub','Setup','Gallery','Composer','Access','Controls','Move'}) do
-        local src=read('FantasyGlassUI_Remastered_Options/'..f..'.lua')
+        local src=read('FantasyGlassUI_Options/Remastered/'..f..'.lua')
         assert(src:find('F.preview',1,true) or src:find('F%.preview'),f..' uses F.preview')
     end
-    local frames=read('FantasyGlassUI_Remastered_Options/Frames.lua')
+    local frames=read('FantasyGlassUI_Options/Remastered/Frames.lua')
     assert(not frames:find('c.previewMira=m.name=="Mira"',1,true),'no comparison of a name that may be secret')
-    local hub=read('FantasyGlassUI_Remastered_Options/Hub.lua')
+    local hub=read('FantasyGlassUI_Options/Remastered/Hub.lua')
     assert(hub:find('F.preview.begin()',1,true) and hub:find('F.preview.finish()',1,true),'the studio opens and closes it')
-    local toc=read('FantasyGlassUI_Remastered_Options/FantasyGlassUI_Remastered_Options.toc')
-    assert(toc:find('\nPreview.lua',1,true),'in the studio\'s file list')
+    local toc=read('FantasyGlassUI_Options/FantasyGlassUI_Options.toc')
+    assert(toc:find('\nRemastered\\Preview.lua',1,true),'in the studio\'s file list')
 end)
 assert(n==10)

@@ -193,7 +193,7 @@ function ns:ApplyGlass17()
 end
 
 ------------------------------------------------------------------------------------------
--- (17.0) The 17.0 build inside Fantasy Glass UI (FantasyGlassUI_Remastered, its studio and words): where it and
+-- (17.0) The 17.0 build inside Fantasy Glass UI (FantasyGlassUI/Remastered, its studio and words in the Options and Locales folders): where it and
 -- 16.x both have a feature, 17.0's takes its place (the user's choice, 1 January 2027). This is the core's side.
 ------------------------------------------------------------------------------------------
 function ns.Remastered17()
@@ -236,7 +236,7 @@ function ns.Goes17(msg)
     if type(rule) == "function" then return rule(rest:lower(), rest) == true end
     return false
 end
--- Every word the 17.0 build answers (its F.command, FantasyGlassUI_Remastered/Bootstrap/Launch.lua): a word the core
+-- Every word the 17.0 build answers (its F.command, FantasyGlassUI/Remastered/Bootstrap/Launch.lua): a word the core
 -- does not have goes to 17.0 only when it is one of these, so the core's pack words and "did you mean" still work.
 ns.WORDS17 = {}
 for w in ("access actions activity alerts allocation alternatives analytics atlas auras aurawatch backup bags bands bank "
@@ -455,7 +455,7 @@ if CreateFrame then
         if now ~= last then last = now; pcall(ns.Park17, ns) end
         local settled = watch.since and GetTime and (GetTime() - watch.since) > 15      -- (the features that start after the loading screen have)
         local other = ns.steppedAside and ns.steppedAside.unitFrames
-        local wanted = ns.db and ns.db.unitFrames and not (other and other ~= "FantasyGlassUI_Remastered")
+        local wanted = ns.db and ns.db.unitFrames and not (other and other ~= ns.AS17)
             and not (ns.healthOff and ns.healthOff.unitFrames) and not (ns.initializationFailures and ns.initializationFailures.unitFrames)
         local note = settled and ns.Reload17Note(ns.Replaced17("unitFrames"), ns.loaded and ns.loaded.unitFrames, wanted, watch.said)
         if note then watch.said = true; if ns.Print then ns:Print(note) end end

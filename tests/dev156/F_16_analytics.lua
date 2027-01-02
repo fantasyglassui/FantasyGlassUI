@@ -282,7 +282,7 @@ test("every player-facing string of the analytics extras is translated", functio
     FantasyGlassUI = { locales = {} }
     for l in io.lines("FantasyGlassUI_Locales/FantasyGlassUI_Locales.toc") do
         local f = l:gsub("%s+$", "")
-        if f:match("%.lua$") then assert(loadfile("FantasyGlassUI_Locales/" .. f))() end
+        if f:match("%.lua$") then assert(loadfile((("FantasyGlassUI_Locales/" .. f):gsub("\\", "/"))))() end
     end
     local L = FantasyGlassUI.locales
     FantasyGlassUI = ns

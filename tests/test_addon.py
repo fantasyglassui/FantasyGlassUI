@@ -203,12 +203,43 @@ def test_recorders_in_main():
     assert toc.index("PlannerTravel.lua") < toc.index("PlannerRecorders.lua") < toc.index("PlannerKills.lua"), "PlannerRecorders.lua's place in the TOC"
 
 
+# (17.0: three core folders) The core is three folders: the 17.0 build sits inside them (FantasyGlassUI/Remastered,
+# FantasyGlassUI_Options/Remastered, FantasyGlassUI_Locales/Remastered) instead of three folders of its own.
+CORE_FOLDERS = ("FantasyGlassUI", "FantasyGlassUI_Options", "FantasyGlassUI_Locales")
+OLD_FOLDERS17 = ("FantasyGlassUI_Remastered", "FantasyGlassUI_Remastered_Options", "FantasyGlassUI_Remastered_Locales")
+# Where the old names may still be written: the code that finds an old folder left behind and its tests, and history.
+OLD_NAMES_ALLOWED = {"FantasyGlassUI/AddonLoader.lua", "tests/fgui_dev/three17.lua", "tests/test_addon.py",
+                     "CHANGELOG.md", "FantasyGlassUI/CHANGELOG.md", "RELEASE.md"}
+
+
+def test_three_core_folders():
+    top = sorted(d for d in os.listdir(ROOT) if d.startswith("FantasyGlassUI") and os.path.isdir(os.path.join(ROOT, d)))
+    core = [d for d in top if d not in ("FantasyGlassUI_" + k.capitalize() for k in PACK_PROJECTS)]
+    assert core == sorted(CORE_FOLDERS), f"the core folders: {core}"
+    for d in core:
+        assert os.path.isfile(os.path.join(ROOT, d, d + ".toc")), f"{d} has no TOC"
+    tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
+    bad = []
+    for rel in tracked:
+        if not rel or rel in OLD_NAMES_ALLOWED or rel.endswith((".blp", ".tga", ".png", ".jpg", ".ttf", ".otf", ".zip", ".ico", ".webp")):
+            continue
+        path = os.path.join(ROOT, rel)
+        if not os.path.isfile(path):
+            continue
+        try:
+            text = open(path, encoding="utf-8").read()
+        except UnicodeDecodeError:
+            continue
+        if any(old in text for old in OLD_FOLDERS17):
+            bad.append(rel)
+    assert not bad, f"still name an old 17.0 folder: {bad}"
+
+
 def test_packaging():
     pkg = open(os.path.join(ROOT, ".pkgmeta"), encoding="utf-8").read()
     # Since 15.6 each optional pack is a separate project. Assert the exact
     # archive boundaries instead of the obsolete five-folder bundled layout.
-    core = ("FantasyGlassUI", "FantasyGlassUI_Options", "FantasyGlassUI_Locales",
-            "FantasyGlassUI_Remastered", "FantasyGlassUI_Remastered_Options", "FantasyGlassUI_Remastered_Locales")   # (17.0)
+    core = CORE_FOLDERS   # (17.0: three core folders; the 17.0 build is inside them)
     packs = {key: "FantasyGlassUI_" + key.capitalize() for key in PACK_PROJECTS}
     def section(meta, key):
         m = re.search(r"(?m)^" + re.escape(key) + r":\n((?:[ \t]+[^\n]+\n)+)", meta)

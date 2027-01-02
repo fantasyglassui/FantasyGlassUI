@@ -126,4 +126,28 @@
     <Binding name="FANTASYGLASSUI_NEXUSOVERVIEW" category="ADDONS">
         FantasyGlassUI_Binding("NEXUSOVERVIEW")
     </Binding>
+    <Binding name="FANTASYGLASSUI17_OPTIONS" header="FANTASYGLASSUI17" category="ADDONS">
+        FantasyGlass17Navigate("home")
+    </Binding>
+    <Binding name="FANTASYGLASSUI17_MOVE" category="ADDONS">
+        FantasyGlass17Navigate("move")
+    </Binding>
+    <Binding name="FANTASYGLASSUI17_NAVNEXT" category="ADDONS">
+        FantasyGlass17Navigate("next")
+    </Binding>
+    <Binding name="FANTASYGLASSUI17_NAVPRESS" category="ADDONS">
+        FantasyGlass17Navigate("choose")
+    </Binding>
+    <Binding name="FANTASYGLASSUI17_COMFORT" category="ADDONS">
+        FantasyGlass17Navigate("comfort")
+    </Binding>
+    <Binding name="FANTASYGLASSUI17_NAVPREV" category="ADDONS">
+        FantasyGlass17Navigate("previous")
+    </Binding>
+    <Binding name="FANTASYGLASSUI17_INPUT" category="ADDONS">
+        FantasyGlass17Navigate("input")
+    </Binding>
+    <Binding name="FANTASYGLASSUI17_WIZARD" category="ADDONS">
+        FantasyGlass17Navigate("wizard")
+    </Binding>
 </Bindings>

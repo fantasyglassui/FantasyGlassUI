@@ -178,8 +178,8 @@ local function seventeen()
     function F.finite(v) return type(v) == 'number' and v == v and v > -math.huge and v < math.huge end
     function F.clean(s, max) return type(s) == 'string' and #s > 0 and #s <= (max or 64) end
     FantasyGlassUI17 = F
-    assert(loadfile('FantasyGlassUI_Remastered/Client/Capabilities.lua'))('FantasyGlassUI_Remastered', F)
-    assert(loadfile('FantasyGlassUI_Remastered/Integration/Providers.lua'))('FantasyGlassUI_Remastered', F)
+    assert(loadfile('FantasyGlassUI/Remastered/Client/Capabilities.lua'))('FantasyGlassUI', F)
+    assert(loadfile('FantasyGlassUI/Remastered/Integration/Providers.lua'))('FantasyGlassUI', F)
     return F
 end
 

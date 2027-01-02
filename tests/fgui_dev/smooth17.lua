@@ -103,7 +103,7 @@ F.art={media='Interface\\AddOns\\FantasyGlassUI\\Media\\',layer=function() retur
 F.style={root='Interface\\AddOns\\FantasyGlassUI\\Media\\starcut\\'}
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Type.lua','Presentation/Controls.lua','Presentation/Starcut.lua',
     'Gameplay/Readouts.lua','Gameplay/Encounter.lua','Gameplay/Vitality.lua','Gameplay/Units.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',F)
 end
 local S,U,V=F.settings,F.units,F.vitality
 local style={size=15,starcut=false,solid=false,family='Fantasy',design='Astral',bg={0,0,0},accent={.3,.8,.9},secondary={.4,.5,.9},
@@ -139,9 +139,9 @@ test('the settings: barMotion Smooth / Instant (Smooth) and damageTrail (on), op
     assert(S.valid('barMotion','Instant') and not S.valid('barMotion','Slow'))
     local v=S.resolve({})
     assert(v.barMotion=='Smooth' and v.damageTrail==true,'a saved record without them reads the defaults')
-    local menu=read('FantasyGlassUI_Remastered_Options/Menu.lua')
+    local menu=read('FantasyGlassUI_Options/Remastered/Menu.lua')
     assert(menu:find('join("Studio","Information","barMotion damageTrail")',1,true),'listed with the other bar settings')
-    local words=read('FantasyGlassUI_Remastered_Locales/Languages.lua')
+    local words=read('FantasyGlassUI_Locales/Remastered/Languages.lua')
     assert(words:find('local smoothTerms={',1,true) and words:find('ipairs(smoothTerms)',1,true),'its own translation table')
     for _,k in ipairs({'"Bar motion"','"Smooth"','"Instant"','"Damage trail"'}) do
         assert(words:find('{'..k..',',1,true),'translated: '..k)
@@ -315,9 +315,9 @@ test('every card kind: player, target, party rows, raid cells, linked rows, boss
     -- The other kinds are U.card cards drawn by U.draw, which hands V.draw the unit.
     for file,needle in pairs({['Gameplay/Raid.lua']='U.draw(card,model,token)',['Gameplay/Opponents.lua']='F.units.draw(f,F.units.read(unit),unit)',
         ['Gameplay/Encounter.lua']='F.units.draw(f,data,unit)'}) do
-        assert(read('FantasyGlassUI_Remastered/'..file):find(needle,1,true),file)
+        assert(read('FantasyGlassUI/Remastered/'..file):find(needle,1,true),file)
     end
-    assert(read('FantasyGlassUI_Remastered/Gameplay/Units.lua'):find('F.vitality.draw(f,model,unit)',1,true),'the unit reaches the bars')
+    assert(read('FantasyGlassUI/Remastered/Gameplay/Units.lua'):find('F.vitality.draw(f,model,unit)',1,true),'the unit reaches the bars')
 end)
 test('the cursor and the shield stay visible over a bar the game moves',function()
     reset({healthEdge=true,shields=true})
@@ -328,7 +328,7 @@ test('the cursor and the shield stay visible over a bar the game moves',function
 end)
 test('the 16.2 import: 16.x\'s Smooth bars turned off proposes Instant (an adaptation to review)',function()
     F.saved=S.resolve({})
-    assert(loadfile('FantasyGlassUI_Remastered/Configuration/Legacy.lua'))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/Configuration/Legacy.lua'))('FantasyGlassUI',F)
     local function proposed(source)
         local plan=assert(F.legacy.propose(source,'Profile'))
         for _,g in pairs(plan.groups) do

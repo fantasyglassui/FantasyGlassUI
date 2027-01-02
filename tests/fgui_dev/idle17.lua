@@ -94,7 +94,7 @@ local function fire(ev,...)
 end
 F.ui,F.layout={},{}
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Gameplay/Group.lua','Gameplay/Resting.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file),file)('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file),file)('FantasyGlassUI',F)
 end
 local G,Rest=F.group,assert(F.rest,'F.rest: the resting module')
 local fields=F.settings.fields
@@ -296,11 +296,11 @@ test('turning it off puts everything back and stops the ticker',function()
 end)
 
 test('the studio menu, the load order and the words',function()
-    local menu=read('FantasyGlassUI_Remastered_Options/Menu.lua')
+    local menu=read('FantasyGlassUI_Options/Remastered/Menu.lua')
     assert(menu:find('join("Comfort","Reading","restFade restAlpha")',1,true),'joined to Comfort')
-    local toc=read('FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc')
+    local toc=read('FantasyGlassUI/FantasyGlassUI.toc')
     assert(toc:find('Gameplay\\Resting.lua',1,true),'listed in the toc')
-    local words=read('FantasyGlassUI_Remastered_Locales/Languages.lua')
+    local words=read('FantasyGlassUI_Locales/Remastered/Languages.lua')
     assert(words:find('local idleTerms={',1,true) and words:find('ipairs(idleTerms)',1,true))
     for _,k in ipairs({'Quiet when idle','Resting opacity %','Frames and bars'}) do
         local row=assert(words:match('\n%s*{"'..k:gsub('%%','%%%%')..'",([^\n]*)},'),k)

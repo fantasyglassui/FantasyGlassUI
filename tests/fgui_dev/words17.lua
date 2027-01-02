@@ -7,7 +7,7 @@ local F={api=1,version='x',text={},ui={},providers={register=function(_,_,t) reg
 function F.T(k) return F.text[k] or k end
 function F.try(_,_,fn,...) return pcall(fn,...) end
 _G.FantasyGlassUI17=F
-assert(loadfile('FantasyGlassUI_Remastered_Locales/Languages.lua'))('FantasyGlassUI_Remastered_Locales',F)
+assert(loadfile('FantasyGlassUI_Locales/Remastered/Languages.lua'))('FantasyGlassUI_Locales',F)
 local langs={'deDE','frFR','esES','itIT','ptBR','ruRU','koKR','zhCN'}
 local added={'Saved data','Boss frames','Arena frames','These packs are from an older version and do not work with 17.0:',
     'Update them, or turn them off in the add-on list.','Your 16.2.1 theme became its closest design, %s.',
@@ -23,7 +23,7 @@ test('each added word is translated in all eight languages',function()
     end
 end)
 test('the key-binding names are English first, then in the player\'s language',function()
-    assert(loadfile('FantasyGlassUI_Remastered/Presentation/Navigation.lua'))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/Presentation/Navigation.lua'))('FantasyGlassUI',F)
     assert(BINDING_NAME_FANTASYGLASSUI17_NAVNEXT=='Next choice' and BINDING_HEADER_FANTASYGLASSUI17=='Fantasy Glass UI 17.0')
     F.text=registered.deDE
     F.nameBindings()

@@ -400,7 +400,7 @@ end }
 F.style = { meaning = function(kind, key, _, typical) if kind == 'debuff' and key == 'Magic' then return { .1, .2, .3 } end return typical end }
 for _, file in ipairs({ 'Client/Capabilities.lua', 'Configuration/Settings.lua', 'Presentation/Type.lua', 'Presentation/Controls.lua', 'Presentation/Layout.lua',
                         'Gameplay/Readouts.lua' }) do
-    assert(loadfile('FantasyGlassUI_Remastered/' .. file))('FantasyGlassUI_Remastered', F)
+    assert(loadfile('FantasyGlassUI/Remastered/' .. file))('FantasyGlassUI', F)
 end
 F.current = F.settings.resolve({})
 F.vitality = { class = function() return 'WARRIOR' end }
@@ -441,7 +441,7 @@ end)
 test('BossAuras.lua: each boss and arena icon is cropped, ringed, in its meaning colour and 17.0\'s timer text', function()
     _G.issecretvalue = function(v) return type(v) == 'table' and v.hidden == true end
     F.opponents = { tokens = {}, auraMode = function() return 'Off' end }
-    assert(loadfile('FantasyGlassUI_Remastered/Gameplay/BossAuras.lua'))('FantasyGlassUI_Remastered', F)
+    assert(loadfile('FantasyGlassUI/Remastered/Gameplay/BossAuras.lua'))('FantasyGlassUI', F)
     local B = F.bossAuras
     local slot = B.slot(widget('Frame'))
     assert(Near(slot.icon.coords[1], .08) and Near(slot.icon.coords[2], .92), 'cropped')

@@ -136,7 +136,7 @@ test("every word batch C shows is in all eight languages", function()
     _G.FantasyGlassUI = { locales = {} }
     for l in io.lines("FantasyGlassUI_Locales/FantasyGlassUI_Locales.toc") do
         local f = l:gsub("%s+$", "")
-        if f:match("%.lua$") then assert(loadfile("FantasyGlassUI_Locales/" .. f))() end
+        if f:match("%.lua$") then assert(loadfile((("FantasyGlassUI_Locales/" .. f):gsub("\\", "/"))))() end
     end
     local L = _G.FantasyGlassUI.locales
     local words = {}

@@ -1,4 +1,4 @@
--- (17.0 in Fantasy Glass UI: boss and arena frames) The Unit Frame Designer (FantasyGlassUI_Remastered_Options/Frames.lua):
+-- (17.0 in Fantasy Glass UI: boss and arena frames) The Unit Frame Designer (FantasyGlassUI_Options/Remastered/Frames.lua):
 -- every tab has ten controls that are real 17.0 settings, its own preview and scenes, and the tabs fit the window.
 -- The Opponents tab holds the boss and arena switches and their cast line.
 local n=0
@@ -13,12 +13,12 @@ function F.finite(v) return type(v)=='number' and v==v and v>-math.huge and v<ma
 function F.clean(s,max) return type(s)=='string' and #s>0 and #s<=(max or 64) end
 function F.copy(t) if type(t)~='table' then return t end local c={} for k,v in pairs(t) do c[k]=F.copy(v) end return c end
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',F)
 end
 local fields=F.settings.fields
 
 -- The designer's own tables, read from its source (the file needs the whole studio to run).
-local src=read('FantasyGlassUI_Remastered_Options/Frames.lua')
+local src=read('FantasyGlassUI_Options/Remastered/Frames.lua')
 local function tableAt(name)
     local start=assert(src:find('local '..name..'={'),name)
     local depth,i=0,src:find('{',start)

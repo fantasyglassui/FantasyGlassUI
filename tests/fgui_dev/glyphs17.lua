@@ -24,12 +24,13 @@ local function points(s)
     end
 end
 local files={}
-for _,toc in ipairs({'FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc','FantasyGlassUI_Remastered_Options/FantasyGlassUI_Remastered_Options.toc',
-    'FantasyGlassUI_Remastered_Locales/FantasyGlassUI_Remastered_Locales.toc'}) do
+for _,toc in ipairs({'FantasyGlassUI/FantasyGlassUI.toc','FantasyGlassUI_Options/FantasyGlassUI_Options.toc',
+    'FantasyGlassUI_Locales/FantasyGlassUI_Locales.toc'}) do
     local folder=toc:match('^[^/]+')
     local text=assert(read(toc),toc)
     for line in text:gmatch('[^\r\n]+') do
-        if line:match('%.lua%s*$') and not line:match('^#') then files[#files+1]=folder..'/'..line:gsub('\\','/'):gsub('%s+$','') end
+        if line:match('%.lua%s*$') and line:match('^Remastered\\') then   -- (three core folders: 17.0's own files)
+            files[#files+1]=folder..'/'..line:gsub('\\','/'):gsub('%s+$','') end
     end
 end
 for _,f in ipairs({'FantasyGlassUI/Remaster17.lua','FantasyGlassUI/Look17.lua','FantasyGlassUI/Look17Art.lua','FantasyGlassUI/Plates17.lua','FantasyGlassUI_Planner/Provider17.lua',

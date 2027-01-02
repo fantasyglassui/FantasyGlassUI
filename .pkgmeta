@@ -1,6 +1,6 @@
 # How the CurseForge packager builds the core zip (see .github/workflows/release.yml).
 # (17.0) The art in these folders is .blp (DXT, tools/art_blp.py) and, where it could not be converted, .tga: both ship.
-# (15.6) The core is the folders below (since 17.0 six: the 17.0 build's three with the 16.x three). Each optional pack has its own CurseForge project and its own
+# (15.6) The core is the three folders below (17.0's build is inside them, in their Remastered subfolders). Each optional pack has its own CurseForge project and its own
 # .pkgmeta-<pack> file; the core lists them as optional add-ons, so the CurseForge app offers them.
 package-as: FantasyGlassUI
 
@@ -8,9 +8,6 @@ move-folders:
   FantasyGlassUI/FantasyGlassUI: FantasyGlassUI
   FantasyGlassUI/FantasyGlassUI_Options: FantasyGlassUI_Options
   FantasyGlassUI/FantasyGlassUI_Locales: FantasyGlassUI_Locales
-  FantasyGlassUI/FantasyGlassUI_Remastered: FantasyGlassUI_Remastered
-  FantasyGlassUI/FantasyGlassUI_Remastered_Options: FantasyGlassUI_Remastered_Options
-  FantasyGlassUI/FantasyGlassUI_Remastered_Locales: FantasyGlassUI_Remastered_Locales
 
 ignore:
   - .github

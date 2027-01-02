@@ -27,3 +27,6 @@ Locales16_D.lua
 Locales16_A.lua
 Locales16_F.lua
 Locales17.lua
+
+# (17.0) 17.0's words, after the 16.x ones
+Remastered\Languages.lua

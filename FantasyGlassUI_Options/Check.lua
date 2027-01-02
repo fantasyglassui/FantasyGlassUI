@@ -211,6 +211,10 @@ function ns:SelfCheck(quiet)
     add("Fantasy Glass UI " .. ns.version .. " by " .. ns.author .. " - self-check")
     add(format("Client %s (build %s), interface %s, locale %s", tostring(ver), tostring(build), tostring(toc), tostring(GetLocale and GetLocale() or "?")))
     add("Game: " .. tostring(ns.clientName or "unknown"))          -- (17.0) WoW: Forever or retail (ClientValues.lua)
+    do                                                          -- (17.0: three core folders) an old 17.0 folder left behind
+        local old = ns.OldFolders17 and ns:OldFolders17() or {}
+        add("Old 17.0 folders: " .. (#old == 0 and "none" or ("STILL INSTALLED: " .. table.concat(old, ", ") .. " (delete them from Interface/AddOns, then /reload)")))
+    end
     if ns.IsRetail and type(ns.RETAIL_OFF) == "table" then
         local keys = {}
         for key in pairs(ns.RETAIL_OFF) do keys[#keys + 1] = key end
@@ -401,7 +405,9 @@ function ns:SelfCheck(quiet)
             local state = ns.loaded[m.key] and "running" or (ns.db[m.key] and "NOT RUNNING" or "")
             if ns.healthOff[m.key] and not ns.loaded[m.key] then state = "off after the game's update (/fgui health)" end
             if ns.ClientOff and ns:ClientOff(m.key) then state = "off on retail: " .. ns:ClientOff(m.key) end      -- (17.0)
-            if ns.steppedAside[m.key] then state = "left to " .. ns.steppedAside[m.key] .. " (another add-on that does this)" end
+            if ns.steppedAside[m.key] then
+                state = ns.steppedAside[m.key] == ns.AS17 and "done by 17.0's frames" or ("left to " .. ns.steppedAside[m.key] .. " (another add-on that does this)")
+            end
             if ns.aurasLocked and ns.db[m.key] then
                 if m.key == "auraBars" or m.key == "raidFrames" then state = "the game's own, restyled"
                 elseif m.key == "buffAlerts" then state = "not available on this client" end

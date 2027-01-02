@@ -19,7 +19,7 @@
 ## X-Curse-Project-ID: 1798626
 ## IconTexture: Interface\AddOns\FantasyGlassUI\Media\icon.tga
 ## OptionalDeps: Questie
-## SavedVariables: FantasyGlassUIDB
+## SavedVariables: FantasyGlassUIDB, FantasyGlassUIRemasteredDB, FantasyGlassUIRemastered2DB, FantasyGlassUIRemastered3DB, FantasyGlassUIRemastered4DB, FantasyGlassUIRemastered5DB, FantasyGlassUIRemastered6DB, FantasyGlassUIRemastered7DB, FantasyGlassUIRemastered8DB, FantasyGlassUIRemastered9DB, FantasyGlassUIRemastered10DB, FantasyGlassUIRemastered11DB, FantasyGlassUIRemastered12DB, FantasyGlassUIRemastered13DB, FantasyGlassUIRemastered14DB, FantasyGlassUIRemastered15DB, FantasyGlassUIRemastered16DB, FantasyGlassUIRemastered17DB, FantasyGlassUIRemastered18DB, FantasyGlassUIRemastered19DB, FantasyGlassUIRemastered20DB, FantasyGlassUIRemastered21DB, FantasyGlassUIRemastered22DB, FantasyGlassUIRemastered23DB, FantasyGlassUIRemastered24DB, FantasyGlassUIRemastered25DB, FantasyGlassUIRemastered26DB, FantasyGlassUIRemastered27DB, FantasyGlassUI17Planner27DB, FantasyGlassUI17Gold27DB, FantasyGlassUI17Analytics27DB, FantasyGlassUI17Workbench27DB
 
 ClientValues.lua
 TaintLedger.lua
@@ -276,3 +276,60 @@ Look17.lua
 Look17Art.lua
 Plates17.lua
 PlatesPlus.lua
+
+# (17.0) The 17.0 build, after every 16.x file (its bindings are in Bindings.xml)
+Remastered\Bootstrap\Start.lua
+Remastered\Client\Capabilities.lua
+Remastered\Foundation\Runtime.lua
+Remastered\Configuration\Settings.lua
+Remastered\Foundation\Storage.lua
+Remastered\Configuration\Presets.lua
+Remastered\Configuration\FramePresets.lua
+Remastered\Configuration\Library.lua
+Remastered\Configuration\Collections.lua
+Remastered\Configuration\Profiles.lua
+Remastered\Configuration\Share.lua
+Remastered\Configuration\RoleProfiles.lua
+Remastered\Foundation\Performance.lua
+Remastered\Foundation\Profiler.lua
+Remastered\Integration\Providers.lua
+Remastered\Integration\Installation.lua
+Remastered\Presentation\Style.lua
+Remastered\Presentation\Type.lua
+Remastered\Presentation\Controls.lua
+Remastered\Presentation\Finish.lua
+Remastered\Presentation\Navigation.lua
+Remastered\Presentation\Layout.lua
+Remastered\Presentation\Stars.lua
+Remastered\Presentation\Artwork.lua
+Remastered\Presentation\Starcut.lua
+Remastered\Presentation\Docking.lua
+Remastered\Configuration\Legacy.lua
+Remastered\Configuration\Layouts.lua
+Remastered\Configuration\Rules.lua
+Remastered\Gameplay\ActionReadout.lua
+Remastered\Gameplay\Bindings.lua
+Remastered\Gameplay\Readouts.lua
+Remastered\Gameplay\PointLog.lua
+Remastered\Gameplay\Encounter.lua
+Remastered\Gameplay\Vitality.lua
+Remastered\Gameplay\Group.lua
+Remastered\Gameplay\Resting.lua
+Remastered\Gameplay\Units.lua
+Remastered\Gameplay\Opponents.lua
+Remastered\Gameplay\BossAuras.lua
+Remastered\Gameplay\Raid.lua
+Remastered\Gameplay\Trial.lua
+Remastered\Gameplay\Journal.lua
+Remastered\Gameplay\Travel.lua
+Remastered\Gameplay\Warnings.lua
+Remastered\Gameplay\Signals.lua
+Remastered\Gameplay\QuestWatch.lua
+Remastered\Gameplay\Field.lua
+Remastered\Gameplay\Inspect.lua
+Remastered\Gameplay\Keystone.lua
+Remastered\Integration\Windows.lua
+Remastered\Integration\EditMode.lua
+Remastered\Recovery\Comfort.lua
+Remastered\Presentation\Tour.lua
+Remastered\Bootstrap\Launch.lua

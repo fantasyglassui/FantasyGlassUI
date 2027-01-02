@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------------------------
--- (17.0) The Workbench pack as 17.0's "Workbench" provider (FantasyGlassUI_Remastered/Integration/Providers.lua).
+-- (17.0) The Workbench pack as 17.0's "Workbench" provider (FantasyGlassUI/Remastered/Integration/Providers.lua).
 -- 17.0's project board and its pages (Supplies, Market review, Allocation, Recipe steps, Recipe comparison, Merchant
 -- basket, Batch costs, Project budget, Project funding, Account bank pantry, Shopping route, Quote history) read a
 -- small list of crafting projects: a main material, more materials per batch, how many batches, and what it makes.
@@ -10,7 +10,7 @@
 -- Data: FantasyGlassUI17Workbench27DB.characters[character] = the current project
 --   { label, id, need, parts = { [itemID] = per batch }, target, yield, output, projects = { [label] = project } }
 -- or {} before the first project.
--- (The store is declared in FantasyGlassUI_Remastered.toc, so 17.0 reads it before this pack loads.)
+-- (The store is declared in FantasyGlassUI.toc, so 17.0 reads it before this pack loads.)
 ------------------------------------------------------------------------------------------
 local F = _G.FantasyGlassUI17
 if type(F) ~= "table" or type(F.providers) ~= "table" or type(F.providers.register) ~= "function" then return end

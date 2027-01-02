@@ -78,7 +78,7 @@ F.stars={trace=function() end}
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Style.lua','Presentation/Type.lua','Presentation/Controls.lua',
     'Presentation/Layout.lua','Presentation/Artwork.lua','Presentation/Starcut.lua','Gameplay/Readouts.lua','Gameplay/Encounter.lua',
     'Gameplay/Vitality.lua','Gameplay/Group.lua','Gameplay/Units.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',F)
 end
 local U,L=F.units,F.layout
 

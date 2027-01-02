@@ -3423,8 +3423,10 @@ local CONFLICTS = {
     { "MinimapButtonButton", { "buttonBag" } }, { "MBB", { "buttonBag" } },
     { "OmniCC",              { "cooldownText" } },
 }
+-- (17.0: three core folders) What ns:ConflictFor gives for a job 17.0's frames do now: 17.0 is no folder of its own.
+ns.AS17 = "Fantasy Glass UI 17.0"
 function ns:ConflictFor(key)
-    if ns.Replaced17 and ns.Replaced17(key) then return "FantasyGlassUI_Remastered" end   -- (17.0: its frames take the place of ours)
+    if ns.Replaced17 and ns.Replaced17(key) then return ns.AS17 end   -- (17.0: its frames take the place of ours)
     if ns.db and ns.db.stepAside == false then return nil end
     local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded
     if not isLoaded then return nil end
@@ -3810,7 +3812,7 @@ f:SetScript("OnEvent", function(_, event, name)
         if ns.db.loginLine ~= false then ns:Print("v%s loaded (%d modules). Type |cffffff00/fgui|r for options.", ns.version, count) end
         if #stepped > 0 then
             local seen, names = {}, {}
-            for _, name in ipairs(stepped) do if not seen[name] and name ~= "FantasyGlassUI_Remastered" then seen[name] = true; names[#names + 1] = name end end
+            for _, name in ipairs(stepped) do if not seen[name] and name ~= ns.AS17 then seen[name] = true; names[#names + 1] = name end end
             if #names > 0 then                                  -- (17.0's own frames are not "another add-on")
                 ns:Print("Leaving some jobs to your other add-ons (%s). |cffffff00/fgui check|r lists which; |cffffff00/fgui conflicts off|r makes Fantasy Glass UI do them anyway.", table.concat(names, ", "))
             end
@@ -3818,6 +3820,7 @@ f:SetScript("OnEvent", function(_, event, name)
         ns:BagSectionsNote()                                -- (once, if this profile's bag sections were just switched on)
         if ns.RetiredThemeNote then ns:RetiredThemeNote() end   -- (14.0) once per account, if your theme was retired for its twin
         if ns.PackMovedNote then pcall(ns.PackMovedNote, ns, FantasyGlassUIDB, ns.freshInstall) end   -- (15.7) Planner or Gold missing since the 15.6 split: where to get it
+        if ns.OldFoldersNote then pcall(ns.OldFoldersNote, ns) end   -- (17.0: three core folders) an old 17.0 folder left behind
         if ns.SpeechCalmOnce then pcall(ns.SpeechCalmOnce, ns, ns.db) end   -- (16.0.2) speech the all-on setup had switched on: off, once
         if ns.BaganatorTip then ns:BaganatorTip() end       -- (BagWindow.lua: once per account, where to find the bag slots)
         -- swing timers switched off again: give Blizzard's own swing bars back

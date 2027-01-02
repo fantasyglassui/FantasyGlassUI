@@ -21,9 +21,9 @@ test('17.0 checks its own Options and Locales folders, and the packs by their na
  _G.C_AddOns={GetAddOnMetadata=function(name) asked[#asked+1]=name; return '16.2.1' end}
  local F={version='16.2.1',client={method=function(t,k) return t[k] end,get=function(fn,...) return fn(...) end}}
  _G.FantasyGlassUI17=F
- assert(loadfile('FantasyGlassUI_Remastered/Integration/Providers.lua'))('FantasyGlassUI_Remastered',F)
+ assert(loadfile('FantasyGlassUI/Remastered/Integration/Providers.lua'))('FantasyGlassUI',F)
  F.providers.status('Options'); F.providers.status('Locales'); F.providers.status('Planner')
- assert(asked[1]=='FantasyGlassUI_Remastered_Options' and asked[2]=='FantasyGlassUI_Remastered_Locales' and asked[3]=='FantasyGlassUI_Planner')
+ assert(asked[1]=='FantasyGlassUI_Options' and asked[2]=='FantasyGlassUI_Locales' and asked[3]=='FantasyGlassUI_Planner')
  _G.C_AddOns=nil; _G.FantasyGlassUI17=nil
 end)
 
@@ -31,8 +31,8 @@ test('/fgui17 help shows the one list the core keeps, with 17.0 first',function(
  local got
  _G.SlashCmdList={FANTASYGLASSUI=function(m) got=m end}
  _G.FantasyGlassUI17=nil
- local F={}
- assert(loadfile('FantasyGlassUI_Remastered/Bootstrap/Start.lua'))('FantasyGlassUI_Remastered',F)
+ assert(loadfile('FantasyGlassUI/Remastered/Bootstrap/Start.lua'))('FantasyGlassUI',{})
+ local F=_G.FantasyGlassUI17   -- (three core folders: Start.lua makes 17.0's own table)
  F.dispatch('help bags')
  assert(got=='help bags')
  got=nil; F.command=function(cmd) return 'ran '..cmd end
@@ -93,7 +93,7 @@ test('with the 17.0 build loaded only its greeting greets: 16.x\'s quick setup s
  local branch=core:sub(at,at+800)
  assert(branch:find('if not (ns.Remastered17 and ns.Remastered17()) then',1,true) and branch:find('ShowQuickSetup',1,true))
  assert(branch:find('seenVersion',1,true))                            -- (and a first run still gets no release notes)
- local launch=read('FantasyGlassUI_Remastered/Bootstrap/Launch.lua')
+ local launch=read('FantasyGlassUI/Remastered/Bootstrap/Launch.lua')
  assert(launch:find('elseif not D.row then',1,true))
 end)
 

@@ -46,7 +46,7 @@ C_SpecializationInfo={GetSpecialization=function() return spec end,
 for _,file in ipairs({'Bootstrap/Start.lua','Client/Capabilities.lua','Foundation/Runtime.lua','Configuration/Settings.lua',
     'Foundation/Storage.lua','Configuration/Presets.lua','Configuration/Library.lua','Configuration/Collections.lua',
     'Configuration/Profiles.lua','Configuration/Share.lua','Configuration/RoleProfiles.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',_G.FantasyGlassUI17 or {})
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',_G.FantasyGlassUI17 or {})
 end
 local F=_G.FantasyGlassUI17
 local S,D,R,C=F.settings,F.store,F.runtime,F.client
@@ -271,7 +271,7 @@ function W.back(page) W.went=page end
 function W.open(hub,view,arg) view.open(hub,arg) end
 local function find(label) for _,b in ipairs(buttons) do if b.label==label then return b end end end
 for _,file in ipairs({'Exchange.lua','ProfileDesk.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered_Options/'..file))('FantasyGlassUI_Remastered_Options',F)
+    assert(loadfile('FantasyGlassUI_Options/Remastered/'..file))('FantasyGlassUI_Options',F)
 end
 test('importing goes through preview and Review; nothing is applied before the player applies it',function()
     local code=S.exportProfile()
@@ -330,7 +330,7 @@ test('its words are in all eight languages',function()
     function L.try(_,_,fn,...) return pcall(fn,...) end
     local keep=_G.FantasyGlassUI17
     _G.FantasyGlassUI17=L
-    assert(loadfile('FantasyGlassUI_Remastered_Locales/Languages.lua'))('FantasyGlassUI_Remastered_Locales',L)
+    assert(loadfile('FantasyGlassUI_Locales/Remastered/Languages.lua'))('FantasyGlassUI_Locales',L)
     _G.FantasyGlassUI17=keep
     local words={'Profile by role','Tank profile','Spec 4 profile','None','Roles','Copy whole profile','Everything else',
         'Share your setup','Role profiles','%s: profile %s is on. /fgui undo goes back.',

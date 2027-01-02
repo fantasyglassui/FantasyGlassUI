@@ -1063,7 +1063,7 @@ function ns:ToggleMove(quiet)
     end
 end
 
--- (17.0 in Fantasy Glass UI: one Move for everything) 17.0's Move mode (FantasyGlassUI_Remastered_Options/Move.lua)
+-- (17.0 in Fantasy Glass UI: one Move for everything) 17.0's Move mode (FantasyGlassUI_Options/Remastered/Move.lua)
 -- opens these panel movers with it and closes them with it (on: true / false), without the chat lines; its Frames /
 -- Panels / All chips show or hide them while it is open (ShowMovePanels17). The panels' own bar stands under 17.0's.
 -- A panel placed here is saved as it always was (this bar's Undo, Ctrl+Z, puts it back).
@@ -1099,7 +1099,7 @@ function ns:ShowMovePanels17(show)
 end
 
 -- (17.0 in Fantasy Glass UI: one Move, finished) One Discard and one Undo for the whole Move. 17.0's Move
--- (FantasyGlassUI_Remastered_Options/Move.lua) notes every panel's saved place, size and show rule when it opens
+-- (FantasyGlassUI_Options/Remastered/Move.lua) notes every panel's saved place, size and show rule when it opens
 -- (PanelPlaces17); its Discard, the studio's Discard, and /fgui undo after a Move was applied (17.0's
 -- Foundation/Storage.lua) put them back (RestorePanels17). Putting them back is one step on this bar's own undo, so
 -- Ctrl+Z brings the moves back again. Nothing moves in a fight: it waits for the fight to end.

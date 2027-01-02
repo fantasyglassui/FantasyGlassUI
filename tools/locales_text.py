@@ -8,7 +8,8 @@ FOLDER = os.path.join(ROOT, 'FantasyGlassUI_Locales')
 
 def locale_files(folder=FOLDER):
     toc = os.path.join(folder, 'FantasyGlassUI_Locales.toc')
-    names = [l.strip() for l in open(toc, encoding='utf-8-sig') if l.strip().endswith('.lua') and not l.startswith('#')]
+    # (17.0: three core folders) 17.0's words (Remastered\Languages.lua, in the same folder) are not the 16.x tables
+    names = [l.strip() for l in open(toc, encoding='utf-8-sig') if l.strip().endswith('.lua') and not l.startswith(('#', 'Remastered'))]
     return [os.path.join(folder, n) for n in names]
 
 

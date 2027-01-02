@@ -188,8 +188,8 @@ return table.concat(lines, "\\n"), #secretOrder, #handlers, #ns.modules''')
 
 os.chdir(ROOT + 'FantasyGlassUI')
 OPT = '../FantasyGlassUI_Options/'
-toc = [l.strip() for l in open('FantasyGlassUI.toc') if l.strip().endswith('.lua')]
-opt_toc = [l.strip() for l in open(OPT + 'FantasyGlassUI_Options.toc') if l.strip().endswith('.lua')]
+toc = [l.strip() for l in open('FantasyGlassUI.toc') if l.strip().endswith('.lua') and not l.startswith('Remastered')]
+opt_toc = [l.strip() for l in open(OPT + 'FantasyGlassUI_Options.toc') if l.strip().endswith('.lua') and not l.startswith('Remastered')]
 srcs = {}
 for f in toc: srcs[f] = instrument(open(f).read(), f)
 for f in opt_toc: srcs['options/' + f] = instrument(open(OPT + f).read(), f)
@@ -201,14 +201,20 @@ for pre, d, name in FOLDERS:
 srcs['locales/Locales.lua'] = __import__('sys').path.insert(0, '../tools') or __import__('locales_text').locales_text('../FantasyGlassUI_Locales')     # (the translations folder: only tables)
 # (17.0) the 17.0 build, as tests/smoke.py loads it (its R17 list: the Remastered core at startup, its studio and words on
 # demand), every file rewritten as the others are
-R17 = [('remastered/', '../FantasyGlassUI_Remastered/', 'FantasyGlassUI_Remastered'),
-       ('remastered_options/', '../FantasyGlassUI_Remastered_Options/', 'FantasyGlassUI_Remastered_Options'),
-       ('remastered_locales/', '../FantasyGlassUI_Remastered_Locales/', 'FantasyGlassUI_Remastered_Locales')]
+# (17.0: three core folders: the Remastered subfolders of the core's three, after their 16.x files in each TOC)
+R17 = [('remastered/', '../FantasyGlassUI/Remastered/', 'Remastered'),
+       ('remastered_options/', '../FantasyGlassUI_Options/Remastered/', 'Remastered_Options'),
+       ('remastered_locales/', '../FantasyGlassUI_Locales/Remastered/', 'Remastered_Locales')]
 def _toc_field(path, field):
     for l in open(path, encoding='utf-8'):
         if l.startswith('## ' + field + ':'): return l.split(':', 1)[1].strip()
-r17_toc = {name: [l.strip().replace('\\', '/') for l in open(d + name + '.toc', encoding='utf-8') if l.strip().endswith('.lua')] for _, d, name in R17}
-R17_SAVED = [x.strip() for x in (_toc_field('../FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc', 'SavedVariables') or '').split(',') if x.strip()]
+def _r17_files(d):
+    parent = d[:-len('Remastered/')]
+    addon = parent.rstrip('/').split('/')[-1]
+    return [l.strip().replace('\\', '/')[len('Remastered/'):] for l in open(parent + addon + '.toc', encoding='utf-8')
+            if l.strip().endswith('.lua') and l.startswith('Remastered')]
+r17_toc = {name: _r17_files(d) for _, d, name in R17}
+R17_SAVED = [x.strip() for x in (_toc_field('../FantasyGlassUI/FantasyGlassUI.toc', 'SavedVariables') or '').split(',') if x.strip() and x.strip() != 'FantasyGlassUIDB']
 ADDON_VERSIONS = {os.path.basename(p)[:-4]: _toc_field(p, 'Version') for p in __import__('glob').glob('../FantasyGlassUI*/*.toc')}
 srcs17 = {pre + f: instrument(open(d + f, encoding='utf-8').read(), f) for pre, d, name in R17 for f in r17_toc[name]}
 plan_codes = open(ROOT + "tests/plan_codes.txt", encoding="utf-8").read()

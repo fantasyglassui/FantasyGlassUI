@@ -1,7 +1,7 @@
 local ns = _G.FantasyGlassUI
 if type(ns) ~= "table" then return end
 ------------------------------------------------------------------------------------------
--- (17.0) The planner pack as 17.0's "Planner" provider (FantasyGlassUI_Remastered/Integration/Providers.lua).
+-- (17.0) The planner pack as 17.0's "Planner" provider (FantasyGlassUI/Remastered/Integration/Providers.lua).
 -- 17.0 follows a short list of stops (a name and a place on a map) with a cursor: the field panel's route guide,
 -- Route progress, Map visits, Route order, Route sections, Compass, Atlas, Map floors, Quest objectives and the
 -- shopping route read it. The list is filled from what 16.x already has: /fgui plan import copies the route you
@@ -10,7 +10,7 @@ if type(ns) ~= "table" then return end
 -- have not reached. Nothing here moves, clicks or targets anything for the player.
 -- Data: FantasyGlassUI17Planner27DB.characters[character] = { { name, map, x, y, questID? }, ..., previous = {...}? }
 -- and .progress[character] = { index = the current stop } (Providers.lua keeps them side by side).
--- (The store is declared in FantasyGlassUI_Remastered.toc, so 17.0 reads it before this pack loads.)
+-- (The store is declared in FantasyGlassUI.toc, so 17.0 reads it before this pack loads.)
 ------------------------------------------------------------------------------------------
 local F = _G.FantasyGlassUI17
 

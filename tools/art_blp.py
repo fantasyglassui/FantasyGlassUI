@@ -31,9 +31,8 @@ import sys
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FOLDERS = ("FantasyGlassUI", "FantasyGlassUI_Options", "FantasyGlassUI_Locales", "FantasyGlassUI_Remastered",
-           "FantasyGlassUI_Remastered_Options", "FantasyGlassUI_Remastered_Locales", "FantasyGlassUI_Planner",
-           "FantasyGlassUI_Gold", "FantasyGlassUI_Analytics", "FantasyGlassUI_Workbench")
+FOLDERS = ("FantasyGlassUI", "FantasyGlassUI_Options", "FantasyGlassUI_Locales", "FantasyGlassUI_Planner",
+           "FantasyGlassUI_Gold", "FantasyGlassUI_Analytics", "FantasyGlassUI_Workbench")   # (17.0's files: in the first three)
 MIN_PSNR = 35.0          # colour (premultiplied by alpha: what is seen), dB
 MIN_PSNR_ALPHA = 38.0    # alpha, dB
 # Art kept as .tga on purpose (relative to ROOT, forward slashes): prefix match.

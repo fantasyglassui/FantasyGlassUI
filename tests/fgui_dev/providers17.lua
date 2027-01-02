@@ -74,8 +74,8 @@ F.travel = {
     end,
     current = function(d) return d and d.ref == JOURNAL end,
     commit = function(d) if d.ref ~= JOURNAL or not d.dirty then return nil, 'Journal changed.' end JOURNAL = F.copy(d.j) return true, 'Journal saved for this character.' end }
-assert(loadfile('FantasyGlassUI_Remastered/Integration/Providers.lua'))('FantasyGlassUI_Remastered', F)
-assert(loadfile('FantasyGlassUI_Remastered/Gameplay/Field.lua'))('FantasyGlassUI_Remastered', F)
+assert(loadfile('FantasyGlassUI/Remastered/Integration/Providers.lua'))('FantasyGlassUI', F)
+assert(loadfile('FantasyGlassUI/Remastered/Gameplay/Field.lua'))('FantasyGlassUI', F)
 local P = F.providers
 
 local function keys(t) local s = {} for k in pairs(t) do s[#s + 1] = tostring(k) end table.sort(s) return table.concat(s, ',') end
@@ -86,14 +86,15 @@ local function toc(folder)
 end
 
 test('each pack lists its provider, the packs loaded at login load after 17.0, and 17.0 declares the stores', function()
-    local remastered = toc('FantasyGlassUI_Remastered')
+    local remastered = toc('FantasyGlassUI')
     local folders = assert(io.open('FantasyGlassUI/Folders.lua')):read('a')
     for _, key in ipairs({ 'Planner', 'Gold', 'Analytics', 'Workbench' }) do
         local folder = 'FantasyGlassUI_' .. key
         local text = toc(folder)
         assert(text:match('\nProvider17%.lua\n'), folder .. ': Provider17.lua is not listed')
         local lod = text:match('\n## LoadOnDemand: 1') ~= nil
-        assert(lod or text:match('\n## OptionalDeps:[^\n]*FantasyGlassUI_Remastered'), folder .. ': loads at login before 17.0')
+        -- (17.0: three core folders) 17.0 is inside FantasyGlassUI, so needing the core is loading after 17.0
+        assert(text:match('\n## RequiredDeps: FantasyGlassUI\r?\n'), folder .. ': loads after the core, and so after 17.0')
         assert(not text:match('SavedVariables'), folder .. ': the 17.0 store belongs to 17.0')
         assert(remastered:match('\n## SavedVariables:[^\n]*FantasyGlassUI17' .. key .. '27DB'), 'FantasyGlassUI17' .. key .. '27DB not declared')
         if lod then

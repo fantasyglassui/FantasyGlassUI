@@ -17,11 +17,11 @@ stays available with `/fgui classic`.
 
 ## Install
 
-Use the CurseForge app, or download the zip and put its **six folders** (`FantasyGlassUI`,
-`FantasyGlassUI_Options`, `FantasyGlassUI_Locales`, `FantasyGlassUI_Remastered`,
-`FantasyGlassUI_Remastered_Options`, `FantasyGlassUI_Remastered_Locales`) side by side in
+Use the CurseForge app, or download the zip and put its **three folders** (`FantasyGlassUI`,
+`FantasyGlassUI_Options`, `FantasyGlassUI_Locales`) side by side in
 `World of Warcraft/_forever_/Interface/AddOns/` (on retail: `World of Warcraft/_retail_/Interface/AddOns/`).
-The optional packs are separate downloads, each one more folder: Planner (`FantasyGlassUI_Planner`),
+17.0 is inside these three. If you tried a 17.0 preview, delete the three folders it came with: the add-on
+names any it finds, in chat and in `/fgui selftest`. The optional packs are separate downloads, each one more folder: Planner (`FantasyGlassUI_Planner`),
 Gold (`FantasyGlassUI_Gold`), Analytics (`FantasyGlassUI_Analytics`) and Workbench (`FantasyGlassUI_Workbench`). A guided setup opens the first time you log in,
 and offers to bring your 16.2 settings over for review. On retail the Planner and the swing timer stay off:
 the quest guides are built from WoW: Forever's quests and maps, and retail has no swing event.
@@ -32,12 +32,9 @@ More on the wiki's [Installation](../../wiki/Installation) and
 
 | Folder | What it is |
 |---|---|
-| `FantasyGlassUI/` | The add-on itself: every feature, the themes, the art in `Media/` |
-| `FantasyGlassUI_Options/` | The options window, the setup and the self-check, loaded only when opened |
-| `FantasyGlassUI_Locales/` | The translations, loaded only for languages other than English |
-| `FantasyGlassUI_Remastered/` | The 17.0 build: its frames, HUD, placement, profiles and saved data |
-| `FantasyGlassUI_Remastered_Options/` | The 17.0 studio and guided setup |
-| `FantasyGlassUI_Remastered_Locales/` | The 17.0 build's translations |
+| `FantasyGlassUI/` | The add-on itself: every feature, the themes, the art in `Media/`; the 17.0 build (its frames, HUD, placement, profiles and saved data) in `Remastered/` |
+| `FantasyGlassUI_Options/` | The options window, the setup and the self-check, loaded only when opened; the 17.0 studio and guided setup in `Remastered/` |
+| `FantasyGlassUI_Locales/` | The translations, loaded only for languages other than English; the 17.0 build's in `Remastered/` |
 | `FantasyGlassUI_Planner/` | The route planner for the quest guides, loaded the first time it is used |
 | `FantasyGlassUI_Gold/` | Ways to make gold, loaded the first time it is opened or the auction house is visited |
 | `FantasyGlassUI_Analytics/` | Fight and gold history, reports and CSV export |

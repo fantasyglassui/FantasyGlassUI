@@ -128,7 +128,7 @@ F.style={root='Interface\\AddOns\\FantasyGlassUI\\Media\\starcut\\'}
 F.warnings={watched=function() return false end}
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Type.lua','Presentation/Controls.lua','Presentation/Layout.lua','Presentation/Starcut.lua',
     'Gameplay/Readouts.lua','Gameplay/Encounter.lua','Gameplay/Vitality.lua','Gameplay/Units.lua','Gameplay/Opponents.lua','Gameplay/BossAuras.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',F)
 end
 F.client.transitions=true
 local style={size=15,starcut=false,solid=false,family='Fantasy',design='Astral',bg={0,0,0},accent={.3,.8,.9},secondary={.4,.5,.9},
@@ -231,9 +231,9 @@ test('the settings: off by default, optional, next to bossFrames in the studio; 
     local c=S.fields.bossAuraCount
     assert(c and c.default==6 and c.group=='Layout' and c.optional and same(c.choices,{4,6,8}))
     assert(v.bossAuras=='Off' and v.arenaAuras=='Off' and v.bossAuraCount==6)
-    local menu=read('FantasyGlassUI_Remastered_Options/Menu.lua')
+    local menu=read('FantasyGlassUI_Options/Remastered/Menu.lua')
     assert(menu:find('group%("Layout","Placement","[^"]*bossFrames[^"]*bossAuras bossAuraCount arenaAuras"'),'on the Placement line')
-    local list=read('FantasyGlassUI_Remastered_Options/Frames.lua'):match('Opponents=(%b{})')
+    local list=read('FantasyGlassUI_Options/Remastered/Frames.lua'):match('Opponents=(%b{})')
     local count=0 for _ in list:gmatch('"%w+"') do count=count+1 end
     assert(count==10,'the Opponents tab keeps ten controls: '..count)
     assert(B,'the boss debuffs part is loaded')

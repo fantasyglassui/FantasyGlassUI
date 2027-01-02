@@ -125,7 +125,7 @@ F.ui,F.layout,F.style={},{},{root=''}
 -- The player's spell book, as Encounter.lua reads it (E.knows).
 F.encounter={knows=function(id) return known[id]==true end}
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Gameplay/Group.lua','Gameplay/Units.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',F)
 end
 F.encounter={knows=function(id) return known[id]==true end}
 local G=F.group
@@ -158,7 +158,7 @@ test('the settings: dispelCue and aggroCue, Off by default, optional, in the stu
         local d=assert(fields[k],'a '..k..' setting')
         assert(d.default==false and d.optional,k)
     end
-    local menu=read('FantasyGlassUI_Remastered_Options/Menu.lua')
+    local menu=read('FantasyGlassUI_Options/Remastered/Menu.lua')
     local line=assert(menu:match('group%("Layout","Party and raid","([^"]*)"'))
     assert((' '..line..' '):find(' rangeFade rangeAlpha dispelCue aggroCue '),'appended after rangeAlpha')
 end)
@@ -402,7 +402,7 @@ test('the card layout places the cues to the card\'s size',function()
 end)
 
 test('the words are translated (groupCueTerms)',function()
-    local src=read('FantasyGlassUI_Remastered_Locales/Languages.lua')
+    local src=read('FantasyGlassUI_Locales/Remastered/Languages.lua')
     local block=assert(src:match('local groupCueTerms=(%b{})'),'a groupCueTerms table')
     for _,w in ipairs({'Dispel highlight','Aggro edge'}) do
         local row=assert(block:match('{"'..w..'",([^\n]*)}'),w)

@@ -184,7 +184,7 @@ test('17.0 answers the commands it does the job of; the core keeps its own, and 
  assert(not ns.Knows17('units') and ns.To17('status')==false)
 end)
 test('every word the 17.0 build answers is in the list the core hands on, and nothing else',function()
- local src=io.open('FantasyGlassUI_Remastered/Bootstrap/Launch.lua'):read('*a')
+ local src=io.open('FantasyGlassUI/Remastered/Bootstrap/Launch.lua'):read('*a')
  local words={help=true}
  for w in src:gmatch('cmd=="(%w+)"') do words[w]=true end
  for body in src:gmatch('local %w+=%(%{([^}]*)%}%)%[cmd%]') do
@@ -236,7 +236,7 @@ local NINE={'Obsidian','Glacier','Sapphire','Royal Sovereign','Dragonfire','Emer
 test('each of the nine 17.0 designs is its own 16.x Signature design, and its art is in the add-on',function()
  local m=LoadLook()
  local sig=io.open('FantasyGlassUI/SignatureThemes.lua'):read('*a')
- local style=io.open('FantasyGlassUI_Remastered/Presentation/Style.lua'):read('*a')
+ local style=io.open('FantasyGlassUI/Remastered/Presentation/Style.lua'):read('*a')
  local seen={}
  for _,d in ipairs(NINE) do
   local key=m.Follow17Key(d)

@@ -47,7 +47,7 @@ C_SpecializationInfo={GetSpecialization=function() return spec end,
 for _,file in ipairs({'Bootstrap/Start.lua','Client/Capabilities.lua','Foundation/Runtime.lua','Configuration/Settings.lua',
     'Foundation/Storage.lua','Configuration/Presets.lua','Configuration/Library.lua','Configuration/Collections.lua',
     'Configuration/Profiles.lua','Configuration/Share.lua','Configuration/RoleProfiles.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',_G.FantasyGlassUI17 or {})
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',_G.FantasyGlassUI17 or {})
 end
 local F=_G.FantasyGlassUI17
 local S,D,R,C=F.settings,F.store,F.runtime,F.client
@@ -256,13 +256,13 @@ F.workspace=W
 function W.back(page) W.went=page end
 function W.open(hub,view,arg) view.open(hub,arg) end
 local function find(label) for _,b in ipairs(buttons) do if b.label==label then return b end end end
-assert(loadfile('FantasyGlassUI_Remastered_Options/ProfileDesk.lua'))('FantasyGlassUI_Remastered_Options',F)
+assert(loadfile('FantasyGlassUI_Options/Remastered/ProfileDesk.lua'))('FantasyGlassUI_Options',F)
 local B=F.profileDesk
 test('the tab is Roles and content; /fgui roles still opens it; its content rows link through Review',function()
     W.hub={draft=S.begin()}
     B.open(W.hub,'Roles')
     assert(find('Roles and content'),'the tab is renamed')
-    local launch=io.open('FantasyGlassUI_Remastered/Bootstrap/Launch.lua'):read('*a')
+    local launch=io.open('FantasyGlassUI/Remastered/Bootstrap/Launch.lua'):read('*a')
     assert(launch:find('if cmd=="roles" then return P.open("ProfileDesk",nil,"Roles") end',1,true))
     local keys={}
     for _,r in ipairs(B.links) do keys[r.key]=true end
@@ -339,9 +339,9 @@ test('Delete a saved profile, with a confirm',function()
     assert(p.saveStatus:GetText()~='')
 end)
 test('the Rules page and search list it',function()
-    local menu=io.open('FantasyGlassUI_Remastered_Options/Menu.lua'):read('*a')
+    local menu=io.open('FantasyGlassUI_Options/Remastered/Menu.lua'):read('*a')
     assert(menu:find('profileByRole profileByContent profileOrder"',1,true))
-    local search=io.open('FantasyGlassUI_Remastered_Options/Search.lua'):read('*a')
+    local search=io.open('FantasyGlassUI_Options/Remastered/Search.lua'):read('*a')
     assert(search:find('{"Content profiles","roles",',1,true))
 end)
 test('its words are in all eight languages',function()
@@ -351,7 +351,7 @@ test('its words are in all eight languages',function()
     function L.try(_,_,fn,...) return pcall(fn,...) end
     local keep=_G.FantasyGlassUI17
     _G.FantasyGlassUI17=L
-    assert(loadfile('FantasyGlassUI_Remastered_Locales/Languages.lua'))('FantasyGlassUI_Remastered_Locales',L)
+    assert(loadfile('FantasyGlassUI_Locales/Remastered/Languages.lua'))('FantasyGlassUI_Locales',L)
     _G.FantasyGlassUI17=keep
     local words={'Profile by content','Profile order','Content first','Role first','Dungeon profile','Raid profile',
         'Arena profile','Battleground profile','Open world profile','Dungeon','Raid','Arena','Battleground','Open world',

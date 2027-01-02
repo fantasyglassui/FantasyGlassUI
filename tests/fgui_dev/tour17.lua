@@ -1,5 +1,5 @@
 -- (17.0 in Fantasy Glass UI: the "What changed" tour) A short guided tour the first time a player who used 16.2 opens
--- 17.0 (FantasyGlassUI_Remastered/Presentation/Tour.lua): shown once for a character with a 16.2 profile, never for a
+-- 17.0 (FantasyGlassUI/Remastered/Presentation/Tour.lua): shown once for a character with a 16.2 profile, never for a
 -- new player (who gets the guided setup); Skip and the last step set an account flag in 17.0's saved data; /fgui tour
 -- replays it; Back and Next walk the steps in order; a fight or Escape closes it and /fgui tour picks up the same step;
 -- it never opens over the guided setup, the studio's Review or Move; one greeting only; every word translated.
@@ -49,7 +49,7 @@ local function Build(o)
         character = function() return F.character end }
     function F.clean(s, max) return type(s) == 'string' and #s > 0 and #s <= (max or 64) end
     _G.FantasyGlassUI17 = F
-    assert(loadfile('FantasyGlassUI_Remastered/Configuration/Legacy.lua'))('FantasyGlassUI_Remastered', F)
+    assert(loadfile('FantasyGlassUI/Remastered/Configuration/Legacy.lua'))('FantasyGlassUI', F)
     _G.FantasyGlassUIDB = o.legacy ~= false and { chars = { ['Mira-Realm'] = 'Main' }, profiles = { Main = { theme = 'SIG_AURORA' } } } or nil
     local root = o.root or { schema = 27, characters = {} }
     _G.FantasyGlassUIRemastered27DB = o.published ~= false and root or nil
@@ -77,13 +77,13 @@ local function Build(o)
     _G.UIParent = Widget('Frame')
     _G.CreateFrame = function(kind) return Widget(kind) end
     _G.FantasyGlassUILauncher = o.launcher and (function() local b = Widget('Button'); b.shown = true; return b end)() or nil
-    -- the studio and its guided setup, as the Options pack leaves them (FantasyGlassUI_Remastered_Options)
+    -- the studio and its guided setup, as the Options pack leaves them (FantasyGlassUI_Options/Remastered)
     local hub = { page = 'Home', panel = Widget('Frame') }
     F.setup = { panel = Widget('Frame') }
     F.workspace = {}
     F.providers = { providers = o.noStudio and {} or { Options = hub } }
     F.command = function(cmd, args) F.commands[#F.commands + 1] = cmd .. (args ~= '' and ' ' .. args or '') end
-    assert(loadfile('FantasyGlassUI_Remastered/Presentation/Tour.lua'))('FantasyGlassUI_Remastered', F)
+    assert(loadfile('FantasyGlassUI/Remastered/Presentation/Tour.lua'))('FantasyGlassUI', F)
     local function find(label)
         for i = #buttons, 1, -1 do local b = buttons[i]; if b.label == label then return b end end
     end
@@ -256,7 +256,7 @@ test('the studio step points at the minimap button while it is shown', function(
 end)
 
 test('one greeting: the first line offers the tour next to the guided setup, in place of the 16.2 step', function()
-    local s = read('FantasyGlassUI_Remastered/Bootstrap/Launch.lua')
+    local s = read('FantasyGlassUI/Remastered/Bootstrap/Launch.lua')
     assert(s:find('F.T("Take the tour").."  /fgui tour"', 1, true), 'the greeting names the tour')
     assert(s:find('local legacy=not D.row and (tour or', 1, true), 'the tour takes the place of the 16.2 step')
     assert(s:find('F.tour.login()', 1, true) and s:find('if cmd=="tour" then return F.tour.command(args) end', 1, true))
@@ -267,7 +267,7 @@ test('one greeting: the first line offers the tour next to the guided setup, in 
     assert(r:find('tour = "bare"', 1, true) and r:find(' tour ', 1, true), 'the core passes /fgui tour to 17.0, /fgui tour windows stays')
     assert(r:find('{ "/fgui tour", ', 1, true))
     assert(read('FantasyGlassUI/README.md'):find('| `/fgui tour` | What changed in 17.0', 1, true))
-    assert(read('FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc'):find('Presentation\\Tour.lua', 1, true))
+    assert(read('FantasyGlassUI/FantasyGlassUI.toc'):find('Presentation\\Tour.lua', 1, true))
 end)
 
 test('every step and button is translated in all eight languages, 16.x help line too', function()
@@ -278,7 +278,7 @@ test('every step and button is translated in all eight languages, 16.x help line
     for _, s in ipairs(F.tour.steps) do want[#want + 1] = s.title; want[#want + 1] = s.text end
     local got
     _G.FantasyGlassUI17 = { api = 1, version = 'test', providers = { register = function(_, _, l) got = l end } }
-    assert(loadfile('FantasyGlassUI_Remastered_Locales/Languages.lua'))()
+    assert(loadfile('FantasyGlassUI_Locales/Remastered/Languages.lua'))()
     for _, code in ipairs({ 'deDE', 'frFR', 'esES', 'itIT', 'ptBR', 'ruRU', 'koKR', 'zhCN' }) do
         for _, k in ipairs(want) do
             assert(type(got[code][k]) == 'string' and got[code][k] ~= '' and got[code][k] ~= k, code .. ': ' .. k)

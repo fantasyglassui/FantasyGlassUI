@@ -47,11 +47,11 @@ jobs:
           sudo apt-get install -y -qq lua-check
 
       # The hidden-value audit reads each file once and keeps what it learned; this keeps it between runs.
-      # (17.0) It reads the packs and the 17.0 build (Remastered, its studio and its words) too.
+      # (17.0) It reads the packs and the 17.0 build (in the core folders' Remastered subfolders: its studio and its words) too.
       - uses: actions/cache@v4
         with:
           path: tests/.cache
-          key: audit-${{ hashFiles('FantasyGlassUI/**/*.lua', 'FantasyGlassUI_Options/**/*.lua', 'FantasyGlassUI_Remastered/**/*.lua', 'FantasyGlassUI_Remastered_Options/**/*.lua', 'FantasyGlassUI_Remastered_Locales/**/*.lua', 'FantasyGlassUI_Planner/**/*.lua', 'FantasyGlassUI_Gold/**/*.lua', 'FantasyGlassUI_Analytics/**/*.lua', 'FantasyGlassUI_Workbench/**/*.lua') }}
+          key: audit-${{ hashFiles('FantasyGlassUI/**/*.lua', 'FantasyGlassUI_Options/**/*.lua', 'FantasyGlassUI_Locales/**/*.lua', 'FantasyGlassUI_Planner/**/*.lua', 'FantasyGlassUI_Gold/**/*.lua', 'FantasyGlassUI_Analytics/**/*.lua', 'FantasyGlassUI_Workbench/**/*.lua') }}
           restore-keys: audit-
 
       - name: Validate release manifest and targeted regression checks

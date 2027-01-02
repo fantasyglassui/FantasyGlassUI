@@ -87,7 +87,7 @@ F.stars={trace=function() end}
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Style.lua','Presentation/Type.lua',
     'Presentation/Controls.lua','Presentation/Layout.lua','Presentation/Artwork.lua','Presentation/Starcut.lua','Gameplay/Readouts.lua','Gameplay/Encounter.lua',
     'Gameplay/Vitality.lua','Gameplay/Group.lua','Gameplay/Units.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',F)
 end
 local function view(over)
     local v=F.settings.resolve({})
@@ -213,7 +213,7 @@ test('one heading and one number font per design family, shipped under the OFL, 
 end)
 
 test('each shipped font draws the whole alphabet it claims (and every letter 17.0\'s translations use)',function()
-    local words=read('FantasyGlassUI_Remastered_Locales/Languages.lua')
+    local words=read('FantasyGlassUI_Locales/Remastered/Languages.lua')
     local latin,cyrillic={},{}
     for c in words:gmatch('[\194-\223][\128-\191]') do
         local code=(c:byte(1)%32)*64+c:byte(2)%64
@@ -335,7 +335,7 @@ end)
 
 test('the Mythic+ timer\'s clock and counts use the number font',function()
     F.client.retail=function() return true end
-    assert(loadfile('FantasyGlassUI_Remastered/Gameplay/Keystone.lua'))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/Gameplay/Keystone.lua'))('FantasyGlassUI',F)
     local K=F.keystone
     local p={}
     for _,k in ipairs({'bg','edge','title','clock','marks','forces','deaths','affixes'}) do p[k]=widget('FontString') end
@@ -351,11 +351,12 @@ end)
 
 -- The source: 17.0's files (as its TOCs list them) and the core files that feed it.
 local files={}
-for _,toc in ipairs({'FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc','FantasyGlassUI_Remastered_Options/FantasyGlassUI_Remastered_Options.toc',
-    'FantasyGlassUI_Remastered_Locales/FantasyGlassUI_Remastered_Locales.toc'}) do
+for _,toc in ipairs({'FantasyGlassUI/FantasyGlassUI.toc','FantasyGlassUI_Options/FantasyGlassUI_Options.toc',
+    'FantasyGlassUI_Locales/FantasyGlassUI_Locales.toc'}) do
     local folder=toc:match('^[^/]+')
     for line in assert(read(toc),toc):gmatch('[^\r\n]+') do
-        if line:match('%.lua%s*$') and not line:match('^#') then files[#files+1]=folder..'/'..line:gsub('\\','/'):gsub('%s+$','') end
+        if line:match('%.lua%s*$') and line:match('^Remastered\\') then   -- (three core folders: 17.0's own files)
+            files[#files+1]=folder..'/'..line:gsub('\\','/'):gsub('%s+$','') end
     end
 end
 for _,f in ipairs({'FantasyGlassUI/Remaster17.lua','FantasyGlassUI/Look17.lua','FantasyGlassUI/Look17Art.lua'}) do files[#files+1]=f end
@@ -363,7 +364,7 @@ for _,f in ipairs({'FantasyGlassUI/Remaster17.lua','FantasyGlassUI/Look17.lua','
 test('every 17.0 SetFont goes through F.type (no other font setting in 17.0\'s files)',function()
     -- The allow list: only the type system itself. (Edit boxes take the game's GameFontHighlight object with
     -- SetFontObject, so typed text keeps every alphabet the client has; that is not a SetFont.)
-    local allowed={['FantasyGlassUI_Remastered/Presentation/Type.lua']=true}
+    local allowed={['FantasyGlassUI/Remastered/Presentation/Type.lua']=true}
     local bad={}
     for _,f in ipairs(files) do
         local text=assert(read(f),f)
@@ -384,10 +385,10 @@ end)
 
 test('the unit cards, Mythic+ timer, tour, Move bar and cast lines name their steps (no loose pixel sizes)',function()
     local checks={
-        {'FantasyGlassUI_Remastered/Gameplay/Units.lua','U%.label%b()'},
-        {'FantasyGlassUI_Remastered/Gameplay/Keystone.lua','U%.label%b()'},
-        {'FantasyGlassUI_Remastered/Presentation/Tour.lua','U%.label%b()'},
-        {'FantasyGlassUI_Remastered_Options/Move.lua','U%.label%b()'},
+        {'FantasyGlassUI/Remastered/Gameplay/Units.lua','U%.label%b()'},
+        {'FantasyGlassUI/Remastered/Gameplay/Keystone.lua','U%.label%b()'},
+        {'FantasyGlassUI/Remastered/Presentation/Tour.lua','U%.label%b()'},
+        {'FantasyGlassUI_Options/Remastered/Move.lua','U%.label%b()'},
     }
     for _,c in ipairs(checks) do
         local text=assert(read(c[1]))
@@ -401,11 +402,11 @@ test('the unit cards, Mythic+ timer, tour, Move bar and cast lines name their st
         end
         assert(seen>0,c[1])
     end
-    local starcut=read('FantasyGlassUI_Remastered/Presentation/Starcut.lua')
+    local starcut=read('FantasyGlassUI/Remastered/Presentation/Starcut.lua')
     assert(not starcut:find('A%.font%(') and not starcut:find('U%.font%('),'Starcut sets card text through F.type')
-    local encounter=read('FantasyGlassUI_Remastered/Gameplay/Encounter.lua')
+    local encounter=read('FantasyGlassUI/Remastered/Gameplay/Encounter.lua')
     assert(not encounter:find('U%.font%(p%.note') and not encounter:find('U%.font%(p%.caption'),'the cast lines through F.type')
-    local keystone=read('FantasyGlassUI_Remastered/Gameplay/Keystone.lua')
+    local keystone=read('FantasyGlassUI/Remastered/Gameplay/Keystone.lua')
     assert(not keystone:find('A%.font%('),'the Mythic+ timer through F.type')
 end)
 

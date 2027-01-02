@@ -65,8 +65,9 @@ queue budget, target FPS, menu density.
 
 ## Decision (the user, 1 January 2027): 17.0 replaces 16.2.1
 Where both do a job, 17.0's version takes its place. How it is built:
-- The 17.0 build ships inside Fantasy Glass UI as three add-on folders: FantasyGlassUI_Remastered (its 46 core
-  files), FantasyGlassUI_Remastered_Options (its studio, 103 files) and FantasyGlassUI_Remastered_Locales.
+- The 17.0 build ships inside Fantasy Glass UI's three core folders (at first as three folders of its own): its core
+  files in FantasyGlassUI/Remastered, its studio in FantasyGlassUI_Options/Remastered and its words in
+  FantasyGlassUI_Locales/Remastered.
   Its art sits in FantasyGlassUI/ where its code looks for it. It runs under its own global, FantasyGlassUI17,
   so the two never share a table; its key bindings are FANTASYGLASSUI17_*.
 - /fgui belongs to the core: the bare /fgui, /fgui setup, studio and hud open 17.0's; a command the core does

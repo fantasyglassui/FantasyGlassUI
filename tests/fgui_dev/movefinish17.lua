@@ -104,7 +104,7 @@ for _,file in ipairs({'Bootstrap/Start.lua','Client/Capabilities.lua','Foundatio
     'Foundation/Storage.lua','Configuration/Presets.lua','Configuration/Library.lua','Configuration/Collections.lua',
     'Configuration/Profiles.lua','Configuration/Share.lua','Presentation/Type.lua','Presentation/Controls.lua','Presentation/Layout.lua',
     'Presentation/Docking.lua','Gameplay/Opponents.lua','Gameplay/Keystone.lua','Configuration/Layouts.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',_G.FantasyGlassUI17 or {})
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',_G.FantasyGlassUI17 or {})
 end
 local F=_G.FantasyGlassUI17
 local S,D,R,C,L=F.settings,F.store,F.runtime,F.client,F.layout
@@ -127,8 +127,8 @@ F.art=F.art or {font=function() end}
 -- (17.0 in Fantasy Glass UI: previews show you) the studio's preview helpers (Preview.lua): samples as they are
 F.preview=F.preview or {draw=function(c,m) return F.units.draw(c,m) end,self=function(m) return m end,target=function(m) return m end,
     member=function(_,m) return m end,watch=function() end}
-local Move=assert(loadfile('FantasyGlassUI_Remastered_Options/Move.lua'),'Move.lua')
-Move('FantasyGlassUI_Remastered_Options',F)
+local Move=assert(loadfile('FantasyGlassUI_Options/Remastered/Move.lua'),'Move.lua')
+Move('FantasyGlassUI_Options',F)
 local M=assert(F.moveMode,'F.moveMode')
 
 -- The 16.x core: its real panel movers (FantasyGlassUI/MoveMode.lua), with a few of their panels.
@@ -268,7 +268,7 @@ test('a Move that changed only 17.0 pieces carries nothing for the panels',funct
 end)
 
 test('the Review page Discard puts the panels back too (Hub.lua)',function()
-    local hub=assert(io.open('FantasyGlassUI_Remastered_Options/Hub.lua')):read('*a')
+    local hub=assert(io.open('FantasyGlassUI_Options/Remastered/Hub.lua')):read('*a')
     assert(hub:find('F.moveMode.restore(Hub.draft)',1,true),'Discard restores what the draft carries')
 end)
 

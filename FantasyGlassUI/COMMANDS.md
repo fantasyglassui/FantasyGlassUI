@@ -6,7 +6,7 @@ Use `/fgui help [word]` for the existing full help, `/fgui tools commands [query
 
 Canonical routes are deliberately blocked in combat, including when the client cannot verify combat state. Existing legacy commands retain their original checks. Underlying modules remain responsible for data availability and any additional validation. Legacy aliases are retained, not deleted or automatically rewritten in macros. Some canonical paths prepare or open existing general-purpose analytics windows rather than new dedicated UI. Command words and argument keywords are language-independent; descriptive labels are localized.
 
-## With the 17.0 build (FantasyGlassUI_Remastered)
+## With the 17.0 build (FantasyGlassUI/Remastered)
 
 Where the 17.0 build and the core both have a command for the same job, 17.0's answers `/fgui`:
 

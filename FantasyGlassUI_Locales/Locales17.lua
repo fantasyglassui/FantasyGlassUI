@@ -674,3 +674,22 @@ do
     end
 end
 -- (end speed)
+-- (three folders) The line for an old 17.0 folder left in Interface/AddOns (AddonLoader.lua, ns.OLD_FOLDERS17_NOTE).
+do
+    local key = "An old copy of Fantasy Glass UI 17.0 is still in your AddOns folder. It does not run, but delete it: remove %s from Interface/AddOns, then type /reload."
+    local words = {
+        deDE = "Eine alte Kopie von Fantasy Glass UI 17.0 liegt noch in deinem AddOns-Ordner. Sie läuft nicht, aber lösche sie: Entferne %s aus Interface/AddOns und gib dann /reload ein.",
+        frFR = "Une ancienne copie de Fantasy Glass UI 17.0 est encore dans votre dossier AddOns. Elle ne s'exécute pas, mais supprimez-la : retirez %s de Interface/AddOns, puis tapez /reload.",
+        esES = "Todavía hay una copia antigua de Fantasy Glass UI 17.0 en tu carpeta AddOns. No se ejecuta, pero bórrala: quita %s de Interface/AddOns y luego escribe /reload.",
+        itIT = "Nella tua cartella AddOns c'è ancora una vecchia copia di Fantasy Glass UI 17.0. Non viene eseguita, ma eliminala: togli %s da Interface/AddOns, poi scrivi /reload.",
+        ptBR = "Ainda há uma cópia antiga do Fantasy Glass UI 17.0 na sua pasta AddOns. Ela não é executada, mas apague-a: remova %s de Interface/AddOns e depois digite /reload.",
+        ruRU = "В папке AddOns ещё лежит старая копия Fantasy Glass UI 17.0. Она не работает, но удалите её: уберите %s из Interface/AddOns, затем введите /reload.",
+        koKR = "AddOns 폴더에 Fantasy Glass UI 17.0의 오래된 사본이 아직 있습니다. 실행되지는 않지만 삭제하세요: Interface/AddOns에서 %s 폴더를 지운 뒤 /reload를 입력하세요.",
+        zhCN = "你的 AddOns 文件夹中仍有 Fantasy Glass UI 17.0 的旧副本。它不会运行，但请删除它：从 Interface/AddOns 中移除 %s，然后输入 /reload。",
+    }
+    for code, text in pairs(words) do
+        local t = ns.locales[code]
+        if type(t) == "table" and t[key] == nil then t[key] = text end
+    end
+end
+-- (end three folders)

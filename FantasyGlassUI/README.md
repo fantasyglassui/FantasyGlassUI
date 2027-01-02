@@ -20,10 +20,11 @@ Version 16.2.1
 
 ## Install
 
-1. Install the six Core folders: `FantasyGlassUI`, `FantasyGlassUI_Options`, `FantasyGlassUI_Locales`,
-   `FantasyGlassUI_Remastered`, `FantasyGlassUI_Remastered_Options` and `FantasyGlassUI_Remastered_Locales`
+1. Install the three Core folders: `FantasyGlassUI`, `FantasyGlassUI_Options` and `FantasyGlassUI_Locales`
    side by side in `World of Warcraft/_forever_/Interface/AddOns/` (retail: `_retail_/Interface/AddOns/`).
    Each folder must have its own .toc directly inside it. The options and translations load as needed.
+   The 17.0 build is inside them (their `Remastered` subfolders). If you tried a 17.0 preview, delete the
+   three folders it came with; the add-on names any it finds, in chat and in `/fgui selftest`.
    Back up old addon folders and SavedVariables first; do not mix addon build versions.
    /fgui selftest live checks folder build metadata; /fgui acceptance tracks this candidate.
    The optional Planner, Gold, Analytics and Workbench folders are separate. Install only the packs

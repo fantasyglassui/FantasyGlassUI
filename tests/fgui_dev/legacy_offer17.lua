@@ -11,7 +11,7 @@ local function Core()
     F.client = { legacyProfile = function(root) return root.chars[F.character] end, character = function() return F.character end }
     function F.clean(s, max) return type(s) == 'string' and #s > 0 and #s <= (max or 64) end
     _G.FantasyGlassUI17 = F
-    assert(loadfile('FantasyGlassUI_Remastered/Configuration/Legacy.lua'))('FantasyGlassUI_Remastered', F)
+    assert(loadfile('FantasyGlassUI/Remastered/Configuration/Legacy.lua'))('FantasyGlassUI', F)
     return F
 end
 
@@ -73,7 +73,7 @@ local function Setup(offer, locked)
     F.library = { comfort = {} }
     F.client.locked = function() return locked and true or false end
     _G.UIParent = { GetWidth = function() return 1920 end, GetHeight = function() return 1080 end }
-    assert(loadfile('FantasyGlassUI_Remastered_Options/Setup.lua'))()
+    assert(loadfile('FantasyGlassUI_Options/Remastered/Setup.lua'))()
     local values = { font = 100, motion = 'Full', quality = 'High', hud = true, design = 'Aurora', experience = 'Custom', layout = 'Centred' }
     local hub = { draft = { values = values, character = 'Mira-Realm', revision = 1 } }
     F.workspace.hub = hub
@@ -108,7 +108,7 @@ test('in a fight the step opens nothing', function()
 end)
 
 test('the first greeting names the step and its command for a new 17.0 character with a 16.2 profile', function()
-    local s = read('FantasyGlassUI_Remastered/Bootstrap/Launch.lua')
+    local s = read('FantasyGlassUI/Remastered/Bootstrap/Launch.lua')
     assert(s:find('F.legacy.offer()', 1, true) and s:find('F.T("Bring your 16.2 settings").."  /fgui legacyreview"', 1, true))
     assert(s:find('"  /fgui setup"..legacy)', 1, true))
     assert(s:find('if cmd=="legacyreview" then return P.open("ProfileDesk",nil,"Legacy") end', 1, true))
@@ -119,7 +119,7 @@ test('the new words are in 17.0\'s translations, in all eight languages', functi
     local got
     local F = { api = 1, version = 'test', providers = { register = function(_, _, l) got = l end } }
     _G.FantasyGlassUI17 = F
-    assert(loadfile('FantasyGlassUI_Remastered_Locales/Languages.lua'))()
+    assert(loadfile('FantasyGlassUI_Locales/Remastered/Languages.lua'))()
     for _, code in ipairs({ 'deDE', 'frFR', 'esES', 'itIT', 'ptBR', 'ruRU', 'koKR', 'zhCN' }) do
         for _, k in ipairs({ 'Bring your 16.2 settings', 'Review your 16.2 profile for this character. Nothing changes until you apply it.' }) do
             assert(type(got[code][k]) == 'string' and got[code][k] ~= '' and got[code][k] ~= k, code .. ': ' .. k)

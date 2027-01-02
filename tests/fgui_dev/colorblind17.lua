@@ -90,7 +90,7 @@ F.ui={created=0}
 function F.ui.paint(t,c,a) t.colour={c[1],c[2],c[3]} t.alpha=a or 1 end
 F.starcut={update=function() end}
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Style.lua','Presentation/Type.lua','Configuration/Legacy.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',F)
 end
 local S,St=F.settings,F.style
 F.current=S.resolve({})
@@ -103,11 +103,11 @@ test('the setting: colorVision, Typical / Protanopia / Deuteranopia / Tritanopia
         and d.choices[4]=='Tritanopia')
     assert(S.valid('colorVision','Tritanopia') and not S.valid('colorVision','Sepia'))
     assert(F.current.colorVision=='Typical')
-    local menu=read('FantasyGlassUI_Remastered_Options/Menu.lua')
+    local menu=read('FantasyGlassUI_Options/Remastered/Menu.lua')
     assert(menu:find('join%("Comfort","Reading","colorVision"%)'),'listed with the other reading settings')
-    local access=read('FantasyGlassUI_Remastered_Options/Access.lua')
+    local access=read('FantasyGlassUI_Options/Remastered/Access.lua')
     assert(access:find('{"Colour vision","colorVision",',1,true),'a step of the Accessibility Setup')
-    local profiles=read('FantasyGlassUI_Remastered/Configuration/Profiles.lua')
+    local profiles=read('FantasyGlassUI/Remastered/Configuration/Profiles.lua')
     assert(profiles:find('"motion contrast plain font typeface focusRing hoverTips colorVision"',1,true),'copied with the comfort group')
 end)
 
@@ -277,7 +277,7 @@ function CreateFrame() return widget() end
 function F.ui.rect(_,_,_,_,_,c) local t=widget() F.ui.paint(t,c) return t end
 UIParent=widget()
 for _,file in ipairs({'Gameplay/Vitality.lua','Gameplay/Units.lua','Gameplay/Warnings.lua','Gameplay/Encounter.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',F)
 end
 local function eq(a,b) return type(a)=='table' and type(b)=='table' and a[1]==b[1] and a[2]==b[2] and a[3]==b[3] end
 local function with(vision,fn) F.current=S.resolve({colorVision=vision}) fn(F.current) F.current=S.resolve({}) end
@@ -373,28 +373,28 @@ test('the cast bars: the running-out colour follows the setting',function()
 end)
 
 test('the other call sites read F.style.meaning (raid low edge, arena diminishing returns)',function()
-    local raid=read('FantasyGlassUI_Remastered/Gameplay/Raid.lua')
+    local raid=read('FantasyGlassUI/Remastered/Gameplay/Raid.lua')
     assert(raid:find('meaning("health","low",nil,{1,.77,.32})',1,true))
-    local opp=read('FantasyGlassUI_Remastered/Gameplay/Opponents.lua')
+    local opp=read('FantasyGlassUI/Remastered/Gameplay/Opponents.lua')
     assert(opp:find('meaning("warning","urgent",nil,immuneColour)',1,true)
         and opp:find('meaning("warning","caution",nil,halfColour)',1,true))
     for _,file in ipairs({'Raid','Opponents','Units','Vitality','Warnings','Encounter'}) do
-        local src=read('FantasyGlassUI_Remastered/Gameplay/'..file..'.lua')
+        local src=read('FantasyGlassUI/Remastered/Gameplay/'..file..'.lua')
         assert(src:find('local function meaning(kind,key,v,typical) local m=F.style and F.style.meaning',1,true),file..' asks Style.lua')
     end
 end)
 
 test('the words: colorTerms in all eight languages',function()
-    local words=read('FantasyGlassUI_Remastered_Locales/Languages.lua')
+    local words=read('FantasyGlassUI_Locales/Remastered/Languages.lua')
     assert(words:find('local colorTerms={',1,true) and words:find('for _,row in ipairs(colorTerms) do',1,true))
     local registered
     local L={api=1,version='x',text={},ui={},providers={register=function(_,_,t) registered=t end}}
     function L.T(k) return k end
     function L.try(_,_,fn,...) return pcall(fn,...) end
     _G.FantasyGlassUI17=L
-    assert(loadfile('FantasyGlassUI_Remastered_Locales/Languages.lua'))('FantasyGlassUI_Remastered_Locales',L)
+    assert(loadfile('FantasyGlassUI_Locales/Remastered/Languages.lua'))('FantasyGlassUI_Locales',L)
     _G.FantasyGlassUI17=F
-    local access=read('FantasyGlassUI_Remastered_Options/Access.lua')
+    local access=read('FantasyGlassUI_Options/Remastered/Access.lua')
     local step=assert(access:match('{"Colour vision","colorVision","([^"]+)"}'))
     for _,code in ipairs({'deDE','frFR','esES','itIT','ptBR','ruRU','koKR','zhCN'}) do
         local t=assert(registered[code],code)

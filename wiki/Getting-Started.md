@@ -4,10 +4,10 @@ Five minutes from install to a screen that feels like yours.
 
 ## 1. Install
 
-The download holds **five folders**: `FantasyGlassUI`, `FantasyGlassUI_Options`, `FantasyGlassUI_Locales`, `FantasyGlassUI_Planner` and `FantasyGlassUI_Gold`. All five go side by side in `World of Warcraft/_forever_/Interface/AddOns/`. The CurseForge app does this for you.
+The download holds **three folders**: `FantasyGlassUI`, `FantasyGlassUI_Options` and `FantasyGlassUI_Locales` (the 17.0 build is inside them). All three go side by side in `World of Warcraft/_forever_/Interface/AddOns/` (retail: `_retail_/Interface/AddOns/`). The optional packs (Planner, Gold, Analytics, Workbench) are separate downloads, one more folder each. The CurseForge app does this for you.
 
 - **Installing by hand:** each folder's `.toc` file must sit directly inside that folder, not one level deeper.
-- **In the game's add-on list** you'll see five entries: the add-on itself, "options", "translations", "planner" and "gold". Leave all five enabled. The other four load only when they are needed.
+- **In the game's add-on list** you'll see three entries: the add-on itself, "options" and "translations", and one more for each pack you installed. Leave them enabled. The options and translations load only when they are needed.
 
 ## 2. The setup (first login)
 

@@ -10,7 +10,7 @@ function F.finite(v) return type(v)=='number' and v==v and v>-math.huge and v<ma
 function F.clean(s,max) return type(s)=='string' and #s>0 and #s<=(max or 64) end
 function F.copy(t) if type(t)~='table' then return t end local c={} for k,v in pairs(t) do c[k]=F.copy(v) end return c end
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Configuration/Legacy.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',F)
 end
 F.saved=F.settings.resolve({})
 local function group(source) local r=assert(F.legacy.propose(source,'Profile')) return r.groups[4] end

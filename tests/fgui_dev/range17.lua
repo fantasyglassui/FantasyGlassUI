@@ -79,7 +79,7 @@ end
 local function fire(ev,...) for _,fn in pairs(listeners[ev] or {}) do fn(ev,...) end end
 F.ui,F.layout={},{}
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Gameplay/Group.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',F)
 end
 local G=F.group
 local fields=F.settings.fields
@@ -215,13 +215,13 @@ test('works in combat: a secure frame is never touched, plain cards still fade',
 end)
 
 test('the studio, the designer and the words',function()
-    local menu=read('FantasyGlassUI_Remastered_Options/Menu.lua')
+    local menu=read('FantasyGlassUI_Options/Remastered/Menu.lua')
     local line=assert(menu:match('group%("Layout","Party and raid","([^"]*)"'))
     assert((' '..line..' '):find(' rangeFade ') and (' '..line..' '):find(' rangeAlpha '))
-    local frames=read('FantasyGlassUI_Remastered_Options/Frames.lua')
+    local frames=read('FantasyGlassUI_Options/Remastered/Frames.lua')
     assert(frames:match('Party={[^}]*"rangeFade"') and frames:match('Raid={[^}]*"rangeFade"'))
     assert(frames:find('F%.group%.fadeAlpha'),'the designer preview fades a sample member')
-    local words=read('FantasyGlassUI_Remastered_Locales/Languages.lua')
+    local words=read('FantasyGlassUI_Locales/Remastered/Languages.lua')
     assert(words:find('local rangeTerms={',1,true) and words:find('ipairs(rangeTerms)',1,true))
     for _,k in ipairs({'Range fade','Faded opacity %'}) do
         local row=assert(words:match('\n%s*{"'..k:gsub('%%','%%%%')..'",([^\n]*)},'),k)

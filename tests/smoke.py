@@ -14,36 +14,41 @@ OPT = '../FantasyGlassUI_Options/'
 FOLDERS = [('planner/', '../FantasyGlassUI_Planner/', 'FantasyGlassUI_Planner'), ('gold/', '../FantasyGlassUI_Gold/', 'FantasyGlassUI_Gold'),
            ('analytics/', '../FantasyGlassUI_Analytics/', 'FantasyGlassUI_Analytics'), ('workbench/', '../FantasyGlassUI_Workbench/', 'FantasyGlassUI_Workbench')]
 folder_lua = sum((sorted(glob.glob(d + '*.lua')) for _, d, _ in FOLDERS), [])
-# (17.0) The 17.0 build, brought in whole: prefix in `sources`, folder, add-on name. The Remastered core loads at
-# startup after the core (the packs that list it in OptionalDeps, Analytics and Workbench, after it); its studio and
-# its words load on demand. Their TOCs name files in subfolders (Bootstrap\Start.lua). (The prefixes hold no digits:
-# tests/test_addon.py reads a blocked line's file as [A-Za-z_/]+.lua.)
-R17 = [('remastered/', '../FantasyGlassUI_Remastered/', 'FantasyGlassUI_Remastered'),
-       ('remastered_options/', '../FantasyGlassUI_Remastered_Options/', 'FantasyGlassUI_Remastered_Options'),
-       ('remastered_locales/', '../FantasyGlassUI_Remastered_Locales/', 'FantasyGlassUI_Remastered_Locales')]
+# (17.0) The 17.0 build, brought in whole: prefix in `sources`, folder, the harness's key for it. (17.0: three core
+# folders) It is in the Remastered subfolders of the core's three folders, after their 16.x files in each TOC
+# (Remastered\Bootstrap\Start.lua): the core part loads at startup with FantasyGlassUI (the Analytics and Workbench
+# packs need FantasyGlassUI, so after it); the studio loads with FantasyGlassUI_Options, the words with
+# FantasyGlassUI_Locales. (The prefixes hold no digits: tests/test_addon.py reads a blocked line's file as [A-Za-z_/]+.lua.)
+R17 = [('remastered/', '../FantasyGlassUI/Remastered/', 'Remastered'),
+       ('remastered_options/', '../FantasyGlassUI_Options/Remastered/', 'Remastered_Options'),
+       ('remastered_locales/', '../FantasyGlassUI_Locales/Remastered/', 'Remastered_Locales')]
 def _toc_files(path):
     return [l.strip().replace('\\', '/') for l in open(path, encoding='utf-8') if l.strip().endswith('.lua') and not l.startswith('#')]
 def _toc_field(path, field):
     for l in open(path, encoding='utf-8'):
         if l.startswith('## ' + field + ':'): return l.split(':', 1)[1].strip()
-r17_toc = {name: _toc_files(d + name + '.toc') for _, d, name in R17}
+def _r17_files(d):
+    parent = d[:-len('Remastered/')]
+    addon = parent.rstrip('/').split('/')[-1]
+    return [f[len('Remastered/'):] for f in _toc_files(parent + addon + '.toc') if f.startswith('Remastered/')]
+r17_toc = {name: _r17_files(d) for _, d, name in R17}
 for _, d, name in R17:
     assert sorted(r17_toc[name]) == sorted(f[len(d):].replace('\\', '/') for f in glob.glob(d + '**/*.lua', recursive=True)), "the " + name + " TOC and its folder disagree"
 r17_lua = [d + f for _, d, name in R17 for f in r17_toc[name]]
 # the saved variables the 17.0 build declares (absent on a fresh install: nil, not a stand-in) and every add-on's version
-R17_SAVED = [s.strip() for s in (_toc_field('../FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc', 'SavedVariables') or '').split(',') if s.strip()]
+R17_SAVED = [s.strip() for s in (_toc_field('../FantasyGlassUI/FantasyGlassUI.toc', 'SavedVariables') or '').split(',') if s.strip() and s.strip() != 'FantasyGlassUIDB']   # (the 16.x core's is its own)
 ADDON_VERSIONS = {n: _toc_field(p, 'Version') for p in glob.glob('../FantasyGlassUI*/*.toc') for n in [_os.path.basename(p)[:-4]]}
 for p in sorted(glob.glob('*.lua')) + sorted(glob.glob(OPT + '*.lua')) + folder_lua + sorted(glob.glob('../FantasyGlassUI_Locales/*.lua')) + r17_lua:
     ok, err = chk(open(p).read())
     if not ok: print("SYNTAX FAIL", p, err); bad = True
 print("syntax:", "FAIL" if bad else "all %d files OK" % (len(glob.glob('*.lua')) + len(glob.glob(OPT + '*.lua')) + len(folder_lua) + len(glob.glob('../FantasyGlassUI_Locales/*.lua')) + len(r17_lua)))
-opt_toc = [l.strip() for l in open(OPT + 'FantasyGlassUI_Options.toc') if l.strip().endswith('.lua')]
+opt_toc = [l.strip() for l in open(OPT + 'FantasyGlassUI_Options.toc') if l.strip().endswith('.lua') and not l.startswith('Remastered')]
 assert sorted(opt_toc) == sorted(f[len(OPT):] for f in glob.glob(OPT + '*.lua')), "the options TOC and its folder disagree"
 folder_toc = {}
 for _, d, name in FOLDERS:
     folder_toc[name] = [l.strip() for l in open(d + name + '.toc') if l.strip().endswith('.lua')]
     assert sorted(folder_toc[name]) == sorted(f[len(d):] for f in glob.glob(d + '*.lua')), "the " + name + " TOC and its folder disagree"
-toc = [l.strip() for l in open('FantasyGlassUI.toc') if l.strip().endswith('.lua')]
+toc = [l.strip() for l in open('FantasyGlassUI.toc') if l.strip().endswith('.lua') and not l.startswith('Remastered')]
 for f in toc:
     assert f in glob.glob('*.lua'), "TOC lists missing file " + f
 for f in glob.glob('*.lua'):
@@ -51,7 +56,7 @@ for f in glob.glob('*.lua'):
 
 harness = r'''
 local files, sources, missing, secretMode, optionFiles, planCodes, folderFiles, r17 = ...
--- (17.0) r17: nil, or the 17.0 build for this run ({ FantasyGlassUI_Remastered = files, ..._Options = files, ..._Locales =
+-- (17.0) r17: nil, or the 17.0 build for this run ({ Remastered = files, Remastered_Options = files, Remastered_Locales =
 -- files, saved = its saved variables, versions = each add-on's TOC version }). smoke.py runs each pass twice: as
 -- before (16.x and the packs alone), and with the 17.0 build loaded at startup, where only the tests that set the
 -- stage, the login checks and the "17.0 present" tests run (the other tests were written for 16.x alone).
@@ -978,17 +983,20 @@ do
     local realLoaded = env.C_AddOns.IsAddOnLoaded
     env.C_AddOns.IsAddOnLoaded = function(name, ...) if folderLoaded[name] then return true end return realLoaded(name, ...) end
 end
--- (17.0) The 17.0 build's folders: each loaded once, in its TOC's order, each file with the add-on's own name and one
--- private table for the add-on (the core's files read `local _, F = ...` and check F == _G.FantasyGlassUI17; its
--- studio and words reach it through _G.FantasyGlassUI17).
-R17_LOADS, R17_PRIVATE = {}, {}
-local function Load17(name)
-    if R17_LOADS[name] then return true end
+-- (17.0) The 17.0 build's parts: each loaded once, in its TOC's order, each file with the name of the folder it is in
+-- and one private table for that folder (17.0: three core folders: Start.lua makes 17.0's own table and every other
+-- file reads _G.FantasyGlassUI17, so the private table, the core's in the game, is not 17.0's).
+R17_LOADS, R17_PRIVATE, R17_NAMES = {}, {}, {}
+local R17_ADDON = { Remastered = "FantasyGlassUI", Remastered_Options = "FantasyGlassUI_Options", Remastered_Locales = "FantasyGlassUI_Locales" }
+local function Load17(key)
+    if R17_LOADS[key] then return true end
     if os.getenv("FGUI_17_NOLOAD") == "1" then return false, "MISSING" end       -- (a developer aid: the 17.0 tests without the 17.0 folders)
-    R17_LOADS[name] = 1
+    R17_LOADS[key] = 1
+    local name = R17_ADDON[key]
+    R17_NAMES[name] = true
     local private = {}
-    R17_PRIVATE[name] = private
-    for _, f in ipairs(r17[name]) do
+    R17_PRIVATE[key] = private
+    for _, f in ipairs(r17[key]) do
         local fn, err = load(sources[f], "@" .. f, "t", env)
         if not fn then error(err) end
         local ok, e = pcall(fn, name, private)
@@ -1001,7 +1009,7 @@ if r17 then
     -- (and no other add-on is loaded: the game answers false, where a stand-in's answer would count as yes, and
     -- 16.x's real login would step aside for every add-on it knows, ns:ConflictFor)
     env.C_AddOns.IsAddOnLoaded = function(name, ...)
-        if R17_LOADS[name] or name == "FantasyGlassUI" then return true end
+        if R17_NAMES[name] or name == "FantasyGlassUI" then return true end
         local v = realLoaded(name, ...)
         return v == true
     end
@@ -1011,7 +1019,9 @@ if r17 then
     end)
 end
 rawset(env.C_AddOns, "LoadAddOn", function(name)
-    if r17 and r17[name] then return Load17(name) end
+    -- (17.0: three core folders) the words folder holds 17.0's words too, the options folder its studio
+    if r17 and name == "FantasyGlassUI_Locales" then LoadLocalesFolder(); return Load17("Remastered_Locales") end
+    if r17 and name == "FantasyGlassUI_Options" and optionsPresent and R17_LOADS.Remastered_Options then return true end
     -- (17.0) until the folder tests, 17.0 loads no pack either (16.x's loader is held the same way, below)
     if r17 and PACKS_HELD17 and (name == "FantasyGlassUI_Planner" or name == "FantasyGlassUI_Gold") then return false, "DISABLED" end
     if name == "FantasyGlassUI_Locales" then LoadLocalesFolder(); return true end
@@ -1028,13 +1038,14 @@ rawset(env.C_AddOns, "LoadAddOn", function(name)
         local ok, e = pcall(fn, "FantasyGlassUI_Options", {})        -- (its own private table, as in the game: not the main add-on's)
         if not ok then out[#out+1] = "LOAD ERROR " .. f .. ": " .. tostring(e) end
     end
+    if r17 then return Load17("Remastered_Options") end                -- (17.0: three core folders) then the studio, in the same folder
     return true
 end)
 -- (15.6) The optional Analytics and Workbench packs are not load-on-demand: the game loads them at startup, after the
 -- core's files and before login, each file with the pack's name and a private table (they use _G.FantasyGlassUI).
--- (17.0) The Remastered core is not load-on-demand either, and the two packs list it in OptionalDeps: it loads first.
+-- (17.0) 17.0's core part is in FantasyGlassUI (three core folders), so it loads before the packs, which need FantasyGlassUI.
 if r17 then
-    Load17("FantasyGlassUI_Remastered")
+    Load17("Remastered")
     -- every error 17.0 catches (F.try -> F.issue) is kept with the test or handler it came in; those not made on
     -- purpose by a test are reported at the end of the run, as a 16.x handler's error is
     R17_ISSUES = {}
@@ -1075,7 +1086,7 @@ if r17 then
             end
         end
     end
-    To17("ADDON_LOADED", "FantasyGlassUI_Remastered")
+    To17("ADDON_LOADED", "FantasyGlassUI")
 end
 for _, name in ipairs({ "FantasyGlassUI_Analytics", "FantasyGlassUI_Workbench" }) do
     if folderFiles[name] then LoadFolderFiles(name) end
@@ -17355,8 +17366,8 @@ try(T17 .. "the login", function()
         table.sort(st); table.sort(ld)
         io.stderr:write("DEBUG17 stepped aside: ", table.concat(st, " "), "\nDEBUG17 loaded: ", #ld, " ", table.concat(ld, " "), "\nDEBUG17 later: ", tostring(ns.startupLater and #ns.startupLater), " done ", tostring(ns.startupLaterDone), " errors ", table.concat(ns.errors or {}, " | "), "\n")
     end
-    if F.addon ~= "FantasyGlassUI_Remastered" or ns.Remastered17() ~= F then error("17.0 started under its own name, and 16.x sees it") end
-    if R17_PRIVATE.FantasyGlassUI_Remastered ~= F then error("17.0's files share the add-on's private table, which is FantasyGlassUI17") end
+    if F.addon ~= "FantasyGlassUI" or ns.Remastered17() ~= F then error("17.0 started in the core folder, and 16.x sees it") end
+    if R17_PRIVATE.Remastered == F then error("17.0 has its own table, FantasyGlassUI17, not the core folder's private table") end
     local missing = {}
     for ev in pairs(F.health.missing or {}) do missing[#missing + 1] = ev end
     table.sort(missing)
@@ -17392,13 +17403,13 @@ try(T17 .. "16.x frames stand aside", function()
     local issues0 = #R17_ISSUES
     -- at login: 16.x's unit frames, raid frames, player cast and class bar did not start; 17.0's take their place
     for _, key in ipairs({ "unitFrames", "raidFrames", "playerCast", "classBar" }) do
-        if ns.steppedAside[key] ~= "FantasyGlassUI_Remastered" or ns.loaded[key] then
+        if ns.steppedAside[key] ~= ns.AS17 or ns.loaded[key] then
             error(key .. " stands aside for 17.0 at login (stepped aside for " .. tostring(ns.steppedAside[key]) .. ", started " .. tostring(ns.loaded[key]) .. ")")
         end
     end
     -- and the parts within features: party, the buff row, focus and pet (Linked units All), not boss and arena (Opponents only)
     for key, want in pairs({ ufParty = true, auraBuffs = true, ufFocus = true, ufPet = true, ufBoss = false, ufArena = false }) do
-        if (ns:ConflictFor(key) == "FantasyGlassUI_Remastered") ~= want then error(key .. (want and " stands aside" or " stays") .. " with 17.0's defaults") end
+        if (ns:ConflictFor(key) == ns.AS17) ~= want then error(key .. (want and " stands aside" or " stays") .. " with 17.0's defaults") end
     end
     -- the 17.0 HUD off (/fgui hud off, saved for this character): nothing stands aside for 17.0 any more
     local said = Said17(function() env.SlashCmdList.FANTASYGLASSUI("hud off") end)
@@ -17411,7 +17422,7 @@ try(T17 .. "16.x frames stand aside", function()
     end)
     Said17(function() env.SlashCmdList.FANTASYGLASSUI("hud on") end)
     if not ok then error(err, 0) end
-    if F.current.hud ~= true or ns:ConflictFor("unitFrames") ~= "FantasyGlassUI_Remastered" then error("/fgui hud on: 17.0's frames again") end
+    if F.current.hud ~= true or ns:ConflictFor("unitFrames") ~= ns.AS17 then error("/fgui hud on: 17.0's frames again") end
     -- before 17.0 has read its settings (at login 16.x starts first), 16.x reads the character's saved row itself
     -- (FantasyGlassUIRemastered27DB, the saved variable /fgui hud just wrote): a player who turned the HUD off keeps 16.x's frames
     local db = rawget(env, "FantasyGlassUIRemastered27DB")
@@ -17500,10 +17511,10 @@ try(T17 .. "/fgui goes to 17.0 where 17.0 answers", function()
         local got, cfg = Routed17("")
         H = Hub17()
         if got ~= "" or cfg ~= 0 then error("/fgui: to 17.0 (" .. got .. "), not 16.x's window (" .. cfg .. ")") end
-        if not H or R17_LOADS.FantasyGlassUI_Remastered_Options ~= 1 then error("/fgui loads the 17.0 studio, once") end
+        if not H or R17_LOADS.Remastered_Options ~= 1 then error("/fgui loads the 17.0 studio, once") end
         if H.page ~= "Home" or not H.draft then error("/fgui opens the studio at Home: " .. tostring(H.page)) end
         Routed17("")
-        if R17_LOADS.FantasyGlassUI_Remastered_Options ~= 1 then error("opening it again loads nothing") end
+        if R17_LOADS.Remastered_Options ~= 1 then error("opening it again loads nothing") end
         Close17()
         -- /fgui move: placing 17.0's frames; /fgui move more: 16.x's mover
         got = Routed17("move")
@@ -17580,7 +17591,7 @@ try(T17 .. "the studio and its pages", function()
         env.GetLocale = locale
         local de = F.text
         F.text = {}
-        if R17_LOADS.FantasyGlassUI_Remastered_Locales ~= 1 or type(de) ~= "table" or de.Studio == nil then error("a German client loads 17.0's words") end
+        if R17_LOADS.Remastered_Locales ~= 1 or type(de) ~= "table" or de.Studio == nil then error("a German client loads 17.0's words") end
     end)
     Close17()
     if not ok then error(err, 0) end
@@ -17594,10 +17605,10 @@ try(T17 .. "the packs register as 17.0's providers", function()
     end
     P.require("Options")
     for _, key in ipairs({ "Options", "Locales" }) do      -- (its words load only for another language)
-        local want = (key == "Options" or R17_LOADS.FantasyGlassUI_Remastered_Locales) and "Loaded" or "On demand"
+        local want = (key == "Options" or R17_LOADS.Remastered_Locales) and "Loaded" or "On demand"
         if P.status(key) ~= want then error("17.0's " .. key .. " folder is checked by its own name: " .. tostring(P.status(key))) end
     end
-    if P.addonName("Options") ~= "FantasyGlassUI_Remastered_Options" or P.addonName("Planner") ~= "FantasyGlassUI_Planner" then error("the add-on names") end
+    if P.addonName("Options") ~= "FantasyGlassUI_Options" or P.addonName("Planner") ~= "FantasyGlassUI_Planner" then error("the add-on names") end
     -- a pack of another version does not register
     if P.register("Gold", "0.0.1", {}) then error("a provider of another version is refused") end
     if P.providers.Gold.valid == nil and P.providers.Gold.run == nil then error("the gold provider is the pack's") end

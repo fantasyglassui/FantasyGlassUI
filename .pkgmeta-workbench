@@ -18,9 +18,6 @@ ignore:
   - CHANGELOG.md
   - RELEASE.md
   - LICENSE
-  - FantasyGlassUI_Remastered
-  - FantasyGlassUI_Remastered_Options
-  - FantasyGlassUI_Remastered_Locales
   - FantasyGlassUI
   - FantasyGlassUI_Options
   - FantasyGlassUI_Locales

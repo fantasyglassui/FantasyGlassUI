@@ -1,14 +1,14 @@
 local ns = _G.FantasyGlassUI
 if type(ns) ~= "table" then return end
 ------------------------------------------------------------------------------------------
--- (17.0) The Gold pack as 17.0's "Gold" provider (FantasyGlassUI_Remastered/Integration/Providers.lua).
+-- (17.0) The Gold pack as 17.0's "Gold" provider (FantasyGlassUI/Remastered/Integration/Providers.lua).
 -- 17.0's studio pages (Quote history, Market review, Supplies, Merchant basket, Batch costs, the Ledger's prices)
 -- ask it for unit prices. A price is the player's own manual quote (/fgui gold quote ID COPPER, kept here for this
 -- character, the last eight per item) while it is under a day old, and otherwise the price 16.x already keeps:
 -- a vendor's asking price seen by the Gold pack, or the auction house price from your own browsing and scans
 -- (ns.PriceEntry). Only arithmetic and the player's own notes: nothing is bought, sold or posted.
 -- Data: FantasyGlassUI17Gold27DB.characters[character] = { [itemID] = { { cost = unit copper, at = epoch }, ... } }.
--- (The store is declared in FantasyGlassUI_Remastered.toc, so 17.0 reads it before this pack loads.)
+-- (The store is declared in FantasyGlassUI.toc, so 17.0 reads it before this pack loads.)
 ------------------------------------------------------------------------------------------
 local F = _G.FantasyGlassUI17
 

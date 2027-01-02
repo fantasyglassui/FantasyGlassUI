@@ -49,7 +49,7 @@ function GetBuildInfo() return '12.0.7','1','Jan 1 2027',120007 end
 
 -- 17.0's own files, in the order its .toc loads them.
 for _,file in ipairs({'Bootstrap/Start.lua','Client/Capabilities.lua','Foundation/Runtime.lua','Configuration/Settings.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',_G.FantasyGlassUI17 or {})
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',_G.FantasyGlassUI17 or {})
 end
 local F=_G.FantasyGlassUI17
 local R,C=F.runtime,F.client
@@ -58,8 +58,8 @@ C.transitions=true
 R.combatReady=function() return true end
 F.current=F.settings.resolve({})
 F.ui,F.layout={},{}
-assert(loadfile('FantasyGlassUI_Remastered/Foundation/Profiler.lua'))('FantasyGlassUI_Remastered',F)
-assert(loadfile('FantasyGlassUI_Remastered/Gameplay/Group.lua'))('FantasyGlassUI_Remastered',F)
+assert(loadfile('FantasyGlassUI/Remastered/Foundation/Profiler.lua'))('FantasyGlassUI',F)
+assert(loadfile('FantasyGlassUI/Remastered/Gameplay/Group.lua'))('FantasyGlassUI',F)
 local queue=R.frame                          -- the runtime's one next-frame pass
 local function nextFrame() if queue.OnUpdate then queue.OnUpdate(queue,.016) end end
 local function pulse(dt) local p=R.pulse if p and p.OnUpdate then p.OnUpdate(p,dt) end end
@@ -144,7 +144,7 @@ test('group cues: aura and threat bursts for one member redraw its marks once a 
 end)
 
 -- The aura strip under the target card: each UNIT_AURA cleared and repainted every strip, each time.
-assert(loadfile('FantasyGlassUI_Remastered/Gameplay/Readouts.lua'))('FantasyGlassUI_Remastered',F)
+assert(loadfile('FantasyGlassUI/Remastered/Gameplay/Readouts.lua'))('FantasyGlassUI',F)
 test('aura strip: a burst of aura events clears the row once and redraws it once',function()
     local M=F.readouts
     local hides,drawn=0,0
@@ -235,8 +235,9 @@ test('handler time is measured only while a measurement is active',function()
 end)
 
 -- The game's add-on list and memory for the report.
-local addons={'FantasyGlassUI','FantasyGlassUI_Options','FantasyGlassUI_Remastered','FantasyGlassUI_Locales','SomeoneElse'}
-local kb={FantasyGlassUI=5120,FantasyGlassUI_Options=800,FantasyGlassUI_Remastered=2300,FantasyGlassUI_Locales=0,SomeoneElse=99}
+-- (three core folders) 17.0 is inside FantasyGlassUI: its memory is the core folder's
+local addons={'FantasyGlassUI','FantasyGlassUI_Options','FantasyGlassUI_Locales','SomeoneElse'}
+local kb={FantasyGlassUI=7420,FantasyGlassUI_Options=800,FantasyGlassUI_Locales=0,SomeoneElse=99}
 local updated=0
 C_AddOns={GetNumAddOns=function() return #addons end,GetAddOnInfo=function(i) return addons[i],addons[i] end,
     IsAddOnLoaded=function(i) local name=type(i)=='number' and addons[i] or i return name~='FantasyGlassUI_Locales' end}
@@ -258,7 +259,7 @@ test('the report: memory per folder, the heaviest features (at most ten) and a h
     local text=table.concat(F.profiler.cost(),'\n')
     assert(text:find('Cost',1,true),'a Cost heading')
     assert(updated==1,'memory read on request')
-    assert(text:find('FantasyGlassUI_Remastered',1,true) and text:find('2300',1,true),'memory of the 17.0 folder')
+    assert(text:find('FantasyGlassUI',1,true) and text:find('7420',1,true),'memory of the core folder, 17.0 in it')
     assert(text:find('FantasyGlassUI_Options',1,true) and not text:find('SomeoneElse',1,true),'only our folders')
     assert(not text:find('FantasyGlassUI_Locales',1,true),'a folder that is not loaded is left out')
     assert(text:find('no add-on profiler',1,true),'no profiler here: memory only, and it says so')
@@ -321,7 +322,7 @@ test('16.x: the Cost lines, with 17.0 there and without it',function()
     assert(ns.CostLines,'a Cost section for the self-check')
     R.measure(true) R.emit('@probe14') R.measure(false)
     local text=table.concat(ns.CostLines(),'\n')
-    assert(text:find('COST',1,true) and text:find('FantasyGlassUI_Remastered',1,true),'memory per folder')
+    assert(text:find('COST',1,true) and text:find('FantasyGlassUI',1,true),'memory per folder')
     assert(text:find('Feature14',1,true),'17.0\'s heaviest features')
     local keep=_G.FantasyGlassUI17
     _G.FantasyGlassUI17=nil

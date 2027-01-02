@@ -6,7 +6,6 @@
 ## X-Curse-Project-ID: 1882413
 ## X-FGUI-Build: Refinement DEV05
 ## RequiredDeps: FantasyGlassUI
-## OptionalDeps: FantasyGlassUI_Remastered
 ## Category: User Interface
 ## X-License: All Rights Reserved
 ## IconTexture: Interface\AddOns\FantasyGlassUI\Media\icon.tga

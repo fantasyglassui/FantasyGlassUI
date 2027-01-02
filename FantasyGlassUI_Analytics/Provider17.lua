@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------------------------
--- (17.0) The Analytics pack as 17.0's "Analytics" provider (FantasyGlassUI_Remastered/Integration/Providers.lua).
+-- (17.0) The Analytics pack as 17.0's "Analytics" provider (FantasyGlassUI/Remastered/Integration/Providers.lua).
 -- 17.0's pages (Ledger, Interval trends, Session goals, Session groups, Group notices, Profiler, Benchmarks,
 -- Project funding) read manual intervals: /fgui analytics start, then stop, records how long it ran and how much
 -- your carried copper changed. The gold ledger 16.x already keeps (EconomyLedger.lua: where your gold went, by
@@ -7,7 +7,7 @@
 -- or sells anything, and starting or stopping is refused during combat (Providers.lua).
 -- Data: FantasyGlassUI17Analytics27DB.characters[character] = { { at = epoch, duration = seconds, net = copper|nil }, ... }
 -- (oldest first, the newest 20 kept).
--- (The store is declared in FantasyGlassUI_Remastered.toc, so 17.0 reads it before this pack loads.)
+-- (The store is declared in FantasyGlassUI.toc, so 17.0 reads it before this pack loads.)
 ------------------------------------------------------------------------------------------
 local F = _G.FantasyGlassUI17
 if type(F) ~= "table" or type(F.providers) ~= "table" or type(F.providers.register) ~= "function" then return end

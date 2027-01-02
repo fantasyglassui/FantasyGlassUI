@@ -110,7 +110,7 @@ local moves={}
 F.dispatch=function(cmd) moves[#moves+1]=cmd end
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Type.lua','Presentation/Controls.lua',
     'Gameplay/Keystone.lua','Integration/EditMode.lua'}) do
-    assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
+    assert(loadfile('FantasyGlassUI/Remastered/'..file))('FantasyGlassUI',F)
 end
 F.client.transitions=true
 F.current=F.settings.resolve({})
@@ -324,10 +324,10 @@ test('the setting turned off: the callbacks go',function()
     assert(#moves==before)
 end)
 test('the studio shows "Retail only" for them on Forever; Hub closes placement on request',function()
-    local src=assert(io.open('FantasyGlassUI_Remastered_Options/Hub.lua')):read('*a')
+    local src=assert(io.open('FantasyGlassUI_Options/Remastered/Hub.lua')):read('*a')
     assert(src:find('function Hub.endMove',1,true) and src:find('function Hub.placing',1,true))
     assert(src:find('T("Retail only")',1,true) and src:find('def.retail',1,true))
-    local menu=assert(io.open('FantasyGlassUI_Remastered_Options/Menu.lua')):read('*a')
+    local menu=assert(io.open('FantasyGlassUI_Options/Remastered/Menu.lua')):read('*a')
     assert(menu:find('keystoneTimer',1,true) and menu:find('editModeFollow',1,true))
 end)
 assert(n==18,n)

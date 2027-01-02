@@ -13,8 +13,8 @@ local unpack = unpack or table.unpack   -- luacheck: ignore unpack
 local passed = 0
 local function test(name, fn) fn(); passed = passed + 1; print('PASS art17: ' .. name) end
 
-local FOLDERS = 'FantasyGlassUI FantasyGlassUI_Options FantasyGlassUI_Locales FantasyGlassUI_Remastered '
-    .. 'FantasyGlassUI_Remastered_Options FantasyGlassUI_Remastered_Locales FantasyGlassUI_Planner FantasyGlassUI_Gold '
+-- (three core folders: 17.0's files are in Remastered subfolders of the first three, which find and os.walk go into)
+local FOLDERS = 'FantasyGlassUI FantasyGlassUI_Options FantasyGlassUI_Locales FantasyGlassUI_Planner FantasyGlassUI_Gold '
     .. 'FantasyGlassUI_Analytics FantasyGlassUI_Workbench'
 
 -- Every file of the add-on folders: `find` (Lua CLI), or Python's os.walk where io.popen is missing (run.py's Lupa).
