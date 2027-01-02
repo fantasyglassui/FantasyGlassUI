@@ -68,6 +68,14 @@ function F.runtime.on(o,ev,fn) listeners[ev]=listeners[ev] or {} listeners[ev][o
 function F.runtime.schedule(_,_,_,fn) fn() return true end
 function F.runtime.cancel() end
 function F.runtime.stop(o) o.stopped=true end
+-- (17.0 speed) the runtime's shared ticker: R.every(name, seconds, fn) / R.quiet(name)
+local tickers={}
+function F.runtime.every(name,s,fn) tickers[name]={every=s,fn=fn,waited=0} return true end
+function F.runtime.quiet(name) local had=tickers[name]~=nil tickers[name]=nil return had end
+local function tick(name,dt)
+    local t=tickers[name]
+    if t then t.waited=t.waited+dt if t.waited>=t.every then local w=t.waited t.waited=0 t.fn(w) end end
+end
 local function fire(ev,...) for _,fn in pairs(listeners[ev] or {}) do fn(ev,...) end end
 F.ui,F.layout={},{}
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Gameplay/Group.lua'}) do
@@ -163,23 +171,22 @@ test('the ticker runs only while the setting is on and a group exists, and stops
     local o=owners.GroupRange
     assert(o.spec.wanted())
     o.spec.start(o)
-    local clock=assert(G.rangeClock,'a clock frame')
-    assert(clock.OnUpdate,'ticking in a group')
-    range.party1={true,true} clock.OnUpdate(clock,.5) range.party1={false,true}
-    clock.OnUpdate(clock,.1) assert(party.party1.alpha==1,'throttled')
-    clock.OnUpdate(clock,.25) assert(party.party1.alpha==.45,'swept after the throttle')
+    assert(tickers.GroupRange,'ticking in a group (the shared ticker)')
+    range.party1={true,true} tick('GroupRange',.5) range.party1={false,true}
+    tick('GroupRange',.1) assert(party.party1.alpha==1,'throttled')
+    tick('GroupRange',.25) assert(party.party1.alpha==.45,'swept after the throttle')
     grouped=false fire('GROUP_ROSTER_UPDATE')
-    assert(clock.OnUpdate==nil,'no group: no ticker')
+    assert(tickers.GroupRange==nil,'no group: no ticker')
     assert(party.party1.alpha==1,'leaving the group restores opacity')
     grouped=true fire('GROUP_ROSTER_UPDATE')
-    assert(clock.OnUpdate,'back in a group')
+    assert(tickers.GroupRange,'back in a group')
     range.party1={false,true} fire('UNIT_IN_RANGE_UPDATE','party1')
     assert(party.party1.alpha==.45,'the range event updates that card')
     fire('UNIT_IN_RANGE_UPDATE',secret('party1'))
     v.rangeFade='Off'
     assert(not o.spec.wanted())
     o.spec.stop(o)
-    assert(clock.OnUpdate==nil,'setting off: no ticker')
+    assert(tickers.GroupRange==nil,'setting off: no ticker')
     assert(party.party1.alpha==1,'turning it off restores every card')
 end)
 

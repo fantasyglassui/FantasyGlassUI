@@ -641,3 +641,36 @@ do
         if type(t) == "table" and t[key] == nil then t[key] = word end
     end
 end
+
+-- (17.0 in Fantasy Glass UI: speed) The Cost section of the self-check and /fgui selftest cost.
+do
+    local keys = {
+        "Memory unavailable in this game client.",
+        "Memory per folder",
+        "This game client has no add-on profiler: memory only.",
+        "The game's add-on profiler is off: memory only.",
+        "A cost run is already measuring.",
+        "The game's add-on profiler is on: the game's add-on list shows CPU per add-on.",
+        "Measuring for %d seconds: play as usual. The cost report opens after that.",
+        "memory per add-on folder, CPU where the game offers it, and the heaviest 17.0 features, measured while you play",
+    }
+    local speedTerms = {
+        deDE = { "Speicher in diesem Spielclient nicht verfügbar.", "Speicher pro Ordner", "Dieser Spielclient hat keinen Add-on-Profiler: nur Speicher.", "Der Add-on-Profiler des Spiels ist aus: nur Speicher.", "Eine Kostenmessung läuft bereits.", "Der Add-on-Profiler des Spiels ist an: Die Add-on-Liste des Spiels zeigt die CPU pro Add-on.", "Messung für %d Sekunden: spiel wie gewohnt. Danach öffnet sich der Kostenbericht.", "Speicher pro Add-on-Ordner, CPU, wo das Spiel sie bietet, und die aufwendigsten 17.0-Funktionen, gemessen beim Spielen" },
+        frFR = { "Mémoire indisponible dans ce client de jeu.", "Mémoire par dossier", "Ce client de jeu n’a pas de profileur d’add-ons : mémoire seulement.", "Le profileur d’add-ons du jeu est désactivé : mémoire seulement.", "Une mesure du coût est déjà en cours.", "Le profileur d’add-ons du jeu est activé : la liste des add-ons du jeu montre le processeur par add-on.", "Mesure pendant %d secondes : jouez normalement. Le rapport de coût s’ouvre ensuite.", "mémoire par dossier d’add-on, processeur quand le jeu le permet, et les fonctions 17.0 les plus lourdes, mesurées pendant que vous jouez" },
+        esES = { "Memoria no disponible en este cliente del juego.", "Memoria por carpeta", "Este cliente del juego no tiene perfilador de addons: solo memoria.", "El perfilador de addons del juego está apagado: solo memoria.", "Ya hay una medición de coste en curso.", "El perfilador de addons del juego está encendido: la lista de addons del juego muestra la CPU de cada addon.", "Midiendo durante %d segundos: juega como siempre. Después se abre el informe de coste.", "memoria por carpeta de addon, CPU donde el juego la ofrece y las funciones 17.0 más pesadas, medidas mientras juegas" },
+        itIT = { "Memoria non disponibile in questo client di gioco.", "Memoria per cartella", "Questo client di gioco non ha un profiler degli add-on: solo memoria.", "Il profiler degli add-on del gioco è spento: solo memoria.", "Una misurazione del costo è già in corso.", "Il profiler degli add-on del gioco è acceso: l’elenco add-on del gioco mostra la CPU per add-on.", "Misuro per %d secondi: gioca come sempre. Poi si apre il rapporto sul costo.", "memoria per cartella dell’add-on, CPU dove il gioco la offre e le funzioni 17.0 più pesanti, misurate mentre giochi" },
+        ptBR = { "Memória indisponível neste cliente do jogo.", "Memória por pasta", "Este cliente do jogo não tem perfilador de addons: só memória.", "O perfilador de addons do jogo está desligado: só memória.", "Uma medição de custo já está em andamento.", "O perfilador de addons do jogo está ligado: a lista de addons do jogo mostra a CPU de cada addon.", "Medindo por %d segundos: jogue normalmente. Depois o relatório de custo abre.", "memória por pasta de addon, CPU onde o jogo oferece e os recursos 17.0 mais pesados, medidos enquanto você joga" },
+        ruRU = { "Память недоступна в этом клиенте игры.", "Память по папкам", "В этом клиенте игры нет профилировщика модификаций: только память.", "Профилировщик модификаций игры выключен: только память.", "Замер затрат уже идёт.", "Профилировщик модификаций игры включён: список модификаций в игре показывает процессор для каждой.", "Замер %d с: играйте как обычно. Затем откроется отчёт о затратах.", "память по папкам модификации, процессор, где игра его показывает, и самые затратные функции 17.0, замеренные во время игры" },
+        koKR = { "이 게임 클라이언트에서는 메모리를 읽을 수 없습니다.", "폴더별 메모리", "이 게임 클라이언트에는 애드온 프로파일러가 없습니다: 메모리만 표시합니다.", "게임의 애드온 프로파일러가 꺼져 있습니다: 메모리만 표시합니다.", "비용 측정이 이미 진행 중입니다.", "게임의 애드온 프로파일러가 켜져 있습니다: 게임의 애드온 목록에서 애드온별 CPU를 볼 수 있습니다.", "%d초 동안 측정합니다: 평소처럼 플레이하세요. 그다음 비용 보고서가 열립니다.", "애드온 폴더별 메모리, 게임이 제공하는 경우 CPU, 그리고 플레이 중 측정한 가장 무거운 17.0 기능" },
+        zhCN = { "此游戏客户端无法读取内存。", "各文件夹内存", "此游戏客户端没有插件性能分析器：仅显示内存。", "游戏的插件性能分析器已关闭：仅显示内存。", "开销测量已在进行中。", "游戏的插件性能分析器已开启：游戏的插件列表会显示每个插件的 CPU。", "正在测量 %d 秒：照常游戏。之后会打开开销报告。", "各插件文件夹的内存、游戏提供时的 CPU，以及游戏时测得的最耗时 17.0 功能" },
+    }
+    for code, words in pairs(speedTerms) do
+        local t = ns.locales[code]
+        if type(t) == "table" then
+            for i, key in ipairs(keys) do
+                if t[key] == nil then t[key] = words[i] end
+            end
+        end
+    end
+end
+-- (end speed)

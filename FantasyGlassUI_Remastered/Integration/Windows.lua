@@ -321,23 +321,20 @@ end
 R.register("Windows",{world=true,
     wanted=function() return F.current.companions~="Off" or F.current.miniGuide end,
     start=function(o)
-        N.driver=N.driver or CreateFrame("Frame")
-        local elapsed,pulse=0,0
+        local pulse=0
         local function pause()
             N.paused=true
-            N.driver:SetScript("OnUpdate",nil)
+            R.quiet("Windows")   -- (17.0 speed) the shared ticker
             hide("Combat or loading")
         end
         local function resume()
             if C.locked() then pause() return end
             N.paused=false
-            N.driver:SetScript("OnUpdate",function(_,dt)
-                elapsed=elapsed+dt
-                if elapsed<.25 then return end
-                elapsed=0
+            -- (17.0 speed) a quarter-second look on the shared ticker; a failure stops Windows, as before
+            R.every("Windows",.25,function()
                 pulse=(pulse+1)%8
-                if not F.try("Windows","observe",N.refresh,pulse==0) then R.stop(o,"Failed") end
-            end)
+                N.refresh(pulse==0)
+            end,o)
             N.refresh(true)
         end
         R.on(o,"PLAYER_REGEN_DISABLED",pause)
@@ -355,5 +352,5 @@ R.register("Windows",{world=true,
         R.on(o,"MERCHANT_CLOSED",function() hide("Merchant closed") end)
         resume()
     end,
-    stop=function() if N.driver then N.driver:SetScript("OnUpdate",nil) end hide("Off") end
+    stop=function() R.quiet("Windows") hide("Off") end
 })

@@ -152,13 +152,6 @@ local function build()
     p.forceBar=bar(p,101,4)
     p.deaths=U.label(p,14,107,W-28,18,"","label")
     p.affixes=U.label(p,14,126,W-28,18,"","small")
-    local wait=0
-    p:SetScript("OnUpdate",function(_,dt)
-        wait=wait+dt
-        if wait<.5 then return end
-        wait=0
-        K.refresh()
-    end)
     K.panel=p
     return p
 end
@@ -268,6 +261,8 @@ end
 local function start(o)
     K.active=true
     K.done=nil
+    -- (17.0 speed) the half-second clock on the shared ticker, while the panel is on screen (as its OnUpdate was)
+    R.every("Keystone",.5,function() if K.panel and K.panel:IsVisible() then K.refresh() end end,o)
     R.on(o,"CHALLENGE_MODE_START",function() K.done=nil K.refresh() end)
     R.on(o,"CHALLENGE_MODE_COMPLETED",function() K.done=true K.hide() end)
     R.on(o,"CHALLENGE_MODE_RESET",function() K.done=true K.hide() end)
@@ -287,5 +282,6 @@ R.register("Keystone",{world=true,wanted=function()
     return type(v)=="table" and v.keystoneTimer==true and C.retail()
 end,start=start,stop=function()
     K.active=false
+    R.quiet("Keystone")
     K.hide()
 end})

@@ -355,21 +355,22 @@ if CreateFrame then
     watch:RegisterEvent("PLAYER_LOGIN")
     watch:RegisterEvent("PLAYER_REGEN_ENABLED")
     local ready = false
-    watch:SetScript("OnEvent", function(_, event)
-        if event == "PLAYER_LOGIN" then
-            if ns.After then ns:After(2, function() ready = true; pcall(ns.ApplyFollow17, ns) end) end
-        elseif ready then
-            pcall(ns.ApplyFollow17, ns)
-        end
-    end)
     -- a new design picked in the 17.0 studio (or the switch) is seen within two seconds, out of a fight
+    -- (17.0 speed: on the shared two-second ticker, ns:Every, from the moment it is ready)
     local last
-    watch:SetScript("OnUpdate", function(self, dt)
-        self.t = (self.t or 0) + dt
-        if self.t < 2 then return end
-        self.t = 0
+    local function Check()
         if not ready or type(ns.db) ~= "table" or Fighting() then return end
         local now = tostring(ns.db.follow17 ~= false) .. tostring((Design17(true))) .. tostring(ns.db.theme)
         if now ~= last then last = now; pcall(ns.ApplyFollow17, ns) end
+    end
+    watch:SetScript("OnEvent", function(_, event)
+        if event == "PLAYER_LOGIN" then
+            if ns.After then ns:After(2, function()
+                ready = true; pcall(ns.ApplyFollow17, ns)
+                if ns.Every then ns:Every(2, "17.0 look", Check) end
+            end) end
+        elseif ready then
+            pcall(ns.ApplyFollow17, ns)
+        end
     end)
 end

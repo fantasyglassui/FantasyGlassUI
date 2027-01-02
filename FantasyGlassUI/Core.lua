@@ -4395,6 +4395,7 @@ ns.helpLines = {
     { "/fgui check new", "try each feature added since 11.6 and report what works, to copy and send" },
     { "/fgui selftest", "work through the add-on and list what passed and what did not" },
     { "/fgui selftest live", "what this game client offers the newest features: functions, the fields they give back, events seen; as a code to send" },
+    { "/fgui selftest cost", "memory per add-on folder, CPU where the game offers it, and the heaviest 17.0 features, measured while you play" },   -- (17.0 speed)
     { "/fgui report", "everything needed to report a problem, ready to copy (the Report a problem button in /fgui does the same)" },
     { "/fgui health", "checks that everything this version uses is still in the game, and lists what the last check after a game update found" },
     { "/fgui crashes", "the crash reports kept while Keep crash reports is on (Accessibility); /fgui crashes clear offers to empty the list" },

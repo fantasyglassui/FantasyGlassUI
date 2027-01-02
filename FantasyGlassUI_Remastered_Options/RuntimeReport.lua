@@ -158,7 +158,10 @@ local function build()
         sample("refresh")
     end)
     p.memory.helpText=T("Read loaded packages only on request.")
-    p.note=U.label(p,26,611,836,61,"",16,muted)
+    p.note=U.label(p,26,611,612,61,"",16,muted)
+    -- (17.0 speed) the Cost report (memory, CPU where the game offers it, the heaviest features) into chat
+    p.cost=U.button(p,649,617,218,44,T("Cost"),function() F.say(table.concat(F.profiler.cost(),"\n")) end)
+    p.cost.helpText=T("Features are timed while this page is open.")
     p.diagnostics=U.button(p,879,617,232,44,T("Client report"),function() W.open(W.hub,F.clientReport) end)
 end
 function B.open(hub)
@@ -167,7 +170,9 @@ function B.open(hub)
     F.art.panel(p,B.style)
     for _,edge in ipairs(p.edges) do U.paint(edge,B.style.accent) end
     B.sort=1 sample("open")
+    F.profiler.hold("report",true)   -- (17.0 speed) time the features only while this page is open
 end
 function B.release()
+    F.profiler.hold("report",false)
     B.now,B.report,B.style=nil,nil,nil
 end

@@ -69,7 +69,7 @@ local function clear()
     A.recent,A.bucket=nil,nil
     F.warnings.clear()
     A.counts,A.plates,A.last,A.paused={}, {},nil,nil
-    if A.timer then A.timer:SetScript("OnUpdate",nil) A.running=nil end
+    R.quiet("Signals") A.running=nil   -- (17.0 speed) the shared ticker
 end
 local function prune()
     local now=C.number(GetTime)
@@ -85,7 +85,7 @@ local function prune()
         end
         if discard then A.plates[key]=nil removed=true end
     end
-    if not next(A.plates) and A.timer then A.timer:SetScript("OnUpdate",nil) A.running=nil end
+    if not next(A.plates) then R.quiet("Signals") A.running=nil end
     if F.current.plateView~="Off" then F.warnings.draw(A.plates,now,snapshot) end
     if removed then R.emit("@signals") end
 end
@@ -95,18 +95,8 @@ local function refresh(token)
     local now=C.number(GetTime)
     if not now or not state or not state.finish or state.start>now or state.finish<=now or state.finish-now>120 then return end
     A.plates[token]=state.finish
-    if not A.timer then A.timer=CreateFrame("Frame") end
-    if not A.running then
-        local dt=0
-        A.timer:SetScript("OnUpdate",function(_,elapsed)
-            dt=dt+elapsed
-            if dt>=.2 then
-                dt=0
-                if not F.try("Signals","update",prune) then R.stop(R.owners.Signals,"Failed") end
-            end
-        end)
-        A.running=true
-    end
+    -- (17.0 speed) the fifth-of-a-second prune on the shared ticker, while a cast is tracked; a failure stops Signals
+    if not R.tickers.Signals then A.running=R.every("Signals",.2,prune,R.owners.Signals) or nil end
     if F.current.plateView=="Off" then changed()
     else R.schedule(R.owners.Signals,"paint",1,changed) end
 end

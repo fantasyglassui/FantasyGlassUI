@@ -286,15 +286,12 @@ R.register("GroupStatus",{world=true,
         return v.hud and v.party and (status or v.partyPets) or v.raid and status
     end,
     start=function(o)
-        G.clock=G.clock or CreateFrame("Frame")
-        local elapsed,part=0,1
-        G.clock:SetScript("OnUpdate",function(_,dt)
-            elapsed=elapsed+dt
-            if elapsed<.25 then return end
-            elapsed=0
-            if not F.try("GroupStatus","sample",sweep,part) then R.stop(o,"Failed") end
+        local part=1
+        -- (17.0 speed) on the shared ticker; a failed sweep stops the owner, as before
+        R.every("GroupStatus",.25,function()
+            sweep(part)
             part=part%4+1
-        end)
+        end,o)
         -- A threat notification normally identifies just one slot. Collapse
         -- duplicates into one batch. A global event still requires a full sweep.
         local dirty,full={},false
@@ -331,7 +328,7 @@ R.register("GroupStatus",{world=true,
             R.on(o,event,changed)
         end
     end,
-    stop=function() if G.clock then G.clock:SetScript("OnUpdate",nil) end end})
+    stop=function() R.quiet("GroupStatus") end})
 -- (17.0 in Fantasy Glass UI: range fade) Members you can't reach fade to rangeAlpha %, so a healer sees at a glance
 -- who is too far away. Only a checked "not in range" fades; a secret answer is never compared: it goes to the
 -- game's own SetAlphaFromBoolean where the client has it, or the card stays at full opacity. The player's own row,
@@ -408,21 +405,12 @@ R.register("GroupRange",{world=true,
         return (v.rangeFade=="Party and raid" or v.rangeFade=="All") and (v.hud or v.raid) and true or false
     end,
     start=function(o)
-        G.rangeClock=G.rangeClock or CreateFrame("Frame")
-        local clock=G.rangeClock
-        local function tick()
-            local elapsed=0
-            clock:SetScript("OnUpdate",function(_,dt)
-                elapsed=elapsed+dt
-                if elapsed<.3 then return end
-                elapsed=0
-                if not F.try("GroupRange","sample",G.fadeAll) then clock:SetScript("OnUpdate",nil) R.stop(o,"Failed") end
-            end)
-        end
+        -- (17.0 speed) on the shared ticker; a failed sweep stops the owner, as before
+        local function tick() R.every("GroupRange",.3,function() G.fadeAll() end,o) end
         -- A throttled sweep only while a group exists; the game's own range event covers the moments between.
         local function roster()
             local grouped=C.get(IsInGroup)==true or C.get(IsInRaid)==true
-            if grouped then tick() G.fadeAll() else clock:SetScript("OnUpdate",nil) G.fadeAll(true) end
+            if grouped then tick() G.fadeAll() else R.quiet("GroupRange") G.fadeAll(true) end
         end
         for _,event in ipairs({"GROUP_ROSTER_UPDATE","PLAYER_ENTERING_WORLD","@settings"}) do R.on(o,event,roster) end
         R.on(o,"UNIT_IN_RANGE_UPDATE",fadeUnit)
@@ -430,7 +418,7 @@ R.register("GroupRange",{world=true,
         roster()
     end,
     stop=function()
-        if G.rangeClock then G.rangeClock:SetScript("OnUpdate",nil) end
+        R.quiet("GroupRange")
         G.fadeAll(true)
     end})
 -- (end range fade)
@@ -670,7 +658,10 @@ R.register("GroupCues",{world=true,
         R.on(o,"UNIT_THREAT_SITUATION_UPDATE",function(ev,u)
             if not F.current.aggroCue then return end
             if C.hidden(u) or type(u)~="string" then return all() end
-            cueUnit(ev,u)
+            -- (17.0 speed) the same per-unit pass as UNIT_AURA: aura and threat bursts redraw the marks once a frame
+            local read=readers[u]
+            if not read then read=function() cueUnit(ev,u) end readers[u]=read end
+            if not R.mark(o,u,"cue",read) then read() end
         end)
         G.forgetDispels()
         G.cueAll()

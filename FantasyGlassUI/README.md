@@ -103,6 +103,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui talents`, `/fgui talents save <name>` | Your saved talent builds; click one to import it |
 | `/fgui sharepreview` | Look at a shared profile, layout or theme string before taking it |
 | `/fgui selftest` | Work through the add-on and list what passed and what did not |
+| `/fgui selftest cost` | Memory per add-on folder, CPU where the game offers it, and the heaviest 17.0 features, measured while you play for 20 seconds |
 | `/fgui selftest live` | What this game client offers the newest features (functions, the fields they give back, events seen), as a list and a code to send |
 | `/fgui acceptance` | The release checks to do in the real game, ticked off per character ("N of M checked") |
 | `/fgui speak [text]` | Try the spoken alerts' voice |
