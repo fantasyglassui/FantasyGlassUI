@@ -2325,6 +2325,14 @@ local colorTerms={
         "生命值、警告、施法和减益类型使用在你的色觉下仍可区分的颜色。设计本身的颜色保持不变。"},
 }
 -- (end colour vision)
+-- (17.0 in Fantasy Glass UI: smooth bars; same columns as beta4Terms)
+local smoothTerms={
+    {"Bar motion","Balkenbewegung","Mouvement des barres","Movimiento de barras","Movimento delle barre","Movimento das barras","Движение полос","바 움직임","条动画"},
+    {"Smooth","Fließend","Fluide","Suave","Fluido","Suave","Плавно","부드럽게","平滑"},
+    {"Instant","Sofort","Instantané","Instantáneo","Istantaneo","Instantâneo","Сразу","즉시","即时"},
+    {"Damage trail","Schadensspur","Traînée de dégâts","Rastro de daño","Scia del danno","Rastro de dano","След урона","피해 잔상","伤害残影"},
+}
+-- (end smooth bars)
 local locales={}
 for code,list in pairs(words) do
     local t={}
@@ -2377,6 +2385,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(bossAuraTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: boss debuffs)
     for _,row in ipairs(tourTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: the "What changed" tour)
     for _,row in ipairs(colorTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: colour vision)
+    for _,row in ipairs(smoothTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: smooth bars)
     locales[code]=t
 end
 -- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).

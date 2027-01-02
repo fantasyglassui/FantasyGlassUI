@@ -306,6 +306,13 @@ S.fields.dispelCue.optional,S.fields.aggroCue.optional=true,true
 field("colorVision","Colour vision","Typical",{"Typical","Protanopia","Deuteranopia","Tritanopia"},"Comfort")
 S.fields.colorVision.optional=true
 -- (end colour vision)
+-- (17.0 in Fantasy Glass UI: smooth bars) Health and power ease to a new value with the game's own StatusBar
+-- interpolation, and a damage trail behind health drains a big hit away (Gameplay/Vitality.lua V.motion). Polish of
+-- the bars that are there, so on; Motion "Still" turns both off. Optional: saved data from before lacks them.
+field("barMotion","Bar motion","Smooth",{"Smooth","Instant"},"Studio")
+field("damageTrail","Damage trail",true,toggle,"Studio")
+S.fields.barMotion.optional,S.fields.damageTrail.optional=true,true
+-- (end smooth bars)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}

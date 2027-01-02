@@ -250,7 +250,7 @@ function V.surface(f,v,s,band,x,y,h)
         end
     end
     if v.healthEdge then
-        f.cursor=f.cursor or U.rect(f,0,0,3,h,{1,1,1},"OVERLAY")
+        f.cursor=f.cursor or U.rect(f.lift or f,0,0,3,h,{1,1,1},"OVERLAY")   -- (17.0 in Fantasy Glass UI: smooth bars: over a StatusBar fill)
         f.cursor:SetHeight(h)
     end
     if f.cursor then f.cursor:Hide() end
@@ -277,7 +277,9 @@ function V.fitName(f)
     F.layout.place(f.name,f,f.nameX+(f.mirrorText and 0 or inset),f.labelTop)
     f.name:SetWidth(math.max(1,(f.labelWidth or f.name:GetWidth())-inset-cue))
 end
-function V.draw(f,m)
+function V.draw(f,m,unit)
+    local ease,trail=V.motion(f.meaningValues or F.current)      -- (17.0 in Fantasy Glass UI: smooth bars)
+    if (ease~=nil or trail) and not m.state then V.fills(f) end
     local role=f.roles and roles[m.role]
     if f.roleFile and f.roleShown~=m.role then
         local visible=role and f.roleIcon:SetTexture(f.roleFile..m.role:lower())~=false
@@ -298,6 +300,10 @@ function V.draw(f,m)
             if warn then f.hp:SetVertexColor(unpack(meaning("health","low",view,{1,.60,.54}))) else f.hp:SetVertexColor(1,1,1) end
         elseif f.surface=="Family" then f.hp:SetVertexColor(unpack(warn and meaning("health","low",view,{1,.49,.24}) or f.tint))
         else F.ui.paint(f.hp,warn and meaning("health","low",view,{1,.49,.24}) or f.tint) end
+        if f.hpFill then                                  -- (17.0 in Fantasy Glass UI: smooth bars) the fill wears it too
+            local c=warn and meaning("health","low",view,f.surface=="Faceted" and {1,.60,.54} or {1,.49,.24}) or f.hpColour or f.tint or {1,1,1}
+            f.hpFill:SetStatusBarColor(c[1],c[2],c[3],1)
+        end
     end
     f.amount:SetText(V.amount(m,f.hpMode,f.forecastText))
     segment(f,m,f.hp,0,m.hp,f.bandY)
@@ -317,7 +323,7 @@ function V.draw(f,m)
     segment(f,m,f.absorb,0,m.shield,f.bandY)
     segment(f,m,f.estimate,m.hp,f.prediction and m.incoming,f.bandY)
     segment(f,m,f.power,0,m.power,f.powerY)
-    V.hiddenDraw(f,m)
+    V.hiddenDraw(f,m,unit)
     F.starcut.update(f,m)
 end
 
@@ -337,26 +343,32 @@ local function fill(f,level)
     bar:Hide()
     return bar
 end
+-- (17.0 in Fantasy Glass UI: smooth bars) the damage trail (f.chipFill) sits behind the health fill: levels 1 trail,
+-- 2 health and power, 3 shield, 4 the text and marks over them.
 function V.fills(f)
     if f.hpFill then return true end
     if f.noFills or type(CreateFrame)~="function" then return false end
     local ok=pcall(function()
-        f.hpFill,f.powerFill,f.absorbFill=fill(f,1),fill(f,1),fill(f,2)
+        f.chipFill,f.hpFill,f.powerFill,f.absorbFill=fill(f,1),fill(f,2),fill(f,2),fill(f,3)
         local lift=CreateFrame("Frame",nil,f)
         lift:SetAllPoints(f)
-        lift:SetFrameLevel(f:GetFrameLevel()+3)
+        lift:SetFrameLevel(f:GetFrameLevel()+4)
         lift:EnableMouse(false)
         f.lift=lift
         f.amount:SetParent(lift)
         for _,t in ipairs(f.healthGuides or {}) do t:SetParent(lift) end
         for _,t in ipairs(f.dividers or {}) do t:SetParent(lift) end
+        if f.cursor then f.cursor:SetParent(lift) end
     end)
     if not ok then
         f.noFills=true
-        if f.hpFill then f.hpFill:Hide() f.powerFill:Hide() f.absorbFill:Hide() end
-        f.hpFill,f.powerFill,f.absorbFill=nil,nil,nil
+        for _,key in ipairs({"chipFill","hpFill","powerFill","absorbFill"}) do
+            if f[key] then f[key]:Hide() end
+            f[key]=nil
+        end
         return false
     end
+    f.lastLow=nil                                          -- (the low colour goes on the new fill at this draw)
     V.dress(f)
     return true
 end
@@ -374,9 +386,70 @@ function V.dress(f)
     look(f,f.hpFill,f.hpFile,f.hpColour or f.tint or {1,1,1},f.origin,f.bandY,f.band,h)
     look(f,f.absorbFill,nil,{.95,.96,1},f.origin,f.bandY,f.band,f.absorb:GetHeight())
     look(f,f.powerFill,f.powerFile,f.powerColour or {1,1,1},f.powerOrigin,f.powerY,f.powerBand,f.powerHeight)
+    if f.chipFill then                                    -- (17.0 in Fantasy Glass UI: smooth bars) the trail, in a damage tint
+        local tint=meaning("health","low",f.meaningValues,{1,.42,.30})
+        look(f,f.chipFill,f.hpFile,tint,f.origin,f.bandY,f.band,h)
+        f.chipFill:SetStatusBarColor(tint[1],tint[2],tint[3],.85)
+    end
 end
-local function feed(bar,on,max,value)
-    if on and pcall(function() bar:SetMinMaxValues(0,max) bar:SetValue(value) end) then bar:Show() else bar:Hide() end
+-- (17.0 in Fantasy Glass UI: smooth bars) Health and power ease to a new value with the game's own StatusBar
+-- interpolation (SetValue(value, Enum.StatusBarInterpolation.ExponentialEaseOut), as the game's aura and timeline
+-- bars do), never a glide worked out here: the amounts may be secret. The damage trail takes the same value a
+-- moment later from one C_Timer per card, reused while it waits, so a big hit leaves a chunk that drains away.
+-- Motion "Still" (the reduce-motion choice, plain view, quiet in groups) turns both off. A client without the
+-- interpolation draws the bars exactly as before.
+local CHIP_DELAY=.5
+local function interpolation()
+    local kinds=type(Enum)=="table" and Enum.StatusBarInterpolation
+    return type(kinds)=="table" and kinds.ExponentialEaseOut or nil
+end
+-- ease: the interpolation for health and power (nil: they snap); trail: the damage trail is on. Both need the
+-- client's interpolation; without it nil,false and nothing changes.
+function V.motion(v)
+    local e=interpolation()
+    if e==nil or type(v)~="table" or v.motion=="Still" then return nil,false end
+    return v.barMotion~="Instant" and e or nil,v.damageTrail~=false
+end
+local function put(bar,value,e)
+    if e~=nil then bar:SetValue(value,e) else bar:SetValue(value) end
+end
+local function feed(bar,on,max,value,e)
+    if on and pcall(function()
+        local snap=e==nil or not bar:IsShown()
+        bar:SetMinMaxValues(0,max)
+        put(bar,value,not snap and e or nil)
+    end) then bar:Show() else bar:Hide() end
+end
+-- The waiting trail update: the latest value the health fill was given, eased by the game.
+local function chipFire(f)
+    f.chipWaiting=false
+    local chip=f.chipFill
+    if not chip or not chip:IsShown() then return end
+    local _,trail=V.motion(f.meaningValues or F.current)
+    if not trail then chip:Hide() return end
+    pcall(put,chip,f.chipValue,interpolation())
+end
+-- snap: a new unit, a card coming back, a new scale; the trail starts with the health. A readable rise (a heal)
+-- goes up with the health at once; anything else, secret amounts always, waits for the timer.
+local function chip(f,on,max,value,e,snap)
+    local bar=f.chipFill
+    if not bar then return end
+    if not on then bar:Hide() f.chipValue=nil return end
+    local last=f.chipValue
+    f.chipValue=value
+    local now=snap or not bar:IsShown()
+    local rise=not now and not C.hidden(value) and not C.hidden(last) and F.finite(value) and F.finite(last) and value>=last
+    local after=type(C_Timer)=="table" and C_Timer.After
+    if not now and not rise and type(after)~="function" then now=true end
+    if not pcall(function()
+        bar:SetMinMaxValues(0,max)
+        if now then put(bar,value) elseif rise then put(bar,value,e) end
+    end) then bar:Hide() return end
+    bar:Show()
+    if now or rise or f.chipWaiting then return end
+    f.chipWaiting=true
+    f.chipTimer=f.chipTimer or function() chipFire(f) end
+    if not pcall(after,CHIP_DELAY,f.chipTimer) then f.chipWaiting=false pcall(put,bar,value) end
 end
 -- The text for a hidden amount, as 16.x writes it: the game does the sum and the writing.
 local function byGame(fs,prefix,value)
@@ -403,13 +476,42 @@ function V.hiddenText(fs,m,mode,forecast)
     elseif percent(fs,unit) then return end
     fs:SetText("")
 end
-function V.hiddenDraw(f,m)
+-- (17.0 in Fantasy Glass UI: smooth bars) While the game moves the bars, readable shares (0 to 1) go to the same
+-- fills, in place of the sized textures. A new unit, a card coming back or a new scale (a share or an amount) snaps.
+function V.hiddenDraw(f,m,unit)
+    local ease,trail=V.motion(f.meaningValues or F.current)
+    local moving=(ease~=nil or trail) and not m.state
     local hp=not m.state and m.hiddenHealth
     local power=not m.state and m.hiddenPower
-    if not hp and not power and not f.hpFill then return end
+    local shareHp=moving and not hp and F.finite(m.hp)
+    local sharePower=moving and not power and F.finite(m.power)
+    if not hp and not power and not shareHp and not sharePower and not f.hpFill then return end
     if not V.fills(f) then return end
-    feed(f.hpFill,hp,m.secretHealthMax,m.secretHealth)
-    feed(f.absorbFill,hp and m.hiddenShield,m.secretHealthMax,m.secretShield)
-    feed(f.powerFill,power,m.secretPowerMax,m.secretPower)
+    local key=unit and C.get(UnitGUID,unit) or m.name
+    local back=f.IsShown and not f:IsShown()
+    local hpScale=hp and "amount" or shareHp and "share" or nil
+    local powerScale=power and "amount" or sharePower and "share" or nil
+    local snapHp=back or key~=f.motionKey or hpScale~=f.hpScale
+    local snapPower=back or key~=f.motionKey or powerScale~=f.powerScale
+    f.motionKey,f.hpScale,f.powerScale=key,hpScale,powerScale
+    local hpEase=not snapHp and ease or nil
+    if hp then
+        feed(f.hpFill,true,m.secretHealthMax,m.secretHealth,hpEase)
+        feed(f.absorbFill,m.hiddenShield,m.secretHealthMax,m.secretShield,hpEase)
+        chip(f,trail,m.secretHealthMax,m.secretHealth,hpEase,snapHp)
+    elseif shareHp then
+        feed(f.hpFill,true,1,math.max(0,math.min(1,m.hp)),hpEase)
+        feed(f.absorbFill,F.finite(m.shield) and m.shield>0,1,F.finite(m.shield) and math.min(1,m.shield) or 0,hpEase)
+        chip(f,trail,1,math.max(0,math.min(1,m.hp)),hpEase,snapHp)
+        f.hp:Hide() f.absorb:Hide()
+    else
+        f.hpFill:Hide() f.absorbFill:Hide()
+        chip(f,false)
+    end
+    if power then feed(f.powerFill,true,m.secretPowerMax,m.secretPower,not snapPower and ease or nil)
+    elseif sharePower then
+        feed(f.powerFill,true,1,math.max(0,math.min(1,m.power)),not snapPower and ease or nil)
+        f.power:Hide()
+    else f.powerFill:Hide() end
     if hp then V.hiddenText(f.amount,m,f.hpMode,f.forecastText) end
 end
