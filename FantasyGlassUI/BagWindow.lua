@@ -35,8 +35,25 @@ local function SpellWantsItem()
     return (SpellCanTargetItem and SpellCanTargetItem()) or (SpellCanTargetItemID and SpellCanTargetItemID()) or false
 end
 
-local SIZE, GAP, COLS, PAD = 36, 4, 10, 12
-local TOP, FOOT = 66, 30
+local SIZE, COLS = 36, 10
+-- (17.0) The bag and bank windows' inner spacing: 16.x's numbers, on 17.0's grid while following (Look17.lua
+-- ns.Inset17). Slot and button sizes never change; the 16.x pad and slot gap are 17.0's too, so the grid keeps
+-- its 10 columns at the same width.
+local SPACE16 = {
+    pad = { "pad", 12 }, slotGap = { "gap", 4 }, title = { "title", 12 }, freeGap = { "space", 10 },
+    money = { "foot", 10 }, row = { "row", 36 }, head = { "head", 66 }, noteGap = { "gap", 4 }, slots = { "head", 64 },
+    strip = { "strip", 42 }, close = { "edge", 8 }, buttonGap = { "gap", 6 }, searchGap = { "space", 8 },
+    rowGap = { "gap", 4 }, extraX = { "edge", 8 }, extraY = { "foot", 6 }, section = { "space", 6 },
+    header = { "header", 16 }, footer = { "footer", 30 },
+}
+ns.SPACING16 = rawget(ns, "SPACING16") or {}
+ns.SPACING16.bags = SPACE16
+local function Sp(name) local e = SPACE16[name]; return ns.Inset17 and ns.Inset17(e[1], e[2]) or e[2] end
+function ns.BagGridWidth() return Sp("pad") * 2 + COLS * SIZE + (COLS - 1) * Sp("slotGap") end
+function ns.BagGridColumns(width)
+    width = tonumber(width) or 0
+    return math.floor((width - 2 * Sp("pad") + Sp("slotGap")) / (SIZE + Sp("slotGap")))
+end
 local ORDER = { "Equipment", "Consumables", "Quest", "Trade Goods", "Other", "Keys", "Junk" }     -- (15.5: Keys, with bagKeyring)
 
 local function BagIndex(name, fallback)
@@ -77,7 +94,7 @@ local function NewWindow(cfg)
 
     local win = CreateFrame("Frame", cfg.name, UIParent, ns.template)
     if ns.WindowThemeMark then ns.WindowThemeMark(win, cfg.key) end     -- (14.0) a theme lent to this window (/fgui windowtheme)
-    win:SetSize(PAD * 2 + COLS * SIZE + (COLS - 1) * GAP, 200)
+    win:SetSize(ns.BagGridWidth(), 200)
     win:SetPoint(cfg.point[1], UIParent, cfg.point[1], cfg.point[2], cfg.point[3])
     win:SetFrameStrata("HIGH")
     win:SetBackdrop(ns.BACKDROP)
@@ -100,14 +117,11 @@ local function NewWindow(cfg)
     ns.GameInsert(UISpecialFrames, "UISpecialFrames", cfg.name)
 
     local title = ns:NewText(win, 18, "LEFT", true)
-    title:SetPoint("TOPLEFT", PAD, -12)
     title:SetText(ns:Tr(cfg.title))
     ns:Paint(title, "SetTextColor", "@accent")             -- (follows a change of theme)
     local freeText = ns:NewText(win, 11, "LEFT")
-    freeText:SetPoint("LEFT", title, "RIGHT", 10, 0)
     ns:Paint(freeText, "SetTextColor", "dim")
     local money = ns:NewText(win, 12, "LEFT")
-    money:SetPoint("BOTTOMLEFT", PAD, 10)
     if ns.StarcutPlate then                                  -- (14.0, Starcut: your money on a pointed plate)
         ns:StarcutPlate(win, "all", function(t, out)
             t:SetPoint("TOPLEFT", money, "TOPLEFT", -8 - out, 4 + out)
@@ -115,8 +129,6 @@ local function NewWindow(cfg)
         end)
     end
     local note = ns:NewText(win, 12, "LEFT")
-    note:SetPoint("TOPLEFT", PAD, -TOP - 4)
-    note:SetWidth(win:GetWidth() - PAD * 2)   -- (plain: our own window)
     note:SetWordWrap(true)
     ns:Paint(note, "SetTextColor", "text")
     note:Hide()
@@ -130,9 +142,7 @@ local function NewWindow(cfg)
     local gridKey = cfg.key .. "Grid"
 
     local close = ns:CreateButton(win, "X", 22, 22, function() win:Hide() end)
-    close:SetPoint("TOPRIGHT", -8, -8)
     local sortBtn = ns:CreateButton(win, "Sort", 54, 22, function() pcall(cfg.sort) end)
-    sortBtn:SetPoint("RIGHT", close, "LEFT", -6, 0)
     ns:ButtonTip(sortBtn, "Sort these bags. In the bag window the order follows your bag sections.")
     local viewBtn
     viewBtn = ns:CreateButton(win, "", 92, 22, function()
@@ -140,35 +150,58 @@ local function NewWindow(cfg)
         viewBtn.text:SetText(ns:Tr(ns.db[gridKey] and "Grid" or "Categories"))
         dirty = true
     end)
-    viewBtn:SetPoint("RIGHT", sortBtn, "LEFT", -6, 0)
     viewBtn.text:SetText(ns:Tr(ns.db[gridKey] and "Grid" or "Categories"))
     ns:ButtonTip(viewBtn, "Sections (Equipment, Consumables and the rest) or one plain grid. Click to switch.")
     local extraBtn
     if cfg.extra then
         extraBtn = ns:CreateButton(win, cfg.extra[1], 100, 22, cfg.extra[2])
-        extraBtn:SetPoint("BOTTOMRIGHT", -8, 6)
         if cfg.extraTip then ns:ButtonTip(extraBtn, cfg.extraTip) end
     end
 
     local search = ns:CreateEditBox(win, 180, 22, "Search")
-    search:SetPoint("TOPLEFT", PAD, -36)
     search:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
     if ns.BagSearchMemory then ns:BagSearchMemory(search) end            -- (14.5) your recent searches under the box
 
     -- extra buttons beside the search box (Slots / Bank / Guild / Chars on the bag window)
     -- The search box takes what the buttons leave of the row, so the row always ends inside the window.
-    local prev
-    local used = 0
+    local rowButtons = {}
     for _, d in ipairs(cfg.buttons or {}) do
         local b = ns:CreateButton(win, d[1], d[2], 22, d[3])
         if d[4] then ns:ButtonTip(b, d[4]) end
         ns:Font(b.text, 11)
-        if prev then b:SetPoint("LEFT", prev, "RIGHT", 4, 0) else b:SetPoint("LEFT", search, "RIGHT", 8, 0) end
-        used = used + d[2] + (prev and 4 or 8)
-        prev = b
+        rowButtons[#rowButtons + 1] = { b, d[2] }
     end
-    if prev then search:SetWidth(math.max(80, math.min(180, win:GetWidth() - PAD * 2 - used))) end   -- (plain: our own window)
-    win.suiRow = { search = search, used = used }        -- (for the self-test: the row fits the window)
+    win.suiRow = { search = search, used = 0 }           -- (for the self-test: the row fits the window)
+
+    -- (17.0) Where the window's own pieces go: 16.x's spacing, or 17.0's grid while following. Placed now, and
+    -- again by the layout (only when it may move things: never while a fight freezes it).
+    local slotRow
+    local function PlaceChrome()
+        local pad = Sp("pad")
+        win:SetWidth(ns.BagGridWidth())
+        title:ClearAllPoints(); title:SetPoint("TOPLEFT", pad, -Sp("title"))
+        freeText:ClearAllPoints(); freeText:SetPoint("LEFT", title, "RIGHT", Sp("freeGap"), 0)
+        money:ClearAllPoints(); money:SetPoint("BOTTOMLEFT", pad, Sp("money"))
+        note:ClearAllPoints(); note:SetPoint("TOPLEFT", pad, -Sp("head") - Sp("noteGap"))
+        note:SetWidth(win:GetWidth() - pad * 2)   -- (plain: our own window)
+        close:ClearAllPoints(); close:SetPoint("TOPRIGHT", -Sp("close"), -Sp("close"))
+        sortBtn:ClearAllPoints(); sortBtn:SetPoint("RIGHT", close, "LEFT", -Sp("buttonGap"), 0)
+        viewBtn:ClearAllPoints(); viewBtn:SetPoint("RIGHT", sortBtn, "LEFT", -Sp("buttonGap"), 0)
+        if extraBtn then extraBtn:ClearAllPoints(); extraBtn:SetPoint("BOTTOMRIGHT", -Sp("extraX"), Sp("extraY")) end
+        search:ClearAllPoints(); search:SetPoint("TOPLEFT", pad, -Sp("row"))
+        local prev, used = nil, 0
+        for _, r in ipairs(rowButtons) do
+            local b, gap = r[1], prev and Sp("rowGap") or Sp("searchGap")
+            b:ClearAllPoints()
+            b:SetPoint("LEFT", prev or search, "RIGHT", gap, 0)
+            used = used + r[2] + gap
+            prev = b
+        end
+        if prev then search:SetWidth(math.max(80, math.min(180, win:GetWidth() - pad * 2 - used))) end   -- (plain: our own window)
+        win.suiRow.used = used
+        if slotRow then slotRow:ClearAllPoints(); slotRow:SetPoint("TOPLEFT", pad, -Sp("slots")) end
+    end
+    PlaceChrome()
 
     -- Slots ---------------------------------------------------------------------------------
     local slots, headers, overlay = {}, {}, nil
@@ -526,7 +559,7 @@ local function NewWindow(cfg)
     -- Row of bag slots. On the bag window these are your equipped bags; on the bank window they are the
     -- bank tabs (each tab holds one bag), with a "+" to buy the next tab. Hover one to light up its
     -- slots, click to pick the bag up, drop a bag on it to place or swap.
-    local slotRow, slotBtns, buyBtn = nil, {}, nil
+    local slotBtns, buyBtn = {}, nil                  -- (slotRow: declared with PlaceChrome)
     local sock = cfg.sockets                          -- bank only: { container = id of the "tab sockets" container }
     local function InvID(bag)
         if bag == 0 or not C.ContainerIDToInventoryID then return nil end
@@ -544,7 +577,7 @@ local function NewWindow(cfg)
     local function BuildSlotRow()
         slotRow = CreateFrame("Frame", nil, win)
         slotRow:SetSize((#BAGS + 1) * 38, 36)
-        slotRow:SetPoint("TOPLEFT", PAD, -TOP + 2)
+        slotRow:SetPoint("TOPLEFT", Sp("pad"), -Sp("slots"))
         for i, bag in ipairs(BAGS) do
             local sb = CreateFrame("Button", nil, slotRow)
             sb:SetSize(34, 34)
@@ -794,22 +827,23 @@ local function NewWindow(cfg)
         h.section = section
         h:EnableMouse(section ~= nil)                         -- (the Free heading lets a drag move the window)
         h:ClearAllPoints()
-        h:SetPoint("TOPLEFT", win, "TOPLEFT", PAD, y)
-        h:SetWidth(win:GetWidth() - PAD * 2)   -- (plain: our own window)
+        h:SetPoint("TOPLEFT", win, "TOPLEFT", Sp("pad"), y)
+        h:SetWidth(win:GetWidth() - Sp("pad") * 2)   -- (plain: our own window)
         h.text:SetText(text)
         h:Show()
-        return y - 16
+        return y - Sp("header")
     end
     ns.bagTest[cfg.name].order = headOrder
 
     local function Place(list, y)
+        local pad, step = Sp("pad"), SIZE + Sp("slotGap")
         for i, b in ipairs(list) do
             local col, row = (i - 1) % COLS, math.floor((i - 1) / COLS)
             b:ClearAllPoints()
-            b:SetPoint("TOPLEFT", win, "TOPLEFT", PAD + col * (SIZE + GAP), y - row * (SIZE + GAP))
+            b:SetPoint("TOPLEFT", win, "TOPLEFT", pad + col * step, y - row * step)
             b:Show()
         end
-        return y - math.ceil(#list / COLS) * (SIZE + GAP) - 6
+        return y - math.ceil(#list / COLS) * step - Sp("section")
     end
 
     local function Layout()
@@ -820,6 +854,7 @@ local function NewWindow(cfg)
             return
         end
         if secure > 0 and not CombatUse() then TakeOff() end                 -- the option was switched off
+        PlaceChrome()                                                        -- (17.0: 16.x's spacing or 17.0's grid)
         local groups, all = {}, {}
         local customNames, customSeen = {}, {}
         for _, k in ipairs(ORDER) do groups[k] = {} end
@@ -884,7 +919,7 @@ local function NewWindow(cfg)
         for _, h in ipairs(headers) do h:Hide() end
         local showSlots = SlotsShown()
         if showSlots then RefreshSlotRow() elseif slotRow then slotRow:Hide() end
-        local y, hi = -TOP - (showSlots and 42 or 0), 0
+        local y, hi = -Sp("head") - (showSlots and Sp("strip") or 0), 0
         if total == 0 and cfg.emptyNote then
             note:SetText(ns:Tr(cfg.emptyNote))
             note:Show()
@@ -946,7 +981,7 @@ local function NewWindow(cfg)
                 end
             end
         end
-        win:SetHeight(-y + FOOT)
+        win:SetHeight(-y + Sp("footer"))
         freeText:SetText(used .. " / " .. total)
         if extraBtn and cfg.extra.visible then                    -- e.g. "Sell junk" only while a vendor is open
             if cfg.extra.visible() then extraBtn:Show() else extraBtn:Hide() end
@@ -1083,6 +1118,7 @@ local function NewWindow(cfg)
     ns.bagTest[cfg.name].Layout = Layout
     ns.bagRefreshers = ns.bagRefreshers or {}
     ns.bagRefreshers[#ns.bagRefreshers + 1] = function() dirty = true end
+    if ns.OnSpacing17 then ns.OnSpacing17("bag window: " .. tostring(cfg.name), function() dirty = true end) end   -- (laid out again, out of a fight)
 
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "BAG_UPDATE_DELAYED", "ITEM_LOCK_CHANGED", "BAG_UPDATE_COOLDOWN", "PLAYER_MONEY", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
@@ -1188,7 +1224,12 @@ ns:NewModule("bagWindow", function()
 
     -- (15.0) Free space: what to sell, bank or destroy to free bag slots (the gold folder's GoldBagSpace.lua)
     local spaceBtn = ns:CreateButton(win, "Free space", 84, 22, function() if ns:LoadGold() and ns.GoldBagSpaceCommand then ns:GoldBagSpaceCommand("") end end)
-    spaceBtn:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", -114, 6)
+    local function PlaceSpace()                              -- (beside Sell junk, 100 wide; 17.0's grid while following)
+        spaceBtn:ClearAllPoints()
+        spaceBtn:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", -(Sp("extraX") + 100 + Sp("buttonGap")), Sp("extraY"))
+    end
+    PlaceSpace()
+    if ns.OnSpacing17 then ns.OnSpacing17("bag window: free space", PlaceSpace) end
     ns:ButtonTip(spaceBtn, "What to sell, bank or destroy to free bag slots, what you give up least first. Nothing is sold for you.")
 
     local blizz = { _G.ContainerFrameCombinedBags }

@@ -341,6 +341,7 @@ function ns:ApplyFollow17()
     for f, opts in pairs(waiting) do waiting[f] = nil; pcall(Trim, f, opts) end
     for f in pairs(trimmed) do pcall(Fit, f) end
     pcall(ChatOrnaments)
+    if ns.ApplySpacing17 then pcall(ns.ApplySpacing17) end      -- (16.x's inner spacing: on 17.0's grid, or back)
     local panels = ns.Follow17Panels() and true or false         -- (the radius and list spacing branches: laid out again)
     if panels ~= ns.panels17Worn then
         ns.panels17Worn = panels
@@ -373,4 +374,66 @@ if CreateFrame then
             pcall(ns.ApplyFollow17, ns)
         end
     end)
+end
+
+------------------------------------------------------------------------------------------
+-- (17.0: 16.x's inner spacing on 17.0's grid) While following, the content of the bags and the bank, chat, the
+-- quest log and tracker, and the game windows 16.x dresses (character, spellbook) sits on 17.0's 4 px grid with
+-- ns.PANEL17's padding. Each file keeps its own 16.x numbers in a table (ns.SPACING16[window] = { name = { kind,
+-- 16.x value } }) and asks ns.Inset17(kind, value): 17.0's value for that kind while following, 16.x's own
+-- otherwise, so follow17 off gives back exactly what 16.x had. Slot and button sizes never change, only margins,
+-- gaps and insets. What is worn only changes out of a fight (ns.ApplySpacing17, from ns:ApplyFollow17): during one
+-- every window keeps what it had, and the relayouts (ns.OnSpacing17) run once it ends.
+------------------------------------------------------------------------------------------
+local CONTROL = 22                                              -- (a 16.x control row: the search box, a button)
+local function Up(v) return math.ceil(v / 4) * 4 end
+ns.INSET17 = {
+    pad    = function(P) return P.pad end,                      -- content from a window's side (and its bottom)
+    gap    = function(P) return P.grid end,                     -- between slots, tabs, rows, buttons in a row
+    space  = function(P) return 2 * P.grid end,                 -- a control from its neighbour, a label's indent
+    edge   = function(P) return 2 * P.edge end,                 -- a small control (close, a footer button) from the border
+    line   = function(P) return P.edge end,                     -- chat's backing beyond its words, a plate's inset
+    title  = function(P) return -P.titleY end,                  -- a title from the top
+    row    = function(P) return P.top - 2 * P.grid end,         -- the row under the title (the search box, the rule)
+    top    = function(P) return P.top end,                      -- content under a title
+    head   = function(P) return Up(P.top - 2 * P.grid + CONTROL + P.grid) end,   -- content under a title and a control row
+    strip  = function(P) return Up(34 + 2 * P.grid) end,        -- a row of 34 px slot buttons and the space under it
+    header = function(P) return 4 * P.grid end,                 -- a section heading's height
+    para   = function(P) return P.pad end,                      -- between paragraphs
+    block  = function(P) return 2 * P.pad + P.grid end,         -- content above a button row
+    foot   = function(P) return P.note end,                     -- footer text and buttons from the bottom
+    footer = function(P) return Up(P.note + CONTROL) end,       -- the room kept for the footer row
+}
+-- 17.0's value for `kind`, or nil for a kind it does not know.
+function ns.Inset17Value(kind)
+    local f = ns.INSET17[kind]
+    return f and f(ns.PANEL17) or nil
+end
+local spacingFns, spacingNames = {}, {}
+local function Worn()
+    if ns.spacing17Worn == nil and not Fighting() then ns.spacing17Worn = ns.Follow17Panels() and true or false end
+    return ns.spacing17Worn == true
+end
+function ns.Inset17(kind, default)
+    if Worn() then
+        local v = ns.Inset17Value(kind)
+        if v then return v end
+    end
+    return default
+end
+-- A window's relayout, run (out of a fight) each time the spacing worn changes. One per name.
+function ns.OnSpacing17(name, fn)
+    if type(name) ~= "string" or type(fn) ~= "function" then return end
+    if not spacingFns[name] then spacingNames[#spacingNames + 1] = name end
+    spacingFns[name] = fn
+end
+-- Puts 17.0's spacing on (or 16.x's back) and lays the windows out again. Never in a fight: false, and the
+-- change waits for the fight's end (ns:ApplyFollow17 runs again on PLAYER_REGEN_ENABLED).
+function ns.ApplySpacing17()
+    if Fighting() then return false end
+    local want = ns.Follow17Panels() and true or false
+    if want == ns.spacing17Worn then return true end
+    ns.spacing17Worn = want
+    for _, name in ipairs(spacingNames) do pcall(spacingFns[name]) end
+    return true
 end

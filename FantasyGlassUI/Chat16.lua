@@ -21,6 +21,14 @@ ns.chatUnread16 = {}
 ns:NewModule("chatTabCounts16", function()
     local max = (Constants and Constants.ChatFrameConstants and Constants.ChatFrameConstants.MaxChatWindows) or 10
     local tabs = {}
+    -- (17.0) the divider's inset from the tab's top and bottom: 16.x's, or 17.0's grid while following (Chat.lua)
+    local function Space(name, v) return ns.ChatSpace16 and ns.ChatSpace16(name) or v end
+    local function PlaceDivider(rec)
+        rec.divider:ClearAllPoints()
+        rec.divider:SetPoint("TOPRIGHT", rec.tab, "TOPRIGHT", 0, -Space("tabTop", 6))
+        rec.divider:SetPoint("BOTTOMRIGHT", rec.tab, "BOTTOMRIGHT", 0, Space("tabBottom", 4))
+    end
+    if ns.OnSpacing17 then ns.OnSpacing17("chat: tab dividers", function() for _, rec in ipairs(tabs) do PlaceDivider(rec) end end) end
     local function Badge(rec)
         local text = ns.ChatUnreadText16(ns.chatUnread16[rec.frame])
         rec.badge:SetText(text or "")
@@ -46,8 +54,7 @@ ns:NewModule("chatTabCounts16", function()
             rec.divider = tab:CreateTexture(nil, "OVERLAY")
             rec.divider:SetTexture(ns.FLAT)
             rec.divider:SetWidth(1)
-            rec.divider:SetPoint("TOPRIGHT", tab, "TOPRIGHT", 0, -6)
-            rec.divider:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", 0, 4)
+            PlaceDivider(rec)
             ns:Paint(rec.divider, "SetVertexColor", "@accent", 0.45)
             tabs[#tabs + 1] = rec
             -- (the line itself is never looked at: only that one arrived)

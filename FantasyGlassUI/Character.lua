@@ -19,6 +19,13 @@ function ns.AverageItemLevel(levels)
     return sum / n
 end
 
+-- (17.0) The character window's insets that 16.x sets (the stats headers' plates): 16.x's numbers, on 17.0's grid
+-- while following (Look17.lua ns.Inset17). Only our own textures move; the game's frames keep their places.
+local SPACE16 = { plateX = { "line", 4 }, plateY = { "line", 3 } }
+ns.SPACING16 = rawget(ns, "SPACING16") or {}
+ns.SPACING16.character = SPACE16
+local function Sp(name) local e = SPACE16[name]; return ns.Inset17 and ns.Inset17(e[1], e[2]) or e[2] end
+
 -- The character window in our style, written against how this client actually builds it
 -- (see /fgui tree CharacterFrame):
 --   * Equipment slots  - the ornate rim is a pair of child frames (BorderFrame and a second
@@ -164,11 +171,19 @@ ns:NewModule("characterWindow", function()
     -- Mode tabs (character, reputation, skills, PvP, currency, statistics) use the shared icon tab.
 
     -- Stats pane ---------------------------------------------------------------------------------------
+    -- (17.0) a section header's plate, inset from its frame: 16.x's numbers, 17.0's grid while following
+    local plates = setmetatable({}, { __mode = "k" })
+    local function PlacePlate(fill)
+        fill:ClearAllPoints()
+        fill:SetPoint("TOPLEFT", Sp("plateX"), -Sp("plateY"))
+        fill:SetPoint("BOTTOMRIGHT", -Sp("plateX"), Sp("plateY"))
+        plates[fill] = true
+    end
+    if ns.OnSpacing17 then ns.OnSpacing17("character window", function() for fill in pairs(plates) do PlacePlate(fill) end end) end
     local function StyleCategory(f)                       -- "General", "Primary Attributes", "Weapons" ...
         ns:StripArt(f)                                     -- the bronze plate is several pieces
         local fill = f:CreateTexture(nil, "BACKGROUND")
-        fill:SetPoint("TOPLEFT", 4, -3)
-        fill:SetPoint("BOTTOMRIGHT", -4, 3)
+        PlacePlate(fill)
         fill:SetTexture(ns.FLAT)
         ns:Paint(fill, "SetVertexColor", "plate", 0.6)
         fill.sui = true

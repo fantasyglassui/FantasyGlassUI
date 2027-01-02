@@ -1,10 +1,32 @@
 local _, ns = ...
 
+-- (17.0) Chat's inner spacing: 16.x's numbers, on 17.0's grid while following (Look17.lua ns.Inset17). The
+-- backing reaches `line` beyond the words (ChatSkin.lua); following, the typing bar lines up with the backing's
+-- sides and keeps a grid step from it. The tabs' divider and the typing bar's own plate: Chat16.lua, ChatSkin.lua.
+local SPACE16 = {
+    editX = { "line", 5 }, editAbove = { "space", 4 }, editUnder = { "space", 6 },
+    backing = { "line", 4 }, editFill = { "line", 2 }, tabTop = { "line", 6 }, tabBottom = { "line", 4 },
+}
+ns.SPACING16 = rawget(ns, "SPACING16") or {}
+ns.SPACING16.chat = SPACE16
+function ns.ChatSpace16(name) local e = SPACE16[name]; return ns.Inset17 and ns.Inset17(e[1], e[2]) or e[2] end
+local Sp = ns.ChatSpace16
+
 -- Where the typing bar goes relative to the chat box: which of its edges meets which edge of the chat
 -- box, a word for the self-check, and the gap between them.
 function ns.ChatEditPlace(above)
-    if above then return "BOTTOM", "TOP", "above the chat box", 4 end
-    return "TOP", "BOTTOM", "under the chat box", -6
+    if above then return "BOTTOM", "TOP", "above the chat box", Sp("editAbove") end
+    return "TOP", "BOTTOM", "under the chat box", -Sp("editUnder")
+end
+-- The typing bar of chat window 1 put in its place (out of a fight: the module and the 17.0 relayout only).
+local function PlaceEditBox()
+    local chat, eb = _G.ChatFrame1, _G.ChatFrame1EditBox
+    if type(chat) ~= "table" or type(eb) ~= "table" or not eb.SetPoint then return end
+    local point, anchor, side, gap = ns.ChatEditPlace(ns.db.chatEditTop)
+    eb:ClearAllPoints()
+    eb:SetPoint(point .. "LEFT", chat, anchor .. "LEFT", -Sp("editX"), gap)
+    eb:SetPoint(point .. "RIGHT", chat, anchor .. "RIGHT", Sp("editX"), gap)
+    ns.chatEditState = side
 end
 
 -- (13.5.1) The game's chat buttons beside the chat box (the chat menu, with emotes, languages and the
@@ -39,6 +61,7 @@ end
 
 ns:NewModule("chat", function()
     ns.chatButtonsReady = true
+    if ns.OnSpacing17 then ns.OnSpacing17("chat: typing bar", PlaceEditBox) end
     -- (14.0) No short channel names and no class colors set from here: writing the game's CHAT_..._GET strings or its
     -- ChatTypeInfo from an add-on taints the chat window's own handler, and a boss's yell (its sender a secret in an
     -- encounter) then stops it with an error. Class-colored names are the game's own setting (chatClassColors, Extras.lua).
@@ -80,13 +103,7 @@ ns:NewModule("chat", function()
             local eb = _G["ChatFrame" .. i .. "EditBox"]
             if eb then
                 eb:SetAltArrowKeyMode(false)
-                if i == 1 then
-                    local point, anchor, side, gap = ns.ChatEditPlace(ns.db.chatEditTop)
-                    eb:ClearAllPoints()
-                    eb:SetPoint(point .. "LEFT", chat, anchor .. "LEFT", -5, gap)
-                    eb:SetPoint(point .. "RIGHT", chat, anchor .. "RIGHT", 5, gap)
-                    ns.chatEditState = side
-                end
+                if i == 1 then PlaceEditBox() end
             end
         end
     end
