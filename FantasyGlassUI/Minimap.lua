@@ -232,7 +232,7 @@ function ns:CelestialMinimap(W)
     local THICK, REPEAT = 12, 192                           -- (the marks drawn 12 high; one run of them every 192 across)
     local function Ticks(side)
         local t = edge:CreateTexture(nil, "OVERLAY")
-        if not pcall(t.SetTexture, t, ns.MEDIA .. "ticks_celestial.tga", "REPEAT", "REPEAT") then t:SetTexture(ns.MEDIA .. "ticks_celestial.tga") end
+        if not pcall(t.SetTexture, t, ns.MEDIA .. "ticks_celestial", "REPEAT", "REPEAT") then t:SetTexture(ns.MEDIA .. "ticks_celestial") end
         if t.SetBlendMode then t:SetBlendMode("ADD") end
         ns:Paint(t, "SetVertexColor", "@accent", 0.75)
         local reps = W / REPEAT
@@ -271,7 +271,7 @@ function ns:CelestialMinimap(W)
         end
         body:Show()
         local day, along = ns.SkyBody(GameHours())
-        body:SetTexture(ns.MEDIA .. (day and "sun_celestial.tga" or "moon_celestial.tga"))
+        body:SetTexture(ns.MEDIA .. (day and "sun_celestial" or "moon_celestial"))
         if day then body:SetVertexColor(1, 0.85, 0.5, 1) else local lt = ns.theme.light; body:SetVertexColor(lt[1], lt[2], lt[3], 1) end
         body:ClearAllPoints()
         body:SetPoint("TOP", Minimap, "TOPLEFT", 14 + along * (W - 28), -(THICK + 1))   -- (inside the top edge, under the marks: clear of the zone's name)

@@ -343,7 +343,7 @@ function ns:ApplyMinimapShape()
             Fit()
             if ns.HookScriptOn then ns:HookScriptOn("minimap", Minimap, "OnSizeChanged", Fit) end
         end                -- (Celestial: a star chart's ring, an orbit that turns, the sun or moon)
-        roundRing.originalArt = ns.MEDIA .. (sky and "ring_celestial.tga" or "ring.tga")
+        roundRing.originalArt = ns.MEDIA .. (sky and "ring_celestial" or "ring")
         roundRing.originalBlend = sky and "ADD" or "BLEND"
         t:SetTexture(roundRing.originalArt)
         if sky then
@@ -351,7 +351,7 @@ function ns:ApplyMinimapShape()
             t:SetPoint("TOPLEFT", -pad, pad); t:SetPoint("BOTTOMRIGHT", pad, -pad)
             if t.SetBlendMode then t:SetBlendMode("ADD") end
             local orbit = roundRing:CreateTexture(nil, "OVERLAY", nil, -1)
-            orbit:SetTexture(ns.MEDIA .. "orbit_celestial.tga")
+            orbit:SetTexture(ns.MEDIA .. "orbit_celestial")
             orbit:SetPoint("TOPLEFT", -pad, pad); orbit:SetPoint("BOTTOMRIGHT", pad, -pad)
             if orbit.SetBlendMode then orbit:SetBlendMode("ADD") end
             ns:Paint(orbit, "SetVertexColor", "@accent", 0.8)
@@ -393,7 +393,7 @@ function ns:CelestialRoundTick()
     end
     body:Show()
     local day, _, angle = ns.SkyBody(ns.MinimapGameHours and ns.MinimapGameHours() or 12)
-    body:SetTexture(ns.MEDIA .. (day and "sun_celestial.tga" or "moon_celestial.tga"))
+    body:SetTexture(ns.MEDIA .. (day and "sun_celestial" or "moon_celestial"))
     if day then body:SetVertexColor(1, 0.85, 0.5, 1) else local lt = ns.theme.light; body:SetVertexColor(lt[1], lt[2], lt[3], 1) end
     local w = Minimap:GetWidth()
     local r = ((type(w) == "number" and not ns:IsSecret(w)) and w or 180) / 2 + 18

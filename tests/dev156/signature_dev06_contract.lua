@@ -1,4 +1,6 @@
-local function read(p)local f=assert(io.open(p,'rb'));local s=f:read('*a');f:close();return s end
+local function read(p)local f=io.open((p:gsub('%.tga$','.blp')),'rb') or assert(io.open(p,'rb'));local s=f:read('*a');f:close();return s end
+local function art32(s)return #s>20 and ((s:sub(1,4)=='BLP2' and s:byte(9)==2) or s:byte(17)==32)end -- (17.0) a DXT BLP2 (tools/art_blp.py; opaque art is DXT1 without alpha) or a 32-bit TGA
+
 local function block(s,a,b)local i=assert(s:find(a,1,true));local j=assert(s:find(b,i+#a,true));return s:sub(i,j-1)end
 local ns={themes={},themeOrder={},db={theme='SIG_GLACIER'},MEDIA='Media/'}
 assert(loadfile('FantasyGlassUI/SignatureThemes.lua'))('FantasyGlassUI',ns)
@@ -10,7 +12,7 @@ for _,key in ipairs(ns.SIGNATURE_ORDER) do
   local part=(r=='action_ring' or r=='slot_ring') and 'buttons' or 'windows'
   local p=assert(ns.SignatureTexturePath(key,r,part))
   local data=read('FantasyGlassUI/Media/starcut/'..p:gsub('\\','/')..'.tga')
-  assert(data:byte(17)==32)
+  assert(art32(data))
   for _,mode in ipairs({'MINIMAL','MANUAL'}) do assert(not ns.SignatureTexturePath(key,r,part,mode)) end
   assert(ns.SignatureTexturePath(key,r,part,'ORNATE'))
   assert(not ns.SignatureTexturePath(key,r,'groups'))

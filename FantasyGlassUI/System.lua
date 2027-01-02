@@ -95,10 +95,10 @@ do
         local lib = Library()
         local register = MediaMethod(lib, "Register")
         if not register or not ns.MEDIA then return end
-        pcall(register, lib, "statusbar", "Fantasy Glass", ns.MEDIA .. "bar_glass.tga")
-        pcall(register, lib, "statusbar", "Fantasy Glass (plain)", ns.MEDIA .. "bar.tga")
-        pcall(register, lib, "statusbar", "Fantasy Glass (metal)", ns.MEDIA .. "bar_fantasy.tga")       -- (14.0)
-        pcall(register, lib, "statusbar", "Fantasy Glass (starlight)", ns.MEDIA .. "bar_celestial.tga")
+        pcall(register, lib, "statusbar", "Fantasy Glass", ns.MEDIA .. "bar_glass")
+        pcall(register, lib, "statusbar", "Fantasy Glass (plain)", ns.MEDIA .. "bar")
+        pcall(register, lib, "statusbar", "Fantasy Glass (metal)", ns.MEDIA .. "bar_fantasy")       -- (14.0)
+        pcall(register, lib, "statusbar", "Fantasy Glass (starlight)", ns.MEDIA .. "bar_celestial")
     end))
 end
 

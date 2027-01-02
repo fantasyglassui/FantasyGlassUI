@@ -685,7 +685,7 @@ local function Build()
     local logo = frame:CreateTexture(nil, "OVERLAY")           -- the add-on's icon, beside its name
     logo:SetSize(20, 20)
     logo:SetPoint("TOPLEFT", 30, -12)
-    logo:SetTexture(ns.MEDIA .. "icon.tga")
+    logo:SetTexture(ns.MEDIA .. "icon")
     local title = frame:CreateFontString(nil, "OVERLAY")
     ns:Font(title, 13, true)
     title:SetPoint("TOPLEFT", 58, -16)

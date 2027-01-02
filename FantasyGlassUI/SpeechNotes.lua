@@ -392,19 +392,19 @@ local function BuildSkin(row, style)
 
     local fill = tex(-6)
     fill:SetAllPoints(s)
-    if round then ns:SliceTexture(fill, "round.tga") else fill:SetTexture(ns.FLAT) end
+    if round then ns:SliceTexture(fill, "round") else fill:SetTexture(ns.FLAT) end
     ns:Paint(fill, "SetVertexColor", "window", alpha)
 
     if glass then
         local shadow = tex(-8)
         shadow:SetPoint("TOPLEFT", fill, "TOPLEFT", -2, 0)
         shadow:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", 2, -4)
-        if round then ns:SliceTexture(shadow, "round.tga") else shadow:SetTexture(ns.FLAT) end
+        if round then ns:SliceTexture(shadow, "round") else shadow:SetTexture(ns.FLAT) end
         shadow:SetVertexColor(0, 0, 0, 0.34)
         if round then
             local rim = tex(-4)
             rim:SetAllPoints(fill)
-            ns:SliceTexture(rim, "round_edge.tga")
+            ns:SliceTexture(rim, "round_edge")
             ns:Paint(rim, "SetVertexColor", "@border", 1)
         else
             Lines(fill, 0, -4, "@border", 1)
@@ -423,13 +423,13 @@ local function BuildSkin(row, style)
             Gradient(sky, math.min(1, bg[1] * 1.6 + a[1] * 0.05), math.min(1, bg[2] * 1.6 + a[2] * 0.05), math.min(1, bg[3] * 1.6 + a[3] * 0.05 + 0.012), 0, 0.9, 0.3)
         end
         local horizon = tex(-4)
-        horizon:SetTexture(ns.MEDIA .. "glow_up.tga")
+        horizon:SetTexture(ns.MEDIA .. "glow_up")
         horizon:SetPoint("BOTTOMLEFT", fill, "BOTTOMLEFT", 1, 1)
         horizon:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", -1, 1)
         horizon:SetHeight(10)
         ns:Paint(horizon, "SetVertexColor", "@accent", 0.16)
         local stars = tex(-4)
-        stars:SetTexture(ns.MEDIA .. "stars.tga")
+        stars:SetTexture(ns.MEDIA .. "stars")
         stars:SetPoint("TOPLEFT", fill, "TOPLEFT", 1, -1)
         stars:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", -1, 1)
         stars:SetTexCoord(0.1, 0.45, 0.2, 0.32)
@@ -438,7 +438,7 @@ local function BuildSkin(row, style)
         Lines(fill, 0, -3, "@border", 1)
         Lines(fill, 1, -3, "@accent", 0.10)
         local star = tex(4, "BORDER")
-        star:SetTexture(ns.MEDIA .. "sparkle.tga")
+        star:SetTexture(ns.MEDIA .. "sparkle")
         star:SetSize(12, 12)
         star:SetPoint("CENTER", fill, "TOP", 0, 0)
         if star.SetBlendMode then star:SetBlendMode("ADD") end
@@ -469,11 +469,11 @@ local function BuildSkin(row, style)
             corners[#corners + 1] = t
         end
         retint[#retint + 1] = function()                     -- the theme's own material, corner piece and light
-            if ns.SetMaterial then pcall(ns.SetMaterial, grain) else grain:SetTexture(ns.MEDIA .. "panel.tga") end
+            if ns.SetMaterial then pcall(ns.SetMaterial, grain) else grain:SetTexture(ns.MEDIA .. "panel") end
             local g, lt = ns.theme.grain, ns.theme.light
             if type(g) == "table" then grain:SetVertexColor(g[1], g[2], g[3], g[4] or 0.13) end
             if type(lt) == "table" then Gradient(light, lt[1], lt[2], lt[3], 0, 0.14, 0.05) end
-            local art = (ns.CornerArt and ns.CornerArt()) or (ns.MEDIA .. "corner.tga")
+            local art = (ns.CornerArt and ns.CornerArt()) or (ns.MEDIA .. "corner")
             for _, t in ipairs(corners) do t:SetTexture(art) end
         end
     end
@@ -482,7 +482,7 @@ local function BuildSkin(row, style)
     local gems = {}
     for _, point in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
         local g = tex(5, "BORDER")
-        g:SetTexture(ns.MEDIA .. "starcut\\diamond.tga")
+        g:SetTexture(ns.MEDIA .. "starcut\\diamond")
         g:SetSize(9, 9)
         g:SetPoint("CENTER", fill, point, 0, 0)
         ns:Paint(g, "SetVertexColor", "@accent", 1)
@@ -500,17 +500,17 @@ local function BuildSkin(row, style)
     joint:SetPoint("BOTTOMLEFT", fill, "BOTTOMLEFT", 19, drop)
     ns:Paint(joint, "SetVertexColor", "window", 1)
     local tail = tex(-2)
-    tail:SetTexture(ns.MEDIA .. "tail.tga")
+    tail:SetTexture(ns.MEDIA .. "tail")
     tail:SetSize(14, 8)
     tail:SetPoint("TOPLEFT", fill, "BOTTOMLEFT", 18, drop)
     ns:Paint(tail, "SetVertexColor", "window", alpha)
     local tailEdge = tex(-1)
-    tailEdge:SetTexture(ns.MEDIA .. "tail_edge.tga")
+    tailEdge:SetTexture(ns.MEDIA .. "tail_edge")
     tailEdge:SetAllPoints(tail)
     ns:Paint(tailEdge, "SetVertexColor", "@border", 1)
     if not glass and not celestial then                      -- Fantasy: a seal where the tail joins
         local seal = tex(6, "BORDER")
-        seal:SetTexture(ns.MEDIA .. "dot.tga")
+        seal:SetTexture(ns.MEDIA .. "dot")
         seal:SetSize(9, 9)
         seal:SetPoint("CENTER", fill, "BOTTOMLEFT", 25, drop - 1)
         ns:Paint(seal, "SetVertexColor", "@accent", 1)
@@ -520,13 +520,13 @@ local function BuildSkin(row, style)
     local tab = tex(2)
     tab:SetPoint("TOPLEFT", row.name, "TOPLEFT", -7, 3)
     tab:SetPoint("BOTTOMRIGHT", row.name, "BOTTOMRIGHT", 7, -3)
-    if round then ns:SliceTexture(tab, "round.tga") else tab:SetTexture(ns.FLAT) end
+    if round then ns:SliceTexture(tab, "round") else tab:SetTexture(ns.FLAT) end
     ns:Paint(tab, "SetVertexColor", "window", alpha)
     local tabParts = { tab }                                 -- (14.0) a note with no tab (an emote) hides these
     if round then
         local tabRim = tex(3)
         tabRim:SetAllPoints(tab)
-        ns:SliceTexture(tabRim, "round_edge.tga")
+        ns:SliceTexture(tabRim, "round_edge")
         ns:Paint(tabRim, "SetVertexColor", "@border", 1)
         tabParts[#tabParts + 1] = tabRim
     else
@@ -565,7 +565,7 @@ local function Row(i)
     r.name = ns:NewText(r.top, 11, "LEFT", true)
     r.name:SetPoint("BOTTOMLEFT", r, "TOPLEFT", 18, 4)
     r.sparkle = r.top:CreateTexture(nil, "OVERLAY")          -- (14.0, bubble idea 31) a shout-out's sparkle
-    r.sparkle:SetTexture(ns.MEDIA .. "sparkle.tga")
+    r.sparkle:SetTexture(ns.MEDIA .. "sparkle")
     r.sparkle:SetSize(22, 22)
     r.sparkle:SetPoint("CENTER", r, "TOPRIGHT", -4, -2)
     if r.sparkle.SetBlendMode then r.sparkle:SetBlendMode("ADD") end
@@ -590,7 +590,7 @@ local function Anchor()
     mark:SetSize(16, 16)
     mark:SetPoint("CENTER", anchor, "BOTTOMLEFT", 25, 9)
     local glow = mark:CreateTexture(nil, "BACKGROUND")
-    glow:SetTexture(ns.MEDIA .. "starcut\\halo.tga")
+    glow:SetTexture(ns.MEDIA .. "starcut\\halo")
     glow:SetPoint("CENTER")
     glow:SetSize(30, 30)
     if glow.SetBlendMode then glow:SetBlendMode("ADD") end
@@ -599,7 +599,7 @@ local function Anchor()
     mark.dot:SetAllPoints(mark)
     ns:Paint(mark.dot, "SetVertexColor", "@accent", 1)
     mark.core = mark:CreateTexture(nil, "OVERLAY")
-    mark.core:SetTexture(ns.MEDIA .. "dot.tga")
+    mark.core:SetTexture(ns.MEDIA .. "dot")
     mark.core:SetSize(6, 6)
     mark.core:SetPoint("CENTER")
     ns:Paint(mark.core, "SetVertexColor", "bg", 0.9)
@@ -612,7 +612,7 @@ end
 local function MarkArt()
     if not mark then return end
     local cut = ns.StarcutOn and ns.StarcutOn()
-    mark.dot:SetTexture(ns.MEDIA .. (cut and "starcut\\diamond.tga" or "dot.tga"))
+    mark.dot:SetTexture(ns.MEDIA .. (cut and "starcut\\diamond" or "dot"))
 end
 ns:OnTheme(function()
     for _, set in pairs(skins) do

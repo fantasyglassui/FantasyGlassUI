@@ -107,7 +107,7 @@ test('restricted motion records fail closed without mutating original',function(
 end)
 test('explicit sample art resolves all 24 new paths and respects accessibility',function()
  local roles={'map_cut_ring','gem_ring','aura_ring','bar_edge'};local fallback={aura_ring='facet_ring',bar_edge=''}
- for _,d in ipairs(ns.STARCUT_DESIGN_ORDER)do if d~='LEGACY'then for _,role in ipairs(roles)do local path=ns.StarcutArt(role,fallback[role],d);eq(path,'renaissance\\'..d:lower()..'\\'..role);local f=assert(io.open('FantasyGlassUI/Media/starcut/'..path:gsub('\\','/')..'.tga'));f:close()end end end
+ for _,d in ipairs(ns.STARCUT_DESIGN_ORDER)do if d~='LEGACY'then for _,role in ipairs(roles)do local path=ns.StarcutArt(role,fallback[role],d);eq(path,'renaissance\\'..d:lower()..'\\'..role);local base='FantasyGlassUI/Media/starcut/'..path:gsub('\\','/');local f=io.open(base..'.blp') or assert(io.open(base..'.tga'));f:close()end end end
  contrast=true;eq(ns.StarcutArt('map_cut_ring',nil,'ROYAL'),'map_cut_ring');eq(ns.StarcutArt('aura_ring',nil,'ROYAL'),'facet_ring');eq(ns.StarcutArt('bar_edge','','ROYAL'),'');contrast=false
  vision='none';eq(ns.StarcutArt('gem_ring',nil,'ROYAL'),'gem_ring');vision=nil;strong=true;eq(ns.StarcutArt('ring',nil,'ROYAL'),'ring');strong=false
 end)

@@ -628,7 +628,7 @@ ns.settingsCategories = {
 ns.CATEGORY_ICONS = { home = true, look = true, access = true, frames = true, combat = true, groups = true, items = true,
                       quests = true, chat = true, auto = true, layout = true, tools = true, guide = true }
 for _, cat in ipairs(ns.settingsCategories) do
-    if cat.icon == nil and ns.CATEGORY_ICONS[cat.id] then cat.icon = "caticons\\" .. cat.id .. ".tga" end
+    if cat.icon == nil and ns.CATEGORY_ICONS[cat.id] then cat.icon = "caticons\\" .. cat.id end
 end
 
 -- Every feature's switch, by section (the same order as the list in the setup).
@@ -893,14 +893,14 @@ ns.homeQuick = { "unitFrames", "actionBars", "raidFrames", "minimap", "bagWindow
 -- remain intact for commands, bookmarks, search, reset and the advanced settings view.
 local focused = {
     { id="home", title="Home", home=true },
-    { id="focus:appearance", title="Appearance", icon="caticons\\look.tga", ids={"look:Themes", "look:Accent and lettering", "look:Game windows", "look:Sounds and notifications"} },
-    { id="focus:starcut", title="Starcut Studio", icon="caticons\\frames.tga", ids={"frames:Starcut Studio", "frames:Starcut"} },
-    { id="focus:hud", title="HUD", icon="caticons\\frames.tga", ids={"frames:Your frames", "frames:Action bars", "frames:Numbers on frames", "quests:Info bar", "items:Bags and bank", "items:Bag sections", "combat:Cooldowns"} },
-    { id="focus:group", title="Groups and raids", icon="caticons\\groups.tga", ids={"frames:Party, boss and arena", "frames:Raid frames", "combat:Damage and threat"} },
-    { id="focus:world", title="World", icon="caticons\\quests.tga", ids={"quests:Minimap", "frames:Nameplates", "items:Item tooltips", "chat:Chat", "chat:Chat bubbles", "chat:Player tooltips", "quests:Quests", "quests:World map and travel"} },
-    { id="focus:layout", title="Layout and profiles", icon="caticons\\layout.tga", ids={"layout:Moving and scale", "layout:Profiles"} },
-    { id="focus:access", title="Accessibility", icon="caticons\\access.tga", ids={"access:Seeing", "access:Hearing", "access:Flashing and motion", "access:Focus and calm", "access:Reading aloud", "access:Hands and keys", "access:Share"} },
-    { id="focus:system", title="System", icon="caticons\\tools.tga", ids={"access:Help and problems", "auto:Game settings"} },
+    { id="focus:appearance", title="Appearance", icon="caticons\\look", ids={"look:Themes", "look:Accent and lettering", "look:Game windows", "look:Sounds and notifications"} },
+    { id="focus:starcut", title="Starcut Studio", icon="caticons\\frames", ids={"frames:Starcut Studio", "frames:Starcut"} },
+    { id="focus:hud", title="HUD", icon="caticons\\frames", ids={"frames:Your frames", "frames:Action bars", "frames:Numbers on frames", "quests:Info bar", "items:Bags and bank", "items:Bag sections", "combat:Cooldowns"} },
+    { id="focus:group", title="Groups and raids", icon="caticons\\groups", ids={"frames:Party, boss and arena", "frames:Raid frames", "combat:Damage and threat"} },
+    { id="focus:world", title="World", icon="caticons\\quests", ids={"quests:Minimap", "frames:Nameplates", "items:Item tooltips", "chat:Chat", "chat:Chat bubbles", "chat:Player tooltips", "quests:Quests", "quests:World map and travel"} },
+    { id="focus:layout", title="Layout and profiles", icon="caticons\\layout", ids={"layout:Moving and scale", "layout:Profiles"} },
+    { id="focus:access", title="Accessibility", icon="caticons\\access", ids={"access:Seeing", "access:Hearing", "access:Flashing and motion", "access:Focus and calm", "access:Reading aloud", "access:Hands and keys", "access:Share"} },
+    { id="focus:system", title="System", icon="caticons\\tools", ids={"access:Help and problems", "auto:Game settings"} },
 }
 local focusedByID, focusedBySection = {}, {}
 for _, group in ipairs(focused) do

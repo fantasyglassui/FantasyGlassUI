@@ -6,6 +6,9 @@
 import os, sys
 import numpy as np
 from PIL import Image, ImageDraw
+import sys as _sys, os as _os  # (17.0) the art ships as .blp: draw from the original .tga (tools/art_blp.py open_source)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__))))
+from art_blp import open_source as _art_open  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CUT = os.path.join(ROOT, 'FantasyGlassUI', 'Media', 'starcut', 'cut')
 DARK, LIGHT = (17, 19, 28), (222, 218, 208)
@@ -19,7 +22,7 @@ STEPS = (6, 8, 12, 16, 20)
 
 
 def load(name):
-    return Image.open(os.path.join(CUT, name + '.tga')).convert('RGBA')
+    return _art_open(os.path.join(CUT, name + '.tga')).convert('RGBA')
 
 
 def tint(im, rgb, alpha):

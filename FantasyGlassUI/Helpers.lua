@@ -234,7 +234,7 @@ ns:NewModule("versionNotice", function()
         ns:PrintRaw(format(ns:Tr("version %s is out (you have %s). Seen from %s."), version, ns.version, tostring(from or "?")))
         if ns.BackupReminder then pcall(ns.BackupReminder, ns, version) end      -- (15.5) a big update: copy the saved data first
         if ns.Toast and ns.db.toasts then
-            pcall(ns.Toast, ns, ns.MEDIA .. "icon.tga", ns:Tr("Update available"), format(ns:Tr("Fantasy Glass UI %s is out."), version))
+            pcall(ns.Toast, ns, ns.MEDIA .. "icon", ns:Tr("Update available"), format(ns:Tr("Fantasy Glass UI %s is out."), version))
         end
         return true
     end
@@ -304,7 +304,7 @@ ns:NewModule("cursorRing", function()
     ring:EnableMouse(false)
     ring.tex = ring:CreateTexture(nil, "OVERLAY")
     ring.tex:SetAllPoints()
-    ring.tex:SetTexture(ns.MEDIA .. "ring.tga")
+    ring.tex:SetTexture(ns.MEDIA .. "ring")
     ns:Paint(ring.tex, "SetVertexColor", "@accent", 0.75)
     if ns.StarcutCursor then ns:StarcutCursor(ring.tex) end   -- (14.0, Starcut: a diamond in place of the ring)
     local hidden = false

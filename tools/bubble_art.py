@@ -13,6 +13,9 @@
 #   python3 tools/bubble_art.py --preview DIR   also writes preview PNGs (dark and light ground, real size and enlarged) to DIR
 import os, sys, math
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
+import sys as _sys, os as _os  # (17.0) the art ships as .blp: draw from the original .tga (tools/art_blp.py open_source)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__))))
+from art_blp import open_source as _art_open  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEDIA = os.path.join(ROOT, 'FantasyGlassUI', 'Media')
 OUT = os.path.join(MEDIA, 'bubble')
@@ -84,7 +87,7 @@ def starry():
 
 # --- Glass: frost inside the rounded rim, from round.tga's own shape ------------------------------------------------
 def frost():
-    shape = Image.open(os.path.join(MEDIA, 'round.tga')).convert('RGBA').split()[3]
+    shape = _art_open(os.path.join(MEDIA, 'round.tga')).convert('RGBA').split()[3]
     S = 8
     big = Image.new('L', (48 * S, 48 * S), 0)
     big.paste(shape.resize((32 * S, 32 * S), Image.LANCZOS), (8 * S, 8 * S))
@@ -247,7 +250,7 @@ def build():
 def tint(alpha, rgb, a=1.0):
     img = Image.new('RGBA', alpha.size, tuple(rgb) + (0,)); img.putalpha(alpha.point(lambda v: int(v * a)))
     return img
-def A(name): return Image.open(os.path.join(OUT, name + '.tga')).convert('RGBA').split()[3]
+def A(name): return _art_open(os.path.join(OUT, name + '.tga')).convert('RGBA').split()[3]
 def sliced(alpha, w, h, m):
     sw, sh = alpha.size
     out = Image.new('L', (w, h), 0)
@@ -281,7 +284,7 @@ def bubble(dst, x, y, w, h, family, kind='say', mark=None, emote=None):
     chan = {'yell': (255, 64, 64), 'emote': (255, 128, 64), 'boss': (255, 64, 64)}.get(kind)
     rim = chan or border
     acc = chan or accent
-    tail_a, tail_e, rnd, rnd_e = [Image.open(os.path.join(MEDIA, n + '.tga')).convert('RGBA').split()[3] for n in ('tail', 'tail_edge', 'round', 'round_edge')]
+    tail_a, tail_e, rnd, rnd_e = [_art_open(os.path.join(MEDIA, n + '.tga')).convert('RGBA').split()[3] for n in ('tail', 'tail_edge', 'round', 'round_edge')]
     shade = tuple(int(c * 0.28) for c in accent)
     put(dst, sliced(A('shadow'), w + 24, h + 24, 20), (x - 12, y - 8), shade, 0.6)                          # the shadow in the theme's color
     if family == 'glass':

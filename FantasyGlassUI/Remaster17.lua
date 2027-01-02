@@ -90,8 +90,8 @@ end
 -- with it; made and placed out of a fight only.
 function ns.BarDividerArt17(key)
     local folder = Folder(key)
-    if folder then return ns.MEDIA .. "starcut\\signature\\" .. folder .. "\\divider.tga", true end
-    return ns.MEDIA .. "divider.tga", false
+    if folder then return ns.MEDIA .. "starcut\\signature\\" .. folder .. "\\divider", true end
+    return ns.MEDIA .. "divider", false
 end
 local divider
 local function MainBar()

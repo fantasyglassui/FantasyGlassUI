@@ -8,6 +8,9 @@
 import os
 import numpy as np
 from PIL import Image, ImageFilter
+import sys as _sys, os as _os  # (17.0) the art ships as .blp: draw from the original .tga (tools/art_blp.py open_source)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__))))
+from art_blp import open_source as _art_open  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEDIA = os.path.join(ROOT, 'FantasyGlassUI', 'Media')
 SC = os.path.join(MEDIA, 'starcut')
@@ -35,7 +38,7 @@ def celestial_bar():
     save(os.path.join(MEDIA, 'bar_celestial.tga'), np.ones((h, w)), img)
 
 def facet():
-    return np.array(Image.open(os.path.join(SC, 'facet.tga')).convert('RGBA'))[..., 3].astype('float') / 255.0
+    return np.array(_art_open(os.path.join(SC, 'facet.tga')).convert('RGBA'))[..., 3].astype('float') / 255.0
 
 def facet_glow():
     K = 4

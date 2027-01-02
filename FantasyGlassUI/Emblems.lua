@@ -19,7 +19,7 @@ function ns:EmblemCoords(frame)                              -- half a texel in 
     return (col * EMBLEM_CELL + 0.5) / EMBLEM_SHEET, ((col + 1) * EMBLEM_CELL - 0.5) / EMBLEM_SHEET,
            (row * EMBLEM_CELL + 0.5) / EMBLEM_SHEET, ((row + 1) * EMBLEM_CELL - 0.5) / EMBLEM_SHEET
 end
-local E = function(name) return ns.MEDIA .. "emblem\\" .. name .. ".tga" end
+local E = function(name) return ns.MEDIA .. "emblem\\" .. name end
 -- (16.0.1) The sigil in the family's own cut (tools/art16/make_emblems16.py): cut crystal in Glass, struck metal in
 -- Fantasy, a constellation in Celestial. A class without its own sheet keeps the plain one.
 local FAMILY_SIGIL = { GLASS = "_glass", FANTASY = "_fantasy", CELESTIAL = "_celestial" }

@@ -3,6 +3,9 @@
 #   python3 tools/constellations_more.py
 import os
 from PIL import Image, ImageDraw, ImageFilter
+import sys as _sys, os as _os  # (17.0) the art ships as .blp: draw from the original .tga (tools/art_blp.py open_source)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__))))
+from art_blp import open_source as _art_open  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(ROOT, 'FantasyGlassUI', 'Media', 'constellations.tga')
 SS = 4                                                     # drawn 4x larger, then scaled down (smooth edges)
@@ -42,7 +45,7 @@ def cell(n):
     return img
 
 if __name__ == '__main__':
-    atlas = Image.open(PATH).convert('RGBA')
+    atlas = _art_open(PATH).convert('RGBA')
     for n in SHAPES:
         x, y = (n % 4) * 128, (n // 4) * 128
         atlas.paste((0, 0, 0, 0), (x, y, x + 128, y + 128))

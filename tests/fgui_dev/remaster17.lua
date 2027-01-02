@@ -1,4 +1,6 @@
 -- (17.0) The remaster: the minimap's slim ring, the bar divider, readable glass, and 17.0 in the core (FantasyGlassUI/Remaster17.lua).
+-- (17.0) a picture ships as .blp (tools/art_blp.py) or stays .tga; code names it without an extension
+local function artFile(p) return io.open(p..'.blp','rb') or io.open(p..'.tga','rb') end
 local ns={db={theme='SIG_ASTRAL'},MEDIA='Interface\\AddOns\\FantasyGlassUI\\Media\\'}
 local themes={SIG_ASTRAL={key='SIG_ASTRAL'},SIG_ROYAL_SOVEREIGN={key='SIG_ROYAL_SOVEREIGN'},SIG_GLACIER={key='SIG_GLACIER'},
  SIG_AMETHYST={key='SIG_AMETHYST'},SIG_MIXED={key='SIG_MIXED',parts={rims='SIG_GLACIER'}}}
@@ -19,7 +21,7 @@ test('the minimap ring is its own art, in the accent',function()
  assert(ns.MapRingOn17()==false)
 end)
 test('the art the code names is in the add-on',function()
- assert(io.open('FantasyGlassUI/Media/starcut/map_ring17.tga')):close()
+ assert(artFile('FantasyGlassUI/Media/starcut/map_ring17')):close()
 end)
 -- (17.0 in Fantasy Glass UI) the portrait bezels, the 17.0 layout and the welcome acted only on the 16.x frames 17.0
 -- replaced, and were retired with them
@@ -30,11 +32,11 @@ test('the pieces that only acted on the replaced 16.x frames are gone',function(
 end)
 test('the divider over the bar is the design\'s own, or the plain one in the accent',function()
  local art,own=ns.BarDividerArt17('SIG_GLACIER')
- assert(art==ns.MEDIA..'starcut\\signature\\glacier\\divider.tga' and own==true)
+ assert(art==ns.MEDIA..'starcut\\signature\\glacier\\divider' and own==true)
  art,own=ns.BarDividerArt17('MIDNIGHT')
- assert(art==ns.MEDIA..'divider.tga' and own==false)
- assert(io.open('FantasyGlassUI/Media/starcut/signature/glacier/divider.tga')):close()
- assert(io.open('FantasyGlassUI/Media/divider.tga')):close()
+ assert(art==ns.MEDIA..'divider' and own==false)
+ assert(artFile('FantasyGlassUI/Media/starcut/signature/glacier/divider')):close()
+ assert(artFile('FantasyGlassUI/Media/divider')):close()
 end)
 test('glass is at least as strong as the floor, unless the switch is off',function()
  ns.db={}
@@ -242,12 +244,12 @@ test('each of the nine 17.0 designs is its own 16.x Signature design, and its ar
   assert(sig:find('{"'..key:sub(5)..'", "'..d..'"',1,true),key)
   assert(style:find(d:find(' ') and ('["'..d..'"]={') or (d..'={'),1,true),d)
   local folder=d:lower():gsub(' ','_')
-  assert(io.open('FantasyGlassUI/Media/starcut/signature/'..folder..'/divider.tga'),folder):close()
-  assert(io.open('FantasyGlassUI/Ornaments/'..folder..'.tga'),folder):close()
-  assert(m.Ornament17Path(d)=='Interface\\AddOns\\FantasyGlassUI\\Ornaments\\'..folder..'.tga')
+  assert(artFile('FantasyGlassUI/Media/starcut/signature/'..folder..'/divider'),folder):close()
+  assert(artFile('FantasyGlassUI/Ornaments/'..folder),folder):close()
+  assert(m.Ornament17Path(d)=='Interface\\AddOns\\FantasyGlassUI\\Ornaments\\'..folder)
  end
  assert(m.Follow17Key('Amethyst')==nil and m.Follow17Key(nil)==nil and m.Ornament17Path('Nope')==nil)
- for _,f in ipairs({'Corner','Enamel','Shade'}) do assert(io.open('FantasyGlassUI/Menu/'..f..'.tga'),f):close() end
+ for _,f in ipairs({'Corner','Enamel','Shade'}) do assert(artFile('FantasyGlassUI/Menu/'..f),f):close() end
 end)
 test('following 17.0 keeps the player\'s own theme once, and wears the design with its exact accent',function()
  local m=LoadLook()
@@ -279,7 +281,7 @@ test('the palette follows the 17.0 design and its backing while the build is on,
  m:BuildPalette()
  assert(m.db.theme=='SIG_ECLIPSE' and m.db.accent=='CUSTOM' and m.db.customAccent[2]==.74)
  assert(built.bg[1]==.095 and built.style=='CELESTIAL' and m.themes.SIG_ECLIPSE.bg[1]==.1)
- assert(m.Follow17On()==true and m.Ornament17():find('eclipse.tga',1,true))
+ assert(m.Follow17On()==true and m.Ornament17():find('eclipse',1,true) and not m.Ornament17():find('%.tga$'))
  m.db.follow17=false
  m:BuildPalette()
  assert(m.db.theme=='SMOKE' and m.db.accent=='AZURE' and m.db.follow17Keep==nil and built==nil)

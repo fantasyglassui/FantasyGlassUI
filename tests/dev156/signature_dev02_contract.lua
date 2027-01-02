@@ -1,4 +1,6 @@
-local function read(p)local f=assert(io.open(p,'rb'));local s=f:read('*a');f:close();return s end
+local function read(p)local f=io.open((p:gsub('%.tga$','.blp')),'rb') or assert(io.open(p,'rb'));local s=f:read('*a');f:close();return s end
+local function art32(s)return #s>20 and ((s:sub(1,4)=='BLP2' and s:byte(9)==2) or s:byte(17)==32)end -- (17.0) a DXT BLP2 (tools/art_blp.py; opaque art is DXT1 without alpha) or a 32-bit TGA
+
 local ns={themes={},themeOrder={}}
 assert(loadfile('FantasyGlassUI/SignatureThemes.lua'))('FantasyGlassUI',ns)
 ns.db={theme='SIG_GLACIER'}
@@ -10,13 +12,13 @@ for _,key in ipairs(ns.SIGNATURE_ORDER) do
   else
    assert(p and p:find(key:sub(5):lower(),1,true))
    local s=read('FantasyGlassUI/Media/starcut/'..p:gsub('\\','/')..'.tga')
-   assert(#s>18 and s:byte(17)==32) -- 32-bit alpha artwork
+   assert(art32(s)) -- alpha artwork
    count=count+1
   end
  end
 end
 assert(count==160)
-print('PASS 160 shipped production assets resolve to valid 32-bit TGA files')
+print('PASS 160 shipped production assets resolve to valid art (DXT BLP2 or 32-bit TGA)')
 assert(ns.SignatureTexturePath('SIG_GLACIER','ring','portraits'))
 assert(ns.SignatureTexturePath('SIG_GLACIER','ring','portraits','ORNATE'))
 assert(not ns.SignatureTexturePath('SIG_GLACIER','ring','portraits','MINIMAL'))

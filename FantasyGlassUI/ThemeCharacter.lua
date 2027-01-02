@@ -280,7 +280,7 @@ function ns:GlassPane(frame)
             return
         end
         local sub = ns.GlassSubStyle()
-        local file = ns.MEDIA .. (sub == "crystal" and "glass_crystal.tga" or "glass_stained.tga")
+        local file = ns.MEDIA .. (sub == "crystal" and "glass_crystal" or "glass_stained")
         if not pcall(tex.SetTexture, tex, file, "REPEAT", "REPEAT") then tex:SetTexture(file) end
         if tex.SetBlendMode then tex:SetBlendMode(sub == "crystal" and "ADD" or "BLEND") end
         local c = sub == "crystal" and ns.theme.light or ns.theme.accent
@@ -307,7 +307,7 @@ function ns:WaxSeal(frame)
     if holder.SetFrameLevel and frame.GetFrameLevel then pcall(holder.SetFrameLevel, holder, (tonumber(frame:GetFrameLevel()) or 1) + 20) end
     local function Ribbon(x, y)
         local r = holder:CreateTexture(nil, "ARTWORK")
-        r:SetTexture(ns.MEDIA .. "ribbon.tga")
+        r:SetTexture(ns.MEDIA .. "ribbon")
         r:SetSize(11, 44)
         r:SetPoint("TOP", holder, "CENTER", x, y)
         return Detail(r, { when = function() return ns.style == "FANTASY" end, paint = function(t)
@@ -317,7 +317,7 @@ function ns:WaxSeal(frame)
     end
     local r1, r2 = Ribbon(-5, -4), Ribbon(5, -8)
     local seal = holder:CreateTexture(nil, "OVERLAY")
-    seal:SetTexture(ns.MEDIA .. "wax_seal.tga")
+    seal:SetTexture(ns.MEDIA .. "wax_seal")
     seal:SetAllPoints()
     Detail(seal, { when = function() return ns.style == "FANTASY" end, paint = function(t)
         local a = ns.theme.accent
@@ -363,7 +363,7 @@ function ns:IconEdge(btn)
     if style == "FANTASY" then
         for _, p in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
             local d = rim:CreateTexture(nil, "OVERLAY")
-            d:SetTexture(ns.MEDIA .. "dot.tga")
+            d:SetTexture(ns.MEDIA .. "dot")
             d:SetSize(4, 4)
             d:SetPoint("CENTER", rim, p, 0, 0)
             made[#made + 1] = Detail(d, { when = Mine, paint = function(t) local _, c = ns.MetalFinish(); t:SetVertexColor(c[1], c[2], c[3], 0.9) end })
@@ -375,7 +375,7 @@ function ns:IconEdge(btn)
         made[1] = Detail(g, { when = Mine, paint = function(t) local lt = ns.theme.light; t:SetVertexColor(lt[1], lt[2], lt[3], 0.35) end })
     elseif style == "CELESTIAL" then
         local s = rim:CreateTexture(nil, "OVERLAY")
-        s:SetTexture(ns.MEDIA .. "sparkle.tga"); s:SetSize(9, 9)
+        s:SetTexture(ns.MEDIA .. "sparkle"); s:SetSize(9, 9)
         s:SetPoint("CENTER", rim, "TOPLEFT", 1, -1)
         if s.SetBlendMode then s:SetBlendMode("ADD") end
         made[1] = Detail(s, { when = Mine, paint = function(t) local a = ns.theme.accent; t:SetVertexColor(a[1], a[2], a[3], 0.9) end })
@@ -396,7 +396,7 @@ function ns:MinimapButtonLook(btn)
     elseif ns.style == "CELESTIAL" then
         pcall(ns.CelestialButtonEdge, ns, btn)
         local s = btn:CreateTexture(nil, "OVERLAY")
-        s:SetTexture(ns.MEDIA .. "sparkle.tga"); s:SetSize(10, 10)
+        s:SetTexture(ns.MEDIA .. "sparkle"); s:SetSize(10, 10)
         s:SetPoint("CENTER", btn, "TOPRIGHT", -1, -1)
         if s.SetBlendMode then s:SetBlendMode("ADD") end
         Detail(s, { paint = function(t) local a = ns.theme.accent; t:SetVertexColor(a[1], a[2], a[3], 1) end })
@@ -477,7 +477,7 @@ function ns.ThemeEmblem(key)
 end
 function ns.SetEmblem(tex, key)
     local n = ns.ThemeEmblem(key)
-    tex:SetTexture(ns.MEDIA .. "emblems.tga")
+    tex:SetTexture(ns.MEDIA .. "emblems")
     tex:SetTexCoord((n % 4) * 0.25, (n % 4) * 0.25 + 0.25, math.floor(n / 4) * 0.25, math.floor(n / 4) * 0.25 + 0.25)
     return n
 end

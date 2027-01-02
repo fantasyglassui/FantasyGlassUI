@@ -6,6 +6,9 @@
 import os, sys, math
 import numpy as np
 from PIL import Image, ImageFilter
+import sys as _sys, os as _os  # (17.0) the art ships as .blp: draw from the original .tga (tools/art_blp.py open_source)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__))))
+from art_blp import open_source as _art_open  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'FantasyGlassUI', 'Media', 'bubble', 'parchment.tga')
 W, H, R = 128, 64, 5.0
@@ -52,7 +55,7 @@ def sliced(im, w, h, m=8):                   # the game's nine-slice, stretched
 
 def preview(folder):
     os.makedirs(folder, exist_ok=True)
-    im = Image.open(OUT).convert('RGBA')
+    im = _art_open(OUT).convert('RGBA')
     tint = (0.93, 0.86, 0.68)
     for name, ground in (('dark', (24, 22, 30)), ('light', (225, 222, 214))):
         canvas = Image.new('RGBA', (560, 200), ground + (255,))

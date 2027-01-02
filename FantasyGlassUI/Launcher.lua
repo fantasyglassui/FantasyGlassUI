@@ -41,7 +41,7 @@ ns:NewModule("launcher", function()
         btn.icon = btn:CreateTexture(nil, "ARTWORK")
         btn.icon:SetPoint("TOPLEFT", 2, -2)
         btn.icon:SetPoint("BOTTOMRIGHT", -2, 2)
-        btn.icon:SetTexture(ns.MEDIA .. "icon.tga")
+        btn.icon:SetTexture(ns.MEDIA .. "icon")
         if ns.MinimapButtonLook then pcall(ns.MinimapButtonLook, ns, btn) end      -- (14.0) drawn per family
         btn:RegisterForClicks("AnyUp")
         btn:RegisterForDrag("LeftButton")
@@ -101,7 +101,7 @@ ns:NewModule("launcher", function()
         local ldb = stub and stub("LibDataBroker-1.1", true)
         if type(ldb) == "table" and ldb.NewDataObject then
             ldb:NewDataObject("Fantasy Glass UI", {
-                type = "launcher", label = "Fantasy Glass UI", icon = ns.MEDIA .. "icon.tga",
+                type = "launcher", label = "Fantasy Glass UI", icon = ns.MEDIA .. "icon",
                 OnClick = function(_, button) Click(button) end,
                 OnTooltipShow = Tip,
             })

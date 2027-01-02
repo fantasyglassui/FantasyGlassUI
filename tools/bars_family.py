@@ -9,6 +9,9 @@
 #   python3 tools/bars_family.py [preview_dir]
 import os, sys, math, random
 from PIL import Image
+import sys as _sys, os as _os  # (17.0) the art ships as .blp: draw from the original .tga (tools/art_blp.py open_source)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__))))
+from art_blp import open_source as _art_open  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEDIA = os.path.join(ROOT, 'FantasyGlassUI', 'Media')
 W, H = 256, 32
@@ -44,7 +47,7 @@ def preview(out):
         sheet = Image.new('RGB', (4 * 230 + 20, len(bars) * 4 * 26 + 20), bg)
         y = 10
         for name, f in bars.items():
-            src = Image.open(os.path.join(MEDIA, f)).convert('RGBA')
+            src = _art_open(os.path.join(MEDIA, f)).convert('RGBA')
             for (r, g, b) in tints:
                 x = 10
                 for w, h, fill in ((220, 22, 1.0), (220, 22, 0.55), (160, 14, 0.8), (120, 10, 0.35)):

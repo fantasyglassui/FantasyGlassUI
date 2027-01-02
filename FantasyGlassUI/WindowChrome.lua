@@ -54,8 +54,8 @@ end
 -- The fill and rim pictures of a radius, and the slice margin (radius 8 is the round.tga Glass always had).
 function ns.RoundArt(r)
     r = tonumber(r) or 8
-    if r ~= 4 and r ~= 10 and r ~= 12 then return ns.MEDIA .. "round.tga", ns.MEDIA .. "round_edge.tga", 8 end
-    return ART .. "round" .. r .. ".tga", ART .. "round" .. r .. "_edge.tga", r
+    if r ~= 4 and r ~= 10 and r ~= 12 then return ns.MEDIA .. "round", ns.MEDIA .. "round_edge", 8 end
+    return ART .. "round" .. r, ART .. "round" .. r .. "_edge", r
 end
 -- A control (a button) keeps at most 8, so a large radius never turns it into a pill.
 function ns.ControlRadius(r, isButton) r = tonumber(r) or 8; if isButton and r > 8 then return 8 end return r end
@@ -150,7 +150,7 @@ end
 local function Handle(frame)
     if handles[frame] or Call(frame, "IsMovable") ~= true then return end
     local t = frame:CreateTexture(nil, "OVERLAY", nil, 5)
-    t:SetTexture(ART .. "handle.tga")
+    t:SetTexture(ART .. "handle")
     t:SetSize(48, 12)
     t.sui = true
     ns:Paint(t, "SetVertexColor", "@accent", 0.55)
@@ -230,7 +230,7 @@ function ns.ChromeEmpty(w, empty)
     if type(w) ~= "table" or not w.CreateTexture then return end
     if empty and not rawget(w, "chromeEmpty") then
         local t = w:CreateTexture(nil, "ARTWORK")
-        t:SetTexture(ART .. "empty.tga")
+        t:SetTexture(ART .. "empty")
         t:SetSize(72, 72)
         t:SetPoint("CENTER", w.area or w, "CENTER", 0, -6)
         t.sui = true
@@ -266,7 +266,7 @@ function ns.ChromeTabMade(tab)
     m.bevel:SetPoint("TOPLEFT", 5, -4); m.bevel:SetPoint("TOPRIGHT", -5, -4)
     ns:Paint(m.bevel, "SetVertexColor", "@light", 0.3)
     m.star = tab:CreateTexture(nil, "OVERLAY", nil, 3)       -- Celestial: a small star over the open tab
-    m.star:SetTexture(ns.MEDIA .. "sparkle.tga"); m.star:SetSize(12, 12)
+    m.star:SetTexture(ns.MEDIA .. "sparkle"); m.star:SetSize(12, 12)
     m.star:SetPoint("CENTER", tab, "TOP", 0, -4)
     if m.star.SetBlendMode then m.star:SetBlendMode("ADD") end
     ns:Paint(m.star, "SetVertexColor", "@accent", 1)

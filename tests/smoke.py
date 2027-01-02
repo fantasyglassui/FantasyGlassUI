@@ -2813,7 +2813,7 @@ try("Class emblems (medallions)", function()
     ns.style = "GLASS"
     m.style = nil
     m:SetClass("MAGE", 0.25, 0.78, 0.92)
-    if not (sigilFile and sigilFile:find("emblem", 1, true) and sigilFile:find("MAGE_glass.tga", 1, true)) then error("wrong sigil (16.0.1: the Glass cut): " .. tostring(sigilFile)) end
+    if not (sigilFile and sigilFile:find("emblem", 1, true) and sigilFile:find("MAGE_glass$")) then error("wrong sigil (16.0.1: the Glass cut): " .. tostring(sigilFile)) end
     if not (ringFile and ringFile:find("ring_glass", 1, true)) then error("Glass themes: the clean ring, got " .. tostring(ringFile)) end
     for i, g in ipairs(fakes) do if not g.playing then error("loop " .. i .. " should be playing") end end
     -- the game stops a loop (a hidden frame, a loading screen): the check once a second starts it again
@@ -2932,9 +2932,9 @@ try("Chat bubbles in each style", function()
         end
         for _, tx in ipairs(made) do
             local rec, part = rawget(tx, "rec"), rawget(tx, "part")
-            if part == "tail" and not (rec.file:find("tail.tga", 1, true) and same(rec.color, wr, wg, wb)) then error(style .. ": the tail should be the pane's color") end
-            if part == "tailEdge" and not (rec.file:find("tail_edge.tga", 1, true) and same(rec.color, br, bg, bb)) then error(style .. ": the tail's edge should be the rim's color") end
-            if part == "corner" and not (rec.file:find("corner[_%a]*%.tga") and same(rec.color, ar, ag, ab)) then error(style .. ": corner brackets should be in the accent color") end
+            if part == "tail" and not (rec.file:find("tail$") and same(rec.color, wr, wg, wb)) then error(style .. ": the tail should be the pane's color") end
+            if part == "tailEdge" and not (rec.file:find("tail_edge$") and same(rec.color, br, bg, bb)) then error(style .. ": the tail's edge should be the rim's color") end
+            if part == "corner" and not (rec.file:find("corner[_%a]*$") and same(rec.color, ar, ag, ab)) then error(style .. ": corner brackets should be in the accent color") end
             if part == "accent" and not same(rec.color, ar, ag, ab) then error(style .. ": the side bar should be in the accent color") end
         end
         if style == "celestial" then
@@ -2942,7 +2942,7 @@ try("Chat bubbles in each style", function()
             if by.corner or by.grain or by.accent or by.shadow then error("celestial: glass or fantasy pieces on a celestial bubble") end
             for _, tx in ipairs(made) do
                 local rec = rawget(tx, "rec")
-                if rawget(tx, "part") == "star" and not (rec.file:find("sparkle.tga", 1, true) and same(rec.color, ar, ag, ab)) then error("celestial: the star should be in the accent color") end
+                if rawget(tx, "part") == "star" and not (rec.file:find("sparkle$") and same(rec.color, ar, ag, ab)) then error("celestial: the star should be in the accent color") end
             end
         elseif style == "fantasy" then
             if by.corner ~= 4 or by.grain ~= 1 or by.outline ~= 4 or by.rim ~= 4 then error("fantasy: expected brackets, grain, an outer line and a rim") end
@@ -11566,7 +11566,7 @@ try("14.0: Starcut's gems: each seasonal theme its own, a shape for every theme,
         if type(t) == "table" then
             local file, shape = ns.GemArt(key)
             if not known[shape or ""] then error(key .. ": a shape that is not in the list: " .. tostring(shape)) end
-            if not tostring(file):find("starcut\\gem_" .. shape .. ".tga", 1, true) then error(key .. ": " .. tostring(file)) end
+            if tostring(file):sub(-#("starcut\\gem_" .. shape)) ~= "starcut\\gem_" .. shape then error(key .. ": " .. tostring(file)) end
             if t.season and not t.yearSeason then     -- (15.0: the seasons of the year are no holidays)
                 seasonal = seasonal + 1
                 if plain[shape] then error(key .. " wears a plain " .. shape .. ", not a seasonal gem") end
@@ -11952,7 +11952,7 @@ try("14.0: Starcut light: the sun by the clock, the light toward the pointer, tr
     local seen = {}
     for _, shape in ipairs(ns.GEM_SHAPES) do
         local file, l, r, t, b = ns.GemAtlas(shape)
-        if file ~= ns.GEM_ATLAS or not file:find("gems.tga", 1, true) then error(shape .. ": not from the atlas") end
+        if file ~= ns.GEM_ATLAS or not file:find("gems$") then error(shape .. ": not from the atlas") end
         if not (l > 0 and r < 1.0001 and r - l < 0.25 and r - l > 0.245 and b - t < 0.25 and t >= 0) then error(shape .. ": its cell " .. l .. " " .. r .. " " .. t .. " " .. b) end
         local cell = ns.GEM_CELL[shape]
         if seen[cell] then error(shape .. " shares a cell") end
@@ -12301,14 +12301,14 @@ try("14.0: each Fantasy theme wears the corner piece of its material, and a them
     if type(ns.CornerArt) ~= "function" then error("no ns.CornerArt") end
     for key, want in pairs({ FORGE = "rivet", FOREST = "leaf", COLD = "crystal", ARCANE = "rune" }) do
         local file, art = ns.CornerArt(key)
-        if art ~= want or not file:find("corner_" .. want .. ".tga", 1, true) then error(key .. ": " .. tostring(file)) end
+        if art ~= want or file:sub(-#("corner_" .. want)) ~= "corner_" .. want then error(key .. ": " .. tostring(file)) end
     end
     for key, want in pairs({ OAK = "wood", SAND = "stone", FORGE = "metal", FOREST = "bark", BONE = "vellum", WARM = "leather" }) do
         local f, m = ns.MaterialArt(key)
-        if m ~= want or not f:find(want == "leather" and "panel.tga" or ("panel_" .. want .. ".tga"), 1, true) then error(key .. " material " .. tostring(m) .. " " .. f) end
+        if m ~= want or f:sub(-#(want == "leather" and "panel" or ("panel_" .. want))) ~= (want == "leather" and "panel" or ("panel_" .. want)) then error(key .. " material " .. tostring(m) .. " " .. f) end
     end
     local file, art = ns.CornerArt("WARM")
-    if art ~= nil or not file:find("corner.tga", 1, true) then error("Warm should keep the gold bracket: " .. file) end
+    if art ~= nil or not file:find("\\corner$") then error("Warm should keep the gold bracket: " .. file) end
     local keepTheme, keepAccent = ns.db.theme, ns.db.accent
     local host = env.CreateFrame("Frame", nil, env.UIParent)
     ns.db.theme, ns.db.accent = "WARM", ns.themes.WARM.accent
@@ -12581,7 +12581,7 @@ try("14.0: on a bubble's name tab a friend has a small heart and a guildmate a s
     ns.db.bubbleFriends = false
     local off = ns.BubbleFriendMark("friend")
     ns.db.bubbleFriends = keep
-    if not heart:find("bubble\\heart.tga", 1, true) or not crest:find("bubble\\crest.tga", 1, true) then error("a heart and a crest: " .. heart .. " " .. crest) end
+    if not heart:find("bubble\\heart:", 1, true) or not crest:find("bubble\\crest:", 1, true) then error("a heart and a crest: " .. heart .. " " .. crest) end
     if heart:find("sparkle", 1, true) or crest:find("sparkle", 1, true) then error("the same star for both") end
     if none ~= "" or off ~= "" then error("no mark for a stranger, or with the switch off") end
     local realName = env.UnitName
@@ -13563,11 +13563,12 @@ try("14.0: the Starcut check: every picture listed is a file, the count of what 
     if probe then
         probe:close()
         for _, name in ipairs(ns.STARCUT_TEXTURES) do
-            local fh = io.open("Media/starcut/" .. name:gsub("\\", "/") .. ".tga", "rb")
-            if not fh then error("Media/starcut/" .. name .. ".tga is listed but is not there") end
+            local base = "Media/starcut/" .. name:gsub("\\", "/")       -- (17.0) as .blp (tools/art_blp.py) or still .tga
+            local fh = io.open(base .. ".blp", "rb") or io.open(base .. ".tga", "rb")
+            if not fh then error("Media/starcut/" .. name .. " (.blp or .tga) is listed but is not there") end
             local size = fh:seek("end")
             fh:close()
-            if not size or size < 1000 then error(name .. ".tga is empty") end
+            if not size or size < 1000 then error(name .. " is empty") end
         end
     end
     local missing, asked = ns:StarcutTextureCheck()
@@ -14849,7 +14850,7 @@ try("14.0: action buttons in the theme: tints that keep their meaning, the sweep
 end)
 try("14.0: bars: a texture per family, channel notches, the spark, the steel rim of a cast that cannot be interrupted", function()
     if type(ns.BarArt) ~= "function" then error("no ns.BarArt") end
-    if ns.BarArt("GLASS") ~= "bar_glass.tga" or ns.BarArt("CELESTIAL") ~= "bar_celestial.tga" or ns.BarArt("FANTASY") ~= "bar_fantasy.tga" or ns.BarArt(nil) ~= "bar.tga" then error("each family has its own bar texture") end
+    if ns.BarArt("GLASS") ~= "bar_glass" or ns.BarArt("CELESTIAL") ~= "bar_celestial" or ns.BarArt("FANTASY") ~= "bar_fantasy" or ns.BarArt(nil) ~= "bar" then error("each family has its own bar texture") end
     if type(ns.ChannelParts) ~= "function" or type(ns.ChannelNotches) ~= "function" then error("no channel notches") end
     if ns.ChannelParts(15407) ~= 6 or ns.ChannelParts(1) ~= nil or ns.ChannelParts(nil) ~= nil or ns.ChannelParts("15407") ~= nil then error("parts come from the list only") end
     for id, n in pairs(ns.channelParts) do if type(id) ~= "number" or type(n) ~= "number" or n < 2 or n > 20 then error("a bad entry in the list: " .. tostring(id)) end end
@@ -15745,7 +15746,7 @@ try("14.0: window chrome by family: radius per theme, soft sky corners, spacing 
             end
         end
         local f8, e8, m8 = ns.RoundArt(8)
-        if not (f8:find("round.tga", 1, true) and e8:find("round_edge", 1, true) and m8 == 8) then error("radius 8 is the old round art") end
+        if not (f8:find("round$") and e8:find("round_edge", 1, true) and m8 == 8) then error("radius 8 is the old round art") end
         local f12, _, m12 = ns.RoundArt(12)
         if not (f12:find("chrome", 1, true) and m12 == 12) then error("radius 12 art") end
         if ns.ControlRadius(12, true) ~= 8 or ns.ControlRadius(12, false) ~= 12 or ns.ControlRadius(4, true) ~= 4 then error("a button keeps at most 8") end

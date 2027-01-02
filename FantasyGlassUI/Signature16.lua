@@ -25,7 +25,7 @@ local function Key() return ns.db and ns.db.theme end
 local function Sig(key) return ns.SignatureTheme and ns.SignatureTheme(key or Key()) or nil end
 local function Art(role, part)
     local a = ns.SignatureTexturePath and ns.SignatureTexturePath(Key(), role, part or "windows")
-    return a and (ns.MEDIA .. "starcut\\" .. a .. ".tga") or nil
+    return a and (ns.MEDIA .. "starcut\\" .. a) or nil
 end
 ns.SignatureArt16 = Art
 local C = ns.SignatureColor or {}
@@ -350,7 +350,7 @@ function ns.SignatureCrestPath16(key)
     if type(meta.parts) == "table" then meta = Sig(meta.parts.rims) or meta end
     local folder = ns.SignatureFolder and ns.SignatureFolder(meta)
     if type(folder) ~= "string" then return nil end
-    return ns.MEDIA .. "starcut\\signature\\" .. folder .. "\\crest.tga"
+    return ns.MEDIA .. "starcut\\signature\\" .. folder .. "\\crest"
 end
 local function Crest(host, size, point, rel, relPoint, x, y)
     if type(host) ~= "table" or not host.CreateTexture then return end
@@ -375,7 +375,7 @@ ns.SignatureCrest16 = Crest              -- (for the tests)
 -- splash and AFK cards' words. Same switch and same mixed-design rule as the crest.
 function ns.SignatureSplashPath16(key)
     local crest = ns.SignatureCrestPath16(key)
-    return crest and (crest:gsub("crest%.tga$", "splash.tga")) or nil
+    return crest and (crest:gsub("crest$", "splash")) or nil
 end
 local function SplashArt(host)
     if type(host) ~= "table" or not host.CreateTexture then return end
@@ -476,7 +476,7 @@ function ns:ShowLevelMoment16(level)
             end
         end)
     end
-    local star = Art("star", "portraits") or (ns.MEDIA .. "sparkle.tga")
+    local star = Art("star", "portraits") or (ns.MEDIA .. "sparkle")
     levelCard.star:SetTexture(star)
     levelCard.title:SetText(format(ns:Tr("Level %d"), tonumber(level) or 0))
     levelCard.sub:SetText(Sig() and ns:ThemeName(Key(), "short") or ns:Tr("Well done."))

@@ -106,7 +106,7 @@ end
 ------------------------------------------------------------------------------------------
 local ART = "Interface\\AddOns\\FantasyGlassUI\\"
 function ns.Ornament17Path(design)
-    return type(design) == "string" and ns.FOLLOW17_THEMES[design] and (ART .. "Ornaments\\" .. design:lower():gsub(" ", "_") .. ".tga") or nil
+    return type(design) == "string" and ns.FOLLOW17_THEMES[design] and (ART .. "Ornaments\\" .. design:lower():gsub(" ", "_")) or nil
 end
 function ns.Ornament17()
     if not ns.Follow17On() then return nil end

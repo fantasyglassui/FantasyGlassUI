@@ -101,7 +101,7 @@ test('following: the action trim, the aura ring, the tooltip panel and ornament,
     assert(Files(debuff):find('aurora\\aura_ring', 1, true))
     local tf = Files(tip)
     assert(tf:find('Menu\\Enamel', 1, true) and tf:find('Menu\\Inset', 1, true) and tf:find('Menu\\Corner', 1, true)
-        and tf:find('Menu\\Rule', 1, true) and tf:find('Ornaments\\aurora.tga', 1, true), tf)
+        and tf:find('Menu\\Rule', 1, true) and tf:find('Ornaments\\aurora', 1, true), tf)
     assert(tip.suiCorners[1].alpha == 0, '16.x corners give way')
     assert(tip.hooks.OnSizeChanged and tip.hooks.OnShow)
     local zf = Files(box)

@@ -431,6 +431,23 @@ def test_starcut_scales():
     assert p.returncode == 0, p.stdout + p.stderr
 
 
+def test_art_blp():
+    """(17.0) The art ships as BLP (tools/art_blp.py): every .blp decodes (our decoder and Pillow's) with its whole mip
+    chain, and tests/fgui_dev/art17.lua: every picture the Lua names is there, named without an extension, once."""
+    _needs("numpy", "PIL")
+    p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "art_blp.py"), "check"], cwd=ROOT, capture_output=True, text=True, timeout=300)
+    assert p.returncode == 0, p.stdout + p.stderr
+    import shutil
+    lua = shutil.which("lua5.1") or shutil.which("lua")
+    if lua:
+        p = subprocess.run([lua, os.path.join("tests", "fgui_dev", "art17.lua")], cwd=ROOT, capture_output=True, text=True, timeout=120)
+        assert p.returncode == 0, p.stdout + p.stderr
+    # the packager ships every file of the core folders: no picture format may be left out of the zip
+    pkg = open(os.path.join(ROOT, ".pkgmeta"), encoding="utf-8").read()
+    ignored = re.search(r"(?m)^ignore:\n((?:[ \t]+[^\n]+\n)+)", pkg).group(1)
+    assert "blp" not in ignored and "tga" not in ignored, ".pkgmeta must not ignore picture files"
+
+
 def test_developer_regressions():
     """Run targeted development regressions alongside the original full audits."""
     p = subprocess.run([sys.executable, os.path.join(TESTS, "fgui_dev", "run.py")], cwd=ROOT, capture_output=True, text=True, timeout=120)

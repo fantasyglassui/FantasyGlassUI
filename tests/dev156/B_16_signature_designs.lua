@@ -1,7 +1,8 @@
 -- (16.0, batch B) The further Signature designs, their day and high-contrast versions and mixed designs
 -- (FantasyGlassUI/SignatureThemes16.lua). Plain Lua: loads the two files on a stub table and checks them.
 local function test(n, f) f(); print('PASS B16 designs: ' .. n) end
-local function exists(p) local f = io.open(p, 'rb'); if f then f:close(); return true end return false end
+-- (17.0) art ships as .blp (tools/art_blp.py) or stays .tga: either file is the picture
+local function exists(p) local f = io.open(p, 'rb') or io.open((p:gsub('%.tga$', '.blp')), 'rb'); if f then f:close(); return true end return false end
 local ns = { themes = {}, themeOrder = { 'SMOKE', 'FOREST' }, db = { theme = 'SIG_GLACIER', signatureArtMode = 'BALANCED' }, MEDIA = 'Media/' }
 ns.themes.SMOKE = { name = 'Glass: Smoke', style = 'GLASS', accent = 'AZURE', bg = { .1, .1, .1 }, border = { .5, .5, .5 }, text = { 1, 1, 1 } }
 ns.themes.FOREST = { name = 'Fantasy: Forest', style = 'FANTASY', accent = 'EMERALD', bg = { .1, .2, .1 }, border = { .4, .6, .4 }, text = { 1, 1, 1 } }
@@ -121,10 +122,10 @@ test('16.0.1: every Signature design has a crest and splash art, and their paths
             local folder = ns.SignatureFolder(ns.SIGNATURE_THEMES[k])
             assert(exists('FantasyGlassUI/Media/starcut/signature/' .. folder .. '/crest.tga'), k .. ': no crest')
             assert(exists('FantasyGlassUI/Media/starcut/signature/' .. folder .. '/splash.tga'), k .. ': no splash art')
-            if ns.SignatureSplashPath16 then local sp = ns.SignatureSplashPath16(k); assert(sp and sp:find('signature\\' .. folder .. '\\splash.tga', 1, true), tostring(sp)) end
+            if ns.SignatureSplashPath16 then local sp = ns.SignatureSplashPath16(k); assert(sp and sp:find('signature\\' .. folder .. '\\splash', 1, true) and not sp:find('%.tga$'), tostring(sp)) end
             if ns.SignatureCrestPath16 then
                 local p = ns.SignatureCrestPath16(k)
-                assert(p and p:find('signature\\' .. folder .. '\\crest.tga', 1, true), tostring(p))
+                assert(p and p:find('signature\\' .. folder .. '\\crest', 1, true) and not p:find('%.tga$'), tostring(p))
             end
             n = n + 1
         end

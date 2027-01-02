@@ -13,6 +13,9 @@ import os
 import sys
 import numpy as np
 from PIL import Image, ImageDraw
+import sys as _sys, os as _os  # (17.0) the art ships as .blp: draw from the original .tga (tools/art_blp.py open_source)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__))))
+from art_blp import open_source as _art_open  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEDIA = os.path.join(ROOT, 'FantasyGlassUI', 'Media', 'starcut')
 K = 8                                    # drawn 8x larger, then scaled down
@@ -88,7 +91,7 @@ def save(name, fn, n):
     out.save(os.path.join(MEDIA, name + '.tga'))
 
 def tinted(name, size, color):
-    a = Image.open(os.path.join(MEDIA, name + '.tga')).getchannel('A').resize((size, size), Image.BILINEAR)   # (as the game scales it)
+    a = _art_open(os.path.join(MEDIA, name + '.tga')).getchannel('A').resize((size, size), Image.BILINEAR)   # (as the game scales it)
     im = Image.new('RGBA', (size, size), color + (255,)); im.putalpha(a)
     return im
 
@@ -123,7 +126,7 @@ def preview(folder):
             im.alpha_composite(tinted('gem_ring', 13, rim), (gx, 72)); gx += 17
         # the cut minimap at its real 180 px
         m = Image.new('RGBA', (180, 180), (70, 110, 80, 255))
-        m.putalpha(Image.open(os.path.join(MEDIA, 'map_cut.tga')).getchannel('A').resize((180, 180), Image.BILINEAR))
+        m.putalpha(_art_open(os.path.join(MEDIA, 'map_cut.tga')).getchannel('A').resize((180, 180), Image.BILINEAR))
         im.alpha_composite(m.crop((0, 0, 180, 140)), (10, 100))
         im.alpha_composite(tinted('map_cut_ring', 180, gold).crop((0, 0, 180, 140)), (10, 100))
         m2 = m.resize((120, 120)); im.alpha_composite(m2, (210, 110)); im.alpha_composite(tinted('map_cut_ring', 120, gold), (210, 110))
