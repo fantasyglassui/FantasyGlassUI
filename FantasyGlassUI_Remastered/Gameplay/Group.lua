@@ -343,7 +343,8 @@ function G.fadeAlpha(v)
     return a/100
 end
 local function setAlpha(f,a)
-    if f.rangeAlpha~=a then f:SetAlpha(a) f.rangeAlpha=a end
+    local rest=F.rest and F.rest.factor(f) or 1       -- (17.0 in Fantasy Glass UI: quiet when idle) the two multiply
+    if f.rangeAlpha~=a or f.restShown~=rest then f:SetAlpha(a*rest) f.rangeAlpha=a f.restShown=rest end
 end
 local function secure(f)
     local fn=f.IsProtected
@@ -365,7 +366,8 @@ function G.fade(f,unit,v)
     if C.hidden(inside) or C.hidden(checked) then
         f.rangeAlpha=nil
         local fn=f.SetAlphaFromBoolean
-        if C.hidden(fn) or type(fn)~="function" or not pcall(fn,f,inside,1,faded) then setAlpha(f,1) end
+        local rest=F.rest and F.rest.factor(f) or 1   -- (17.0 in Fantasy Glass UI: quiet when idle) both ends multiply
+        if C.hidden(fn) or type(fn)~="function" or not pcall(fn,f,inside,rest,faded*rest) then setAlpha(f,1) else f.restShown=rest end
         return
     end
     setAlpha(f,(checked==true and inside==false) and faded or 1)

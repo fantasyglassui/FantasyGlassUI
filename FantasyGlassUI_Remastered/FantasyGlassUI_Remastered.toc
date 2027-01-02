@@ -45,6 +45,7 @@ Gameplay\PointLog.lua
 Gameplay\Encounter.lua
 Gameplay\Vitality.lua
 Gameplay\Group.lua
+Gameplay\Resting.lua
 Gameplay\Units.lua
 Gameplay\Opponents.lua
 Gameplay\BossAuras.lua

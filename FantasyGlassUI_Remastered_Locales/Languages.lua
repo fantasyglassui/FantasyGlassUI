@@ -2325,6 +2325,13 @@ local colorTerms={
         "生命值、警告、施法和减益类型使用在你的色觉下仍可区分的颜色。设计本身的颜色保持不变。"},
 }
 -- (end colour vision)
+-- (17.0 in Fantasy Glass UI: quiet when idle; same columns as beta4Terms) its settings (Configuration/Settings.lua restFade, restAlpha)
+local idleTerms={
+    {"Quiet when idle","Ruhig bei Leerlauf","Discret au repos","Discreto en reposo","Discreto a riposo","Discreto em repouso","Тихо в покое","대기 중 흐리게","空闲时淡化"},
+    {"Resting opacity %","Deckkraft in Ruhe %","Opacité au repos %","Opacidad en reposo %","Opacità a riposo %","Opacidade em repouso %","Прозрачность в покое %","대기 중 불투명도 %","空闲不透明度 %"},
+    {"Frames and bars","Rahmen und Leisten","Cadres et barres","Marcos y barras","Riquadri e barre","Quadros e barras","Рамки и полосы","프레임과 바","框体和条"},
+}
+-- (end quiet when idle)
 local locales={}
 for code,list in pairs(words) do
     local t={}
@@ -2377,6 +2384,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(bossAuraTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: boss debuffs)
     for _,row in ipairs(tourTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: the "What changed" tour)
     for _,row in ipairs(colorTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: colour vision)
+    for _,row in ipairs(idleTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: quiet when idle)
     locales[code]=t
 end
 -- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).

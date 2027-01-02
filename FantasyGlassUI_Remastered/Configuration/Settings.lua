@@ -306,6 +306,12 @@ S.fields.dispelCue.optional,S.fields.aggroCue.optional=true,true
 field("colorVision","Colour vision","Typical",{"Typical","Protanopia","Deuteranopia","Tritanopia"},"Comfort")
 S.fields.colorVision.optional=true
 -- (end colour vision)
+-- (17.0 in Fantasy Glass UI: quiet when idle) When nothing is happening the HUD rests at restAlpha % (Gameplay/Resting.lua,
+-- which lists the pieces that count): Frames, or Frames and bars. A new extra, so Off. Optional: saved data lacks them.
+field("restFade","Quiet when idle","Off",{"Off","Frames","Frames and bars"},"Comfort")
+field("restAlpha","Resting opacity %",40,{20,30,40,50,60,70,80},"Comfort")
+S.fields.restFade.optional,S.fields.restAlpha.optional=true,true
+-- (end quiet when idle)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}
