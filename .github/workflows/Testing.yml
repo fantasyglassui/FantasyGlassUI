@@ -25,7 +25,7 @@ jobs:
 
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 240   # (15.0) the harness and both long audits take about 2.5 hours together
+    timeout-minutes: 360   # (15.0) the harness and both long audits took about 2.5 hours; (17.0) each now also runs a 17.0 pass, so the most GitHub allows
     env:
       PYTHONUTF8: "1"      # (15.0) the tests read the add-on's files as UTF-8, whatever the runner's language
     steps:
