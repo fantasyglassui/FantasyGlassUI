@@ -114,6 +114,8 @@ local function collect(v)
         for _,row in pairs(M.rows or {}) do add(row,nil,"bar") end
     end
     if F.raid then add(F.raid.root,nil,"frame") end
+    -- (17.0 in Fantasy Glass UI: clickable party and raid frames) the raid cards sit in secure buttons now: each card itself
+    for _,card in ipairs(F.raid and F.raid.all or {}) do add(card,card.raidToken,"card") end
     if F.opponents then for unit,b in pairs(F.opponents.buttons or {}) do add(b,unit,"secure") end end
     local bars=v and v.restFade=="Frames and bars"
     local framesOn=v and (v.restFade=="Frames" or bars)

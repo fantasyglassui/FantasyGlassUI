@@ -274,7 +274,7 @@ local function sweep(part)
     if v.raid and v.groupDetail then
         for i=part or 1,F.raid.count or 0,part and 4 or 1 do
             local card=F.raid.cells[i]
-            G.refresh(card,card.raidToken)
+            if card then G.refresh(card,card.raidToken) end   -- (17.0 in Fantasy Glass UI: clickable frames) a slot may wait for its button
         end
     end
 end
@@ -384,8 +384,10 @@ function G.fadeAll(reset)
     end
     local raid=F.raid
     if raid and raid.cells then
-        for i,card in ipairs(raid.cells) do
-            if i<=(raid.count or 0) and card:IsShown() then G.fade(card,card.raidToken,use)
+        -- (17.0 in Fantasy Glass UI: clickable party and raid frames) every card (raid.all), in use when it is its token's cell
+        for i,card in ipairs(raid.all or raid.cells) do
+            local at=raid.all and raid.tokens[card.raidToken] or i
+            if at and at<=(raid.count or 0) and raid.cells[at]==card and card:IsShown() then G.fade(card,card.raidToken,use)
             elseif card.rangeAlpha~=1 then G.fade(card,card.raidToken,off) end
         end
     end
@@ -608,8 +610,10 @@ function G.cueAll(reset)
         if card.eligible and card:IsShown() then G.cue(card,u,v) else clear(card) end
     end
     local raid=F.raid
-    for i,card in ipairs(raid and raid.cells or {}) do
-        if i<=(raid.count or 0) and card:IsShown() then G.cue(card,card.raidToken,v) else clear(card) end
+    -- (17.0 in Fantasy Glass UI: clickable party and raid frames) every card (raid.all), in use when it is its token's cell
+    for i,card in ipairs(raid and (raid.all or raid.cells) or {}) do
+        local at=raid.all and raid.tokens[card.raidToken] or i
+        if at and at<=(raid.count or 0) and raid.cells[at]==card and card:IsShown() then G.cue(card,card.raidToken,v) else clear(card) end
     end
 end
 -- A new reading (Units.draw): the cheap path, only when the member or their state changed since the last cue.
@@ -627,7 +631,7 @@ local function cueUnit(_,u)
     if C.hidden(u) or type(u)~="string" then return end
     local units,raid=F.units,F.raid
     local i=raid and raid.tokens and raid.tokens[u]
-    if i and i<=(raid.count or 0) and raid.cells[i]:IsShown() then G.cue(raid.cells[i],u) end
+    if i and i<=(raid.count or 0) and raid.cells[i] and raid.cells[i]:IsShown() then G.cue(raid.cells[i],u) end
     local card=units and units.party and units.party[u]
     if card and card.eligible and card:IsShown() then G.cue(card,u) end
 end
@@ -670,6 +674,6 @@ R.register("GroupCues",{world=true,
         G.cueAll(true)
         local units=F.units
         for _,card in pairs(units and units.party or {}) do card.cueUnit=nil end
-        for _,card in ipairs(F.raid and F.raid.cells or {}) do card.cueUnit=nil end
+        for _,card in ipairs(F.raid and (F.raid.all or F.raid.cells) or {}) do card.cueUnit=nil end
     end})
 -- (end group cues)

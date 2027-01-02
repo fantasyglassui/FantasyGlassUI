@@ -315,6 +315,7 @@ Remastered\Gameplay\Encounter.lua
 Remastered\Gameplay\Vitality.lua
 Remastered\Gameplay\Group.lua
 Remastered\Gameplay\Resting.lua
+Remastered\Gameplay\Clicks.lua
 Remastered\Gameplay\Units.lua
 Remastered\Gameplay\Opponents.lua
 Remastered\Gameplay\BossAuras.lua

@@ -64,6 +64,7 @@ local function activate(def,mouse)
     if def.id=="auraList" then W.open(Hub,F.auraWatch) return end
     if def.link then W.open(Hub,F.profileDesk,"Roles") return end   -- (17.0 in Fantasy Glass UI: role profiles) a role's linked profile
     if def.id=="watchSpells" then W.open(Hub,F.castWatch) return end
+    if def.clicks then W.open(Hub,F.clickView) return end   -- (17.0 in Fantasy Glass UI: click-casting) a spec's binding list
     if def.id=="starPattern" then W.open(Hub,F.starEditor) return end
     if def.id=="auraPin" then W.open(Hub,F.auraStudio) return end
     if def.id=="item" then
@@ -977,6 +978,7 @@ function Hub.open(page,draft,query)
     if page=="Stability" then F.workspace.open(Hub,F.stability,query) end
     if page=="Alerts" then F.workspace.open(Hub,F.alertView,query) end
     if page=="CastWatch" then F.workspace.open(Hub,F.castWatch,query) end
+    if page=="ClickCasting" then F.workspace.open(Hub,F.clickView,query) end   -- (17.0 in Fantasy Glass UI: click-casting)
     if page=="Fit" then F.workspace.open(Hub,F.fitView,query) end
     if page=="Stacks" then F.workspace.open(Hub,F.stacks,query) end
     if page=="Quotes" then F.workspace.open(Hub,F.quoteView,query) end

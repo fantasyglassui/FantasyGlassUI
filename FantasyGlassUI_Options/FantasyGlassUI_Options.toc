@@ -98,6 +98,7 @@ Remastered\LegacyProfiles.lua
 Remastered\Stability.lua
 Remastered\Alerts.lua
 Remastered\CastWatch.lua
+Remastered\ClickCasting.lua
 Remastered\Fit.lua
 Remastered\Stacks.lua
 Remastered\Quotes.lua

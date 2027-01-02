@@ -49,6 +49,8 @@ join("Comfort","Reading","restFade restAlpha")
 join("Studio","Information","barMotion damageTrail")
 -- (17.0 in Fantasy Glass UI: previews show you) with the look of the studio
 join("Studio","Appearance","previewSelf")
+-- (17.0 in Fantasy Glass UI: click-casting) with the party and raid settings; a binding list opens its page
+join("Layout","Party and raid","clickCast clickSpec1 clickSpec2 clickSpec3 clickSpec4")
 
 function M.count(v)
     if v.font>=175 or v.menuDensity=="Roomy" then return 4 end

@@ -496,7 +496,11 @@ local function build()
 end
 -- The real 17.0 frames, a little faded while their handles are over them (plain frames only: nothing secure).
 local function fade(on)
-    for _,f in ipairs({F.units and F.units.root,F.raid and F.raid.root}) do
+    local list={F.units and F.units.root,F.raid and F.raid.root}
+    -- (17.0 in Fantasy Glass UI: clickable party and raid frames) the party and raid cards sit in secure buttons: each card
+    if F.units and F.units.partyCards then F.units.partyCards(function(card) list[#list+1]=card end) end
+    for _,card in ipairs(F.raid and F.raid.all or {}) do list[#list+1]=card end
+    for _,f in ipairs(list) do
         if type(f)=="table" and type(f.SetAlpha)=="function" then pcall(f.SetAlpha,f,on and .45 or 1) end
     end
 end

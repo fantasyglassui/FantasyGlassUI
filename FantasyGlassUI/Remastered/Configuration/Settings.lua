@@ -326,6 +326,49 @@ S.fields.barMotion.optional,S.fields.damageTrail.optional=true,true
 field("previewSelf","Show me in previews",true,toggle,"Studio")
 S.fields.previewSelf.optional,S.fields.previewSelf.personal=true,true
 -- (end previews show you)
+-- (17.0 in Fantasy Glass UI: click-casting) Party rows and raid cells are the game's secure unit buttons (Gameplay/Clicks.lua):
+-- a left click targets, a right click opens the menu. With clickCast on (a new extra, so off), the mouse buttons with
+-- or without Shift, Ctrl or Alt cast what the player put on them, per spec: clickSpec1-4, each a list such as
+-- "s1=774;2=menu;c3=Renew;a4=m:Heals" (S.clickList: spell IDs, spell names, a macro by name, target or menu; no code).
+-- The studio page (FantasyGlassUI_Options/Remastered/ClickCasting.lua) edits them. Optional: saved data from before
+-- lacks them. The lists stay yours: share codes leave them out (personal).
+field("clickCast","Click-casting",false,toggle,"Layout")
+S.fields.clickCast.optional=true
+for i=1,4 do
+    field("clickSpec"..i,"Click bindings, spec "..i,"",nil,"Layout")
+    local d=S.fields["clickSpec"..i]
+    d.optional,d.personal,d.clicks=true,true,true
+end
+-- One list: {key="s1", mod="s"|"c"|"a"|"", button=1-5, kind="spell"|"macro"|"target"|"menu", value=<id or name>}.
+-- nil for anything else: a repeated key, an unknown one, a name with characters a macro line or code could use.
+function S.clickList(value)
+    if type(value)~="string" or #value>1200 then return end
+    local list,seen={},{}
+    if value=="" then return list end
+    for entry in (value..";"):gmatch("(.-);") do
+        local mod,button,action=entry:match("^([sca]?)([1-5])=(.+)$")
+        if not mod then return end
+        local key=mod..button
+        if seen[key] then return end
+        seen[key]=true
+        local b={key=key,mod=mod,button=tonumber(button)}
+        if action=="target" or action=="menu" then b.kind=action
+        elseif action:match("^%d+$") then
+            if #action>10 or action:sub(1,1)=="0" then return end
+            local id=tonumber(action)
+            if id>2147483647 then return end
+            b.kind,b.value="spell",id
+        else
+            local macro=action:match("^m:(.+)$")
+            local name=macro or action
+            if #name>64 or name:find("[%c;=|\\%[%]\"/]") or name:find("^%s") or name:find("%s$") then return end
+            b.kind,b.value=macro and "macro" or "spell",name
+        end
+        list[#list+1]=b
+    end
+    return list
+end
+-- (end click-casting)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}
@@ -348,6 +391,7 @@ function S.valid(k,v)
         return v==0 or F.finite(v) and v%1==0 and v>=lo and v<=hi
     end
     if k=="watchSpells" or k=="auraList" then return S.spellList(v)~=nil end
+    if d.clicks then return S.clickList(v)~=nil end   -- (17.0 in Fantasy Glass UI: click-casting) a binding list
     if d.link then return v=="" or F.clean(v,40)==true end   -- (17.0 in Fantasy Glass UI: role profiles) a profile's name
     if k=="starPattern" then
         if type(v)~="string" or #v<2 or #v>12 or v:find("[^A-T]") then return false end
@@ -462,6 +506,7 @@ function S.display(key,value)
     if (key=="pairGap" or key=="frameHeight" or key=="frameWidth") and value==0 then return F.T("Auto") end
     if key=="barColumns" and value==0 then return F.T("Auto") end
     if key=="watchSpells" or key=="auraList" then return tostring(#S.spellList(value)).." / 8" end
+    if S.fields[key] and S.fields[key].clicks then return tostring(#(S.clickList(value) or {})).." / 20" end   -- (17.0 in Fantasy Glass UI: click-casting)
     if key:sub(1,4)=="goal" and value==0 then return F.T("Off") end
     if key=="routeRadius" then return value.."%" end
     if key=="watchCount" and value==0 then return F.T("Off") end
