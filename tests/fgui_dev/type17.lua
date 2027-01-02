@@ -374,7 +374,9 @@ test('every 17.0 SetFont goes through F.type (no other font setting in 17.0\'s f
             if line:find('(17.0 in Fantasy Glass UI: one type system)',1,true) then inType=true end
             if line:find('(end one type system)',1,true) then inType=false end
             local code=line:gsub('%-%-.*$','')
-            if code:find('[:%.]SetFont%s*[%(,]') and not (allowed[f] and inType) then bad[#bad+1]=f..':'..number..': '..line end
+            -- (icons that match) Look17Art puts 16.x's own saved font back when following ends: a restore, not a 17.0 font
+            local restore=f=='FantasyGlassUI/Look17Art.lua' and code:find('fs.SetFont, fs, keep[1], keep[2], keep[3]',1,true)
+            if code:find('[:%.]SetFont%s*[%(,]') and not (allowed[f] and inType) and not restore then bad[#bad+1]=f..':'..number..': '..line end
         end
     end
     assert(#bad==0,'SetFont outside F.type:\n'..table.concat(bad,'\n'))

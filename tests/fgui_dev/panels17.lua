@@ -398,7 +398,7 @@ F.art = { layer = function(p, key, file, x, y, w, h, alpha)
     return t
 end }
 F.style = { meaning = function(kind, key, _, typical) if kind == 'debuff' and key == 'Magic' then return { .1, .2, .3 } end return typical end }
-for _, file in ipairs({ 'Client/Capabilities.lua', 'Configuration/Settings.lua', 'Presentation/Controls.lua', 'Presentation/Layout.lua',
+for _, file in ipairs({ 'Client/Capabilities.lua', 'Configuration/Settings.lua', 'Presentation/Type.lua', 'Presentation/Controls.lua', 'Presentation/Layout.lua',
                         'Gameplay/Readouts.lua' }) do
     assert(loadfile('FantasyGlassUI_Remastered/' .. file))('FantasyGlassUI_Remastered', F)
 end

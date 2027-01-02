@@ -101,7 +101,7 @@ F.encounter={}
 F.group={format=function() end}
 F.art={media='Interface\\AddOns\\FantasyGlassUI\\Media\\',layer=function() return nil end,font=function() end}
 F.style={root='Interface\\AddOns\\FantasyGlassUI\\Media\\starcut\\'}
-for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Controls.lua','Presentation/Starcut.lua',
+for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Type.lua','Presentation/Controls.lua','Presentation/Starcut.lua',
     'Gameplay/Readouts.lua','Gameplay/Encounter.lua','Gameplay/Vitality.lua','Gameplay/Units.lua'}) do
     assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
 end

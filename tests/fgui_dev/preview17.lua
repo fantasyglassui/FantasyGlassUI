@@ -121,7 +121,7 @@ F.art={media='Interface\\AddOns\\FantasyGlassUI\\Media\\',layer=function() retur
 F.style={root='Interface\\AddOns\\FantasyGlassUI\\Media\\starcut\\'}
 F.warnings={watched=function() return false end}
 F.finishUI={root='Interface\\AddOns\\FantasyGlassUI\\Media\\finish\\'}
-for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Configuration/RoleProfiles.lua','Presentation/Controls.lua',
+for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Configuration/RoleProfiles.lua','Presentation/Type.lua','Presentation/Controls.lua',
     'Presentation/Layout.lua','Presentation/Starcut.lua','Gameplay/Readouts.lua','Gameplay/Encounter.lua','Gameplay/Vitality.lua','Gameplay/Units.lua'}) do
     assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
 end
