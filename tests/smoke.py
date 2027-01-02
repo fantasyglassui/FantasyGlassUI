@@ -117,6 +117,17 @@ mockmt.__index = function(t, k)
     if k == "GetParent" then return rootParent end     -- (not a new frame each time: a chain of parents ends, as in the game)
     if type(k) == "string" and k:sub(1,3) == "sui" then return nil end
     if k == "GetObjectType" then return function() return "Frame" end end
+    -- (17.0: clickable frames) attributes are kept as in the game: an unset one reads as nil, not as a stand-in
+    if k == "SetAttribute" then
+        return function(self, name, v)
+            local at = rawget(self, "__attrs")
+            if not at then at = {}; rawset(self, "__attrs", at) end
+            at[name] = v
+        end
+    end
+    if k == "GetAttribute" then
+        return function(self, name) local at = rawget(self, "__attrs"); return at and at[name] end
+    end
     -- SetScript replaces or clears a script; HookScript adds an independent hook.
     -- Retire old records in place: tests may hold handler array indexes. Clear
     -- references so replaced closures and their UI trees are not kept alive.
@@ -32901,7 +32912,7 @@ try("folders B: recorders moved, not copied", function()
     local names = { "GoldJob", "GoldYield", "GoldRunSlice", "GoldBusy", "GoldInFight", "GoldTickOn", "GoldItemValue", "GoldVendorNote",
                     "GoldVendorBuy", "GoldMobNote", "GoldGatherSent", "GoldFoldNodes", "GoldRecipesRead" }
     local files = folderFiles.FantasyGlassUI_Gold
-    if type(files) ~= "table" or #files ~= 12 then error("the gold folder's files") end   -- (16.0: Gold16 joined) (14.5: GoldMoreWindow and GoldCraftQueue joined; 15.0: GoldProfPlan, GoldBagSpace and GoldTrade15; 15.5: GoldDesk155)
+    if type(files) ~= "table" or #files ~= 13 then error("the gold folder's files") end   -- (17.0: Provider17 joined) (16.0: Gold16 joined) (14.5: GoldMoreWindow and GoldCraftQueue joined; 15.0: GoldProfPlan, GoldBagSpace and GoldTrade15; 15.5: GoldDesk155)
     local function Escape(s) return (s:gsub("%p", "%%%0")) end
     for _, n in ipairs(names) do
         local fn = ns[n]

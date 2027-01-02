@@ -65,6 +65,10 @@ test('an unreadable or hidden build is neither client (as before)', function()
     client('5.5.0', '1', 50500)
     ns = core()
     assert(ns.IsRetail == false and ns.IsForever == false, 'a classic client is neither')
+    -- an 11.x build (the test harness's readable mode) is not retail: retail is 12.x
+    client('11.2.0', '1', 110200)
+    ns = core()
+    assert(ns.IsRetail == false, 'an 11.x build is not retail')
 end)
 
 test('the messaging rule names the right game', function()

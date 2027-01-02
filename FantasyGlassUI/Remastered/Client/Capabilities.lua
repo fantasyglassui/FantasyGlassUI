@@ -97,12 +97,12 @@ local function forever()
         and not C.hidden(version) and type(version)=="string" and version:match("^1%.")~=nil
 end
 C.forever=forever
--- (17.0) Retail World of Warcraft: interface 110000 and up. Neither this nor forever() on an unreadable build.
+-- (17.0) Retail World of Warcraft: interface 120000 and up (12.x). Neither this nor forever() on an unreadable build.
 function C.retail()
     if type(GetBuildInfo)~="function" then return false end
     local ok,_,_,_,ui=pcall(GetBuildInfo)
     ui=ok and not C.hidden(ui) and tonumber(ui) or nil
-    return ui~=nil and ui>=110000 and ui<1000000
+    return ui~=nil and ui>=120000 and ui<1000000   -- retail 12.x
 end
 local function compactRealm(realm)
     return (realm:gsub("%s+",""))

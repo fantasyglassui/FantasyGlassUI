@@ -14,7 +14,7 @@ function ns:IsSecret(v)
     return false
 end
 -- (17.0) Which game this is: WoW: Forever (interface 16xxx, version 1.x) or retail World of Warcraft (interface
--- 110000 and up). Read once, here, before any other file: ns.IsForever, ns.IsRetail, ns.interface, ns.clientName.
+-- 120000 and up: retail 12.x). Read once, here, before any other file: ns.IsForever, ns.IsRetail, ns.interface, ns.clientName.
 -- An unreadable build is neither (everything behaves as on Forever, as before).
 do
     local version, toc
@@ -26,7 +26,7 @@ do
     version = (not ns:IsSecret(version)) and type(version) == "string" and version or nil
     ns.interface = toc
     ns.IsForever = toc ~= nil and toc >= 16000 and toc < 17000 and (version == nil or version:match("^1%.") ~= nil)
-    ns.IsRetail = toc ~= nil and toc >= 110000 and toc < 1000000
+    ns.IsRetail = toc ~= nil and toc >= 120000 and toc < 1000000   -- (17.0) retail 12.x; an 11.x build reads as neither
     ns.clientName = ns.IsRetail and "Retail" or ns.IsForever and "WoW: Forever" or "unknown"
 end
 -- (17.0) Parts that cannot work on retail World of Warcraft, each with the one line the self-check shows. They are

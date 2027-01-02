@@ -215,7 +215,7 @@ function K.bind(h)
     local sig=K.currentSig or ""
     if h.fguiClickSig==sig then return end
     h:SetAttribute("_ignore","attributeChanges")
-    for i=1,math.max(h:GetAttribute("fguiClicks") or 0,#set) do
+    for i=1,math.max(tonumber(h:GetAttribute("fguiClicks")) or 0,#set) do   -- (a number or nothing; anything else counts as none)
         local p=set[i]
         h:SetAttribute("fguiClickKey"..i,p and p[1] or nil)
         h:SetAttribute("fguiClickValue"..i,p and p[2] or nil)
