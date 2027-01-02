@@ -24,6 +24,7 @@ M.pieces={
     {key="raid",label="Raid roster",x="raidDX",y="raidDY"},
     {key="opponents",label="Boss and arena",x="opponentDX",y="opponentDY"},
     {key="keystone",label="Mythic+ timer",x="keystoneDX",y="keystoneDY"},
+    {key="groupCd",label="Group cooldowns",x="groupCdDX",y="groupCdDY"},   -- (17.0 in Fantasy Glass UI: group cooldowns)
 }
 M.byKey,M.keys={},{}
 for i,piece in ipairs(M.pieces) do
@@ -161,6 +162,15 @@ function M.places(v,w,h)
         out.keystone={x=w+kx-size[1],y=-ky,w=size[1],h=size[2],live=shown(K.panel),
             samples={{kind="panel",x=0,y=0,w=size[1],h=size[2],text="Mythic+"}}}
     end
+    -- (17.0 in Fantasy Glass UI: group cooldowns) the battle res and lust panel (Gameplay/GroupCooldowns.lua G.spot)
+    local G=F.groupCd
+    if G and G.modes[v.groupCooldowns] then
+        local gx,gy=G.spot(v,w,h)
+        local gw,gh=G.size[1],G.height()
+        out.groupCd={x=w+gx-gw,y=-gy,w=gw,h=gh,live=shown(G.panel),
+            samples={{kind="panel",x=0,y=0,w=gw,h=gh,text="Group cooldowns"}}}
+    end
+    -- (end group cooldowns)
     return out
 end
 

@@ -281,6 +281,7 @@ local function sourceOf(d,def)
             return own and T("Personal override") or T("Inherited")
         end
     end
+    if def.foreverNote and F.client.forever() then return T(def.foreverNote) end   -- (17.0 in Fantasy Glass UI: group cooldowns)
     if descriptions[def.id] and Hub.page~="Search" and Hub.page~="Review" then return T(descriptions[def.id]) end
     local topics=M.topics[def.group]
     return T(topics and topics[M.category[def.id]] or def.group)

@@ -25,6 +25,7 @@ for k in ("partyDX partyDY linkDX linkDY castDX castDY barDX barDY raidDX raidDY
     late[k]=true
 end
 groups[2]=groups[2].." partyDX partyDY linkDX linkDY castDX castDY barDX barDY raidDX raidDY opponentDX opponentDY keystoneDX keystoneDY"
+groups[2]=groups[2].." groupCdDX groupCdDY" late.groupCdDX,late.groupCdDY=true,true   -- (17.0 in Fantasy Glass UI: group cooldowns)
 local allowed,pair={},{}
 for i,ids in ipairs(groups) do
     for k in ids:gmatch("%S+") do if S.fields[k] then allowed[k]=i end end

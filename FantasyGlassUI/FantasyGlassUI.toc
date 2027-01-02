@@ -328,6 +328,7 @@ Remastered\Gameplay\QuestWatch.lua
 Remastered\Gameplay\Field.lua
 Remastered\Gameplay\Inspect.lua
 Remastered\Gameplay\Keystone.lua
+Remastered\Gameplay\GroupCooldowns.lua
 Remastered\Integration\Windows.lua
 Remastered\Integration\EditMode.lua
 Remastered\Recovery\Comfort.lua

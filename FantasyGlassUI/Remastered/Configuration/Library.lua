@@ -9,6 +9,7 @@ for k in pairs(S.experienceFields) do allow[k]=true end
 for _,k in ipairs({"layout","offsetX","offsetY","snap","low","debuff","shields","design","quality","portraits","portraitStyle","finish","displayHP","growth","barHeight","forecast","roles","raidCues","raidColumns","actionSource","cooldowns","anchor","edge","fieldDock","raidDock","raidOrder","sky","starPattern","material","frameWidth","frameHeight","pairGap","auraView","resources","portraitSize","portraitShape","portraitCrop","targetCrop","portraitSpace","groupSize","partyFaces","partyOrder","partySelf","partyPets","groupDetail","linkedCasts","actionDetails","actionPage","wellStyle","barGap","barSize","barAlign","barColumns","barDock","leadX","leadY","targetX","targetY",
     -- (17.0 in Fantasy Glass UI: one Move, finished) where each piece stands
     "partyDX","partyDY","linkDX","linkDY","castDX","castDY","barDX","barDY","raidDX","raidDY","opponentDX","opponentDY","keystoneDX","keystoneDY"}) do allow[k]=true end
+allow.groupCdDX,allow.groupCdDY=true,true   -- (17.0 in Fantasy Glass UI: group cooldowns) where its panel stands
 local function readAll(root)
     local t=(root or D.root).experiences
     if t==nil then return {},{} end
