@@ -89,7 +89,7 @@ F.layout={place=function(t,_,x,y) t.x,t.y=x,y end}
 F.ui={created=0}
 function F.ui.paint(t,c,a) t.colour={c[1],c[2],c[3]} t.alpha=a or 1 end
 F.starcut={update=function() end}
-for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Style.lua','Configuration/Legacy.lua'}) do
+for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Style.lua','Presentation/Type.lua','Configuration/Legacy.lua'}) do
     assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
 end
 local S,St=F.settings,F.style

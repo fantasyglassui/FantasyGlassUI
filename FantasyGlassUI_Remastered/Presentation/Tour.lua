@@ -95,6 +95,8 @@ local function draw()
     U.paint(p.fill,s.bg)
     U.paint(p.line,s.accent)
     F.finishUI.frame(p,s)
+    -- (17.0 in Fantasy Glass UI: one type system) in the design's heading face, drawn again for a new design or size
+    U.font(p.heading,"heading",s) U.font(p.title,"title",s) U.font(p.text,"lead",s)
     p.heading:SetText(F.T("What changed in 17.0"))
     p.heading:SetTextColor(unpack(s.light or s.title))
     p.title:SetText(F.T(step.title))
@@ -168,9 +170,9 @@ local function build()
     T.panel=p
     p:ClearAllPoints()
     p:SetPoint("TOP",UIParent,"TOP",0,-140)
-    p.heading=U.label(p,26,16,360,26,"",15)
-    p.title=U.label(p,26,50,W-52,40,"",22)
-    p.text=U.label(p,26,96,W-52,124,"",15,{.86,.91,.98})
+    p.heading=U.label(p,26,16,360,26,"","heading")
+    p.title=U.label(p,26,50,W-52,40,"","title")
+    p.text=U.label(p,26,96,W-52,124,"","lead",{.86,.91,.98})
     p.text:SetJustifyV("TOP")
     p.dots={}
     for i=1,#T.steps do p.dots[i]=U.rect(p,0,25,8,8,{1,1,1},"ARTWORK") end

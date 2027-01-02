@@ -28,7 +28,7 @@ function Style.forView(v,design)
     if v.quality=="Performance" or v.quality=="Static" then ring="ring" end
     return F.art.describe({family=d[1],accent=v.contrast and {1,1,.65} or d[2],
         bg=v.contrast and {0,0,0} or d[3],secondary=v.contrast and {.25,.86,1} or d[4],
-        ring=ring,mark=seals[design],etching=etching[d[1]], size=math.max(12,math.floor(13*v.font/100+.5))},v,design)
+        ring=ring,mark=seals[design],etching=etching[d[1]], size=F.type.size("body",v),font=v.font},v,design)   -- (17.0 in Fantasy Glass UI: one type system)
 end
 -- One cancellable entrance per surface. Hidden surfaces retain no timer.
 function Style.finish(panel)

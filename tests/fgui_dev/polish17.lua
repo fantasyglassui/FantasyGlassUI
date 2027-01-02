@@ -75,7 +75,7 @@ function F.copy(t) if type(t)~='table' then return t end local c={} for k,v in p
 F.runtime={register=function() end,owners={},on=function() return true end}
 F.finishUI={root='x\\'}
 F.stars={trace=function() end}
-for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Style.lua','Presentation/Controls.lua',
+for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Style.lua','Presentation/Type.lua','Presentation/Controls.lua',
     'Presentation/Layout.lua','Presentation/Artwork.lua','Presentation/Starcut.lua','Gameplay/Readouts.lua','Gameplay/Encounter.lua',
     'Gameplay/Vitality.lua','Gameplay/Group.lua','Gameplay/Units.lua'}) do
     assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)

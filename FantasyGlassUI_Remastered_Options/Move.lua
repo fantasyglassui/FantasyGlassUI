@@ -225,17 +225,17 @@ local function handle(piece)
     h.sample=U.box(h,0,0,10,10)
     h.sample:EnableMouse(false)
     h.sample:SetAlpha(.5)
-    h.sampleText=U.label(h.sample,10,8,200,20,"",14)
+    h.sampleText=U.label(h.sample,10,8,200,20,"","label")
     h.cards,h.rects={},{}
     local a=accent()
     h.fill=U.rect(h,0,0,10,10,a,"BACKGROUND")
     h.edges={U.rect(h,0,0,1,1,a,"OVERLAY"),U.rect(h,0,0,1,1,a,"OVERLAY"),U.rect(h,0,0,1,1,a,"OVERLAY"),U.rect(h,0,0,1,1,a,"OVERLAY")}
     local label=T(piece.label)
-    local cw=math.min(260,#label*7+18)
+    local cw=math.min(260,math.ceil(#label*F.type.size("caption")*.58)+18)   -- (17.0 in Fantasy Glass UI: one type system)
     h.chip=U.box(h,0,0,cw,18)
     h.chip:EnableMouse(false)
     h.chip.bg=U.rect(h.chip,0,0,cw,18,{0,0,0},"ARTWORK")
-    h.chip.text=U.label(h.chip,6,0,cw-10,18,label,12)
+    h.chip.text=U.label(h.chip,6,0,cw-10,18,label,"caption")
     h.chip.width=cw
     h:SetScript("OnEnter",function(self) self.hovered=true tone(self) end)
     h:SetScript("OnLeave",function(self) self.hovered=nil tone(self) end)
@@ -305,6 +305,9 @@ function M.readout()
     if not bar then return end
     local d=M.host and M.host.draft
     local piece=M.selected and M.byKey[M.selected]
+    -- (17.0 in Fantasy Glass UI: one type system) the place in the number face (tabular digits: it holds still as it
+    -- counts), in the draft's design and Text size
+    F.type.set(bar.readout,"readout",d and d.values) F.type.set(bar.note,"small",d and d.values)
     if piece and d then
         local v=d.values
         bar.readout:SetText(T(piece.label).."   "..tostring(v[piece.x] or 0).." , "..tostring(v[piece.y] or 0))
@@ -441,7 +444,7 @@ local function build()
     bar:SetPoint("TOP",UIParent,"TOP",0,-8)
     bar:SetFrameStrata("FULLSCREEN_DIALOG")
     U.paint(bar.fill,{.03,.05,.085},.92)
-    bar.readout=U.label(bar,14,8,250,40,"",15)
+    bar.readout=U.label(bar,14,8,250,40,"","readout")
     local arrows={{"<",-1,0},{">",1,0},{"^",0,-1},{"v",0,1}}
     for i,a in ipairs(arrows) do
         U.button(bar,268+(i-1)*46,8,42,40,a[1],function() M.nudge(a[2],a[3]) end)
@@ -460,7 +463,7 @@ local function build()
         b.uiKind="link"
         bar.chips[name]=b
     end
-    bar.note=U.label(bar,270,56,380,40,"",13,{.78,.84,.92})
+    bar.note=U.label(bar,270,56,380,40,"","small",{.78,.84,.92})
     bar.discard=U.button(bar,658,56,110,40,T("Discard"),function() if M.host then M.host.finish(false) end end)
     bar.discard.uiKind="secondary"
     bar.review=U.button(bar,776,56,110,40,T("Review"),function() if M.host then M.host.finish(true) end end)

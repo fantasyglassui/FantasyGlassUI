@@ -144,14 +144,14 @@ local function build()
     p:Hide()
     p.bg=U.rect(p,0,0,W,H,{0,0,0})
     p.edge=U.rect(p,0,0,W,2,{1,1,1},"BORDER")
-    p.title=U.label(p,14,6,W-28,20,"",15)
-    p.clock=U.label(p,14,27,W-28,24,"",20)
+    p.title=U.label(p,14,6,W-28,20,"","heading")
+    p.clock=U.label(p,14,27,W-28,24,"","figure")
     p.timeBar=bar(p,53,6)
-    p.marks=U.label(p,14,61,W-28,20,"",14)
-    p.forces=U.label(p,14,82,W-28,18,"",14)
+    p.marks=U.label(p,14,61,W-28,20,"","label")
+    p.forces=U.label(p,14,82,W-28,18,"","label")
     p.forceBar=bar(p,101,4)
-    p.deaths=U.label(p,14,107,W-28,18,"",14)
-    p.affixes=U.label(p,14,126,W-28,18,"",13)
+    p.deaths=U.label(p,14,107,W-28,18,"","label")
+    p.affixes=U.label(p,14,126,W-28,18,"","small")
     local wait=0
     p:SetScript("OnUpdate",function(_,dt)
         wait=wait+dt
@@ -169,10 +169,12 @@ function K.paint(p,s)
     U.paint(p.forceBar.track,s.light,.12)
     p.timeBar:SetStatusBarColor(s.accent[1],s.accent[2],s.accent[3],1)
     p.forceBar:SetStatusBarColor(s.secondary[1],s.secondary[2],s.secondary[3],1)
-    local A=F.art
-    for _,row in ipairs({{p.title,15,s.title,true},{p.clock,20,s.light,true},{p.marks,14,s.light},{p.forces,14,s.light},
-        {p.deaths,14,s.light},{p.affixes,13,s.muted}}) do
-        A.font(row[1],row[2],s,row[4])
+    -- (17.0 in Fantasy Glass UI: one type system) the clock, marks, forces and deaths in the number face (tabular
+    -- digits: the clock never shifts as it runs), the dungeon as a heading, the affixes as words.
+    local number={kind="number"}
+    for _,row in ipairs({{p.title,"heading",s.title},{p.clock,"figure",s.light},{p.marks,"label",s.light,number},
+        {p.forces,"label",s.light,number},{p.deaths,"label",s.light,number},{p.affixes,"small",s.muted}}) do
+        F.type.set(row[1],row[2],s,row[4])
         row[1]:SetTextColor(unpack(row[3]))
     end
 end

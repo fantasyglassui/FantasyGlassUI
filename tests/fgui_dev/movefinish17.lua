@@ -102,7 +102,7 @@ end
 -- 17.0's own files, in the order its .toc loads them.
 for _,file in ipairs({'Bootstrap/Start.lua','Client/Capabilities.lua','Foundation/Runtime.lua','Configuration/Settings.lua',
     'Foundation/Storage.lua','Configuration/Presets.lua','Configuration/Library.lua','Configuration/Collections.lua',
-    'Configuration/Profiles.lua','Configuration/Share.lua','Presentation/Controls.lua','Presentation/Layout.lua',
+    'Configuration/Profiles.lua','Configuration/Share.lua','Presentation/Type.lua','Presentation/Controls.lua','Presentation/Layout.lua',
     'Presentation/Docking.lua','Gameplay/Opponents.lua','Gameplay/Keystone.lua','Configuration/Layouts.lua'}) do
     assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',_G.FantasyGlassUI17 or {})
 end
