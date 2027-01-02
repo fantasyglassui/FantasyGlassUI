@@ -83,24 +83,24 @@ refresh=function()
 end
 local function build()
     p=U.panel(1120,665) B.panel=p
-    F.art.heading(p,407,T("Project budget"),25)
+    F.art.heading(p,407,T("Project budget"),"masthead")
     p.mode=U.button(p,436,16,148,44,"",function() B.mode=B.mode%3+1 refresh() end)
     p.mode.helpText="Compare the current project, all projects or the active production chain against items in bags."
     p.filter=U.button(p,596,16,199,44,T("Needed only"),function() B.page=1 B.needed=not B.needed draw() end)
     p.refresh=U.button(p,807,16,139,44,T("Refresh"),refresh)
     p.back=U.button(p,958,16,138,44,T("Back"),function() W.back("Field") end)
-    p.title=U.label(p,24,79,1065,41,"",19,muted)
-    p.total=U.label(p,24,124,738,46,"",21)
-    p.change=U.label(p,771,124,317,46,"",20,amber,"RIGHT")
-    p.note=U.label(p,24,173,1068,38,"",16,muted)
+    p.title=U.label(p,24,79,1065,41,"","section",muted)
+    p.total=U.label(p,24,124,738,46,"","banner")
+    p.change=U.label(p,771,124,317,46,"","headline",amber,"RIGHT")
+    p.note=U.label(p,24,173,1068,38,"","copy",muted)
     local fields={{"title","Item",14,233},{"id","ID",254,125},{"need","Bags / need",385,157},
         {"short","Short",549,86},{"cost","Cost",642,157},{"change","Change",806,145},{"share","Share",960,92}}
-    for i,col in ipairs(fields) do U.label(p,24+col[3],220,col[4],32,T(col[2]),15,muted,i>2 and "RIGHT" or "LEFT") end
+    for i,col in ipairs(fields) do U.label(p,24+col[3],220,col[4],32,T(col[2]),"lead",muted,i>2 and "RIGHT" or "LEFT") end
     p.rows={}
     for i=1,6 do
         local b=U.button(p,24,260+(i-1)*51,1072,45,"",market)
         for j,col in ipairs(fields) do
-            b[col[1]]=U.label(b,col[3],0,col[4],45,"",16,j==2 and muted or j==5 and amber or nil,j>2 and "RIGHT" or "LEFT")
+            b[col[1]]=U.label(b,col[3],0,col[4],45,"","copy",j==2 and muted or j==5 and amber or nil,j>2 and "RIGHT" or "LEFT")
         end
         p.rows[i]=b
     end
@@ -109,7 +109,7 @@ local function build()
     end)
     p.recipes=U.button(p,388,594,184,46,T("Recipe steps"),function() W.open(W.hub,F.recipeView) end)
     p.allocate=U.button(p,587,594,185,46,T("Allocation"),function() W.open(W.hub,F.allocation) end)
-    p.page=U.label(p,784,594,117,46,"",16,muted,"CENTER")
+    p.page=U.label(p,784,594,117,46,"","copy",muted,"CENTER")
     p.next=U.button(p,919,594,177,46,T("Next"),function() B.page=B.page%B.pages+1 draw() end)
 end
 owner=R.register("BudgetBook",{wanted=function() return W.active==B end,start=function(o)

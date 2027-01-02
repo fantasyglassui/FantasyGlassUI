@@ -175,7 +175,7 @@ end
 local function build()
     p=U.panel(1120,692)
     B.panel=p
-    F.art.heading(p,354,T("Raid formation"),25)
+    F.art.heading(p,354,T("Raid formation"),"masthead")
     p.sizes,p.cells,p.rows,p.options={},{},{},{}
     for i,size in ipairs(sizes) do
         local n=size
@@ -186,28 +186,28 @@ local function build()
         W.hub.draft.values=B.draft.values
         W.open(W.hub,F.healthView,B.size=="Live" and "live" or "sample")
     end)
-    p.title=U.label(p,25,75,302,42,"",17,muted)
-    p.stats=U.label(p,330,75,393,42,"",15,muted,"RIGHT")
-    p.numbers=U.label(p,750,75,345,42,"",16,muted)
+    p.title=U.label(p,25,75,302,42,"","entry",muted)
+    p.stats=U.label(p,330,75,393,42,"","lead",muted,"RIGHT")
+    p.numbers=U.label(p,750,75,345,42,"","copy",muted)
     U.rect(p,24,122,702,466,{.012,.024,.046})
     local inspect=U.box(p,36,438,678,136)
     p.inspect=inspect
     inspect.surface=U.rect(inspect,0,0,678,136,muted)
     inspect.line=U.rect(inspect,0,0,678,1,muted,"BORDER")
-    inspect.title=U.label(inspect,24,32,261,37,"",20)
-    inspect.note=U.label(inspect,24,69,261,40,"",16,muted)
+    inspect.title=U.label(inspect,24,32,261,37,"","headline")
+    inspect.note=U.label(inspect,24,69,261,40,"","copy",muted)
     inspect.card=F.units.card(inspect)
     inspect:Hide()
-    p.empty=U.label(p,74,255,602,60,"",21,muted,"CENTER")
+    p.empty=U.label(p,74,255,602,60,"","banner",muted,"CENTER")
     p.retry=U.button(p,273,342,204,46,T("Refresh"),function() changeSize("Live") end)
     p.empty:Hide() p.retry:Hide()
     for i=1,8 do
         local y=132+(i-1)*56
-        p.rows[i]=U.label(p,29,y,41,50,"",15,muted,"CENTER")
+        p.rows[i]=U.label(p,29,y,41,50,"","lead",muted,"CENTER")
         for j=1,5 do
             local b=U.button(p,75+(j-1)*129,y,121,50,"",function(self) choose(self.index) end)
             b.caption:SetHeight(23)
-            b.value=U.label(b,5,21,111,21,"",13,muted,"CENTER")
+            b.value=U.label(b,5,21,111,21,"","small",muted,"CENTER")
             b.fill=U.rect(b,5,43,110,3,{1,1,1},"ARTWORK")
             p.cells[#p.cells+1]=b
         end
@@ -223,9 +223,9 @@ local function build()
             draw()
         end)
     end
-    p.fit=U.label(p,750,469,344,44,"",19)
-    p.tip=U.label(p,750,515,344,76,"",15,muted)
-    p.detail=U.label(p,26,595,449,88,"",16)
+    p.fit=U.label(p,750,469,344,44,"","section")
+    p.tip=U.label(p,750,515,344,76,"","lead",muted)
+    p.detail=U.label(p,26,595,449,88,"","copy")
     p.bands=U.button(p,484,611,212,48,T("Subgroup health"),function()
         W.hub.draft.values=B.draft.values
         W.open(W.hub,F.bandView,B.size=="Live" and "live" or "sample")

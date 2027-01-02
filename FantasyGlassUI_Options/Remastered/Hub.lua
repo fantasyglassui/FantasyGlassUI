@@ -379,22 +379,22 @@ local function buildPicker()
     local box=U.box(p,258,97,571,500)
     box.panel=p
     p.pick=box
-    box.title=U.label(box,0,0,363,56,"",26)
+    box.title=U.label(box,0,0,363,56,"","marquee")
     box.cancel=U.button(box,437,5,134,44,T("Back"),dismissPicker)
     box.list={}
     for i=1,6 do
         local b=U.button(box,0,62+(i-1)*65,571,59,"",pick)
         b.uiKind="choice"
-        b.name=U.label(b,18,0,250,59,"",17)
-        b.note=U.label(b,333,0,112,59,"",15)
+        b.name=U.label(b,18,0,250,59,"","entry")
+        b.note=U.label(b,333,0,112,59,"","lead")
         b.swatch=U.rect(b,17,20,20,20,{1,1,1},"ARTWORK")
-        b.selectedText=U.label(b,449,0,112,59,T("Selected"),14,nil,"RIGHT")
+        b.selectedText=U.label(b,449,0,112,59,T("Selected"),"label",nil,"RIGHT")
         box.list[i]=b
     end
     box.prev=U.button(box,0,458,129,40,T("Previous"),function()
         if Hub.picker then Hub.picker.page=Hub.picker.page-1 showPicker() end
     end)
-    box.page=U.label(box,174,458,222,40,"",16,nil,"CENTER")
+    box.page=U.label(box,174,458,222,40,"","copy",nil,"CENTER")
     box.next=U.button(box,442,458,129,40,T("Next"),function()
         if Hub.picker then Hub.picker.page=Hub.picker.page+1 showPicker() end
     end)
@@ -627,9 +627,9 @@ local function buildRow(i)
     b.index=i
     b.panel=p
     b:RegisterForClicks("LeftButtonUp","RightButtonUp")
-    b.title=U.label(b,16,4,228,28,"",16)
-    b.sub=U.label(b,16,33,222,22,"",14)
-    b.value=U.label(b,280,8,200,42,"",16,nil,"RIGHT")
+    b.title=U.label(b,16,4,228,28,"","copy")
+    b.sub=U.label(b,16,33,222,22,"","label")
+    b.value=U.label(b,280,8,200,42,"","copy",nil,"RIGHT")
     b.prev=U.button(b,304,8,40,40,"",function() rowAction(b,"RightButton") end)
     b.next=U.button(b,527,8,40,40,"",function() rowAction(b,"LeftButton") end)
     b.prev.uiKind,b.next.uiKind="step","step"
@@ -677,10 +677,11 @@ local function build()
     local light={.71,.84,.94}
     p.header=U.rect(p,6,6,1268,70,{0,0,0},"BACKGROUND")
     p.upper=U.rect(p,6,76,1268,1,light,"BORDER")
-    p.brand=U.label(p,105,10,320,42,"Fantasy Glass",29)
-    p.edition=U.label(p,108,45,271,21,"R E M A S T E R E D",12,light)
-    p.account=U.label(p,603,11,365,32,"",18,light,"RIGHT")
-    p.profile=U.label(p,603,41,365,22,"",14,light,"RIGHT")
+    p.brand=U.label(p,105,10,320,42,"Fantasy Glass","display")
+    p.brand.uiMax=34    -- (studio text grows with Text size) the name grows no further than the line below it allows
+    p.edition=U.label(p,108,45,271,21,"R E M A S T E R E D","caption",light)
+    p.account=U.label(p,603,11,365,32,"","subhead",light,"RIGHT")
+    p.profile=U.label(p,603,41,365,22,"","label",light,"RIGHT")
     p.tools=U.button(p,982,19,190,42,T("Tools"),function() remember() F.desk.open(Hub) end)
     Z.icon(p.tools,28,15,10,22)
     W.move(p.tools.caption,p.tools,42,0)
@@ -696,7 +697,7 @@ local function build()
     p.split=U.rect(p,228,77,1,626,light,"BORDER")
     p.divider=U.rect(p,6,703,1268,1,light,"BORDER")
     p.footer=U.rect(p,6,704,1268,74,{0,0,0},"BACKGROUND")
-    p.kicker=U.label(p,39,102,174,30,"",14,light)
+    p.kicker=U.label(p,39,102,174,30,"","label",light)
     p.tabs={}
     for i,page in ipairs(pages) do
         local b=U.button(p,17,146+(i-1)*58,208,52,T(page),function() go(page) end)
@@ -713,7 +714,7 @@ local function build()
         p.tabs[page]=b
     end
     p.badgeWell=U.rect(p.tabs.Review,165,13,34,26,light,"ARTWORK")
-    p.badge=U.label(p.tabs.Review,165,13,34,26,"",15,light,"CENTER")
+    p.badge=U.label(p.tabs.Review,165,13,34,26,"","lead",light,"CENTER")
     p.railInstall=U.button(p,20,625,201,52,T("Installation review"),jump("install"))
     p.railInstall.uiKind="link"
     p.railInstall.captionFloor=15
@@ -721,7 +722,7 @@ local function build()
     W.move(p.railInstall.caption,p.railInstall,55,0)
     p.railInstall.caption:SetWidth(144)
     p.railInstall.caption:SetJustifyH("LEFT")
-    p.pageTitle=U.label(p,258,93,354,52,"",30)
+    p.pageTitle=U.label(p,258,93,354,52,"","page")
     p.topic=U.button(p,610,101,219,42,"",function(_,mouse)
         local sections=M.topics[Hub.page]
         if not sections then return end
@@ -735,8 +736,8 @@ local function build()
     p.topic.captionFloor=16
     p.topic.caption:SetWidth(175)
     Z.icon(p.topic,27,181,10,22)
-    p.help=U.label(p,260,143,569,32,"",15,light)
-    p.range=U.label(p,618,99,206,40,"",16,light,"RIGHT")
+    p.help=U.label(p,260,143,569,32,"","lead",light)
+    p.range=U.label(p,618,99,206,40,"","copy",light,"RIGHT")
     p.entry=U.box(p,258,145,571,39)
     p.entry.panel=p
     U.rect(p.entry,0,0,428,39,{.009,.019,.037})
@@ -762,11 +763,11 @@ local function build()
     p.submit=U.button(p.entry,439,0,132,39,T("Search"),submit)
     p.rows={}
     for i=1,6 do buildRow(i) end
-    p.empty=U.label(p,250,230,480,100,"",18,light,"CENTER")
+    p.empty=U.label(p,250,230,480,100,"","subhead",light,"CENTER")
     p.prev=U.button(p,258,554,129,41,T("Previous"),function() Hub.index=Hub.index-1 Hub.lastRow=nil draw() end)
     p.next=U.button(p,700,554,129,41,T("Next"),function() Hub.index=Hub.index+1 Hub.lastRow=nil draw() end)
     p.prev.uiKind,p.next.uiKind="pager","pager"
-    p.pager=U.label(p,432,554,222,41,"",16,nil,"CENTER")
+    p.pager=U.label(p,432,554,222,41,"","copy",nil,"CENTER")
     p.emptyAction=U.button(p,448,322,182,44,"",function()
         if Hub.page=="Review" then go("Studio") else clearSearch() end
     end)
@@ -781,8 +782,8 @@ local function build()
     for i,key in ipairs({"quality","motion","font","menuDensity","hud"}) do
         local y=307+45*(i-1)
         p.readings[i]={key=key,
-            label=U.label(p,881,y,197,44,T(S.fields[key].label),16,light),
-            value=U.label(p,1082,y,147,44,"",16,light,"RIGHT"),
+            label=U.label(p,881,y,197,44,T(S.fields[key].label),"copy",light),
+            value=U.label(p,1082,y,147,44,"","copy",light,"RIGHT"),
             rule=U.rect(p,881,y+44,348,1,light,"ARTWORK")}
     end
     p.previewSide=U.button(p,1104,352,125,37,"",function()
@@ -793,18 +794,18 @@ local function build()
     Z.icon(p.previewSide,6,9,9,19)
     W.move(p.previewSide.caption,p.previewSide,30,0)
     p.previewSide.caption:SetWidth(91)
-    p.previewLabel=U.label(p,881,360,218,25,"",14,light)
-    p.family=U.label(p,880,384,344,43,"",28)
+    p.previewLabel=U.label(p,881,360,218,25,"","label",light)
+    p.family=U.label(p,880,384,344,43,"","crest")
     p.sample=F.units.card(p)
     p.sample.previewMira=true
     W.move(p.sample,p,878,437)
-    p.caption=U.label(p,879,544,203,36,"",14,light)
-    p.summary=U.label(p,1083,544,146,36,"",14,light,"RIGHT")
+    p.caption=U.label(p,879,544,203,36,"","label",light)
+    p.summary=U.label(p,1083,544,146,36,"","label",light,"RIGHT")
     p.actionLine=U.rect(p,229,614,1045,1,light,"ARTWORK")
     p.actionBand=U.rect(p,229,615,1045,88,light,"BACKGROUND")
     p.actionSeparators={}
     for i=1,5 do p.actionSeparators[i]=U.rect(p,243+169*i,633,1,51,light,"BORDER") end
-    p.shortcutsTitle=U.label(p,37,583,180,32,T("Shortcuts"),14,light)
+    p.shortcutsTitle=U.label(p,37,583,180,32,T("Shortcuts"),"label",light)
     local icons={setup=1,profiles=2,overview=3,gallery=4,migration=5,exchange=6,design=7,looks=8,
         components=9,stars=10,frames=11,bars=12,position=13,formation=14,book=15,atlas=16,
         supplies=17,projects=9,ledger=18,wizard=1,reading=15,inspector=19,performance=21,ink=20,
@@ -833,8 +834,8 @@ local function build()
         shortcut(entry[1],entry[2],jump(entry[3]))
     end
     shortcut("move","Move",function() remember() beginMove() end)
-    p.feedback=U.label(p,41,716,700,32,"",16)
-    p.info=U.label(p,41,746,700,22,"",14,light)
+    p.feedback=U.label(p,41,716,700,32,"","copy")
+    p.info=U.label(p,41,746,700,22,"","label",light)
     p.undo=U.button(p,761,716,110,49,T("Undo"),function()
         if #S.changed(Hub.draft)==0 then confirm("undo",function() result(D.undo()) end) end
     end)

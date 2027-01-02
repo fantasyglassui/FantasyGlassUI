@@ -140,8 +140,8 @@ function M.attach(hub,p)
         bar.splitEnd=U.rect(bar,w-158,12,1,28,{1,1,1},"ARTWORK")
         bar.image=U.rect(bar,397,9,46,34,{1,1,1},"ARTWORK")
         bar.image:SetTexture(F.finishUI.root.."Realms")
-        bar.design=U.label(bar,454,4,146,44,"",15,nil,"LEFT")
-        bar.pending=U.label(bar,372,4,w-535,44,"",14,nil,"RIGHT")
+        bar.design=U.label(bar,454,4,146,44,"","lead",nil,"LEFT")
+        bar.pending=U.label(bar,372,4,w-535,44,"","label",nil,"RIGHT")
         bar.review=U.button(bar,w-145,7,137,38,T("Review"),function()
             local action=p.previewReview
             if action and action:IsVisible() then

@@ -50,39 +50,39 @@ local function snapshot()
 end
 local function build()
     p=U.panel(1136,688) B.panel=p
-    F.art.heading(p,440,T("Gameplay transitions"),24)
+    F.art.heading(p,440,T("Gameplay transitions"),"poster")
     p.sample=U.button(p,475,16,150,44,T("Snapshot"),snapshot)
     p.clear=U.button(p,636,16,154,44,T("Reset counts"),function()
         state.counts,state.last={},nil summary()
     end)
     p.actions=U.button(p,801,16,172,44,T("Action review"),function() W.open(W.hub,F.actionView) end)
     p.back=U.button(p,984,16,128,44,T("Back"),function() W.back("Home") end)
-    U.label(p,24,87,336,45,T("Session events"),20,amber)
-    p.info=U.label(p,395,87,717,45,"",18,amber)
+    U.label(p,24,87,336,45,T("Session events"),"headline",amber)
+    p.info=U.label(p,395,87,717,45,"","subhead",amber)
     p.counts={}
     for i,k in ipairs(keys) do
         local y=145+(i-1)*45
         U.rect(p,24,y,331,42,{.022,.035,.058})
-        U.label(p,41,y,233,42,T(k),16,muted)
-        p.counts[i]=U.label(p,270,y,69,42,"",18,nil,"RIGHT")
+        U.label(p,41,y,233,42,T(k),"copy",muted)
+        p.counts[i]=U.label(p,270,y,69,42,"","subhead",nil,"RIGHT")
     end
-    p.last=U.label(p,24,552,420,44,"",16,muted)
+    p.last=U.label(p,24,552,420,44,"","copy",muted)
     p.rows={}
     for i=1,12 do
         local x=383+math.floor((i-1)/6)*373
         local y=194+(i-1)%6*59
         if (i-1)%6==0 then
-            U.label(p,x+12,136,85,43,T("Button"),15,muted)
-            U.label(p,x+98,136,75,43,T("Game"),15,muted)
-            U.label(p,x+180,136,74,43,T("Fixed"),15,muted)
+            U.label(p,x+12,136,85,43,T("Button"),"lead",muted)
+            U.label(p,x+98,136,75,43,T("Game"),"lead",muted)
+            U.label(p,x+180,136,74,43,T("Fixed"),"lead",muted)
         end
         U.rect(p,x,y,356,54,{.013,.027,.049})
-        U.label(p,x+15,y,70,54,"B"..i,16,muted)
-        local r={native=U.label(p,x+98,y,77,54,"",17),fixed=U.label(p,x+180,y,70,54,"",17),
-            diff=U.label(p,x+240,y,112,54,"",14,muted,"CENTER"),dot=U.rect(p,x,y,3,54,amber,"ARTWORK")}
+        U.label(p,x+15,y,70,54,"B"..i,"copy",muted)
+        local r={native=U.label(p,x+98,y,77,54,"","entry"),fixed=U.label(p,x+180,y,70,54,"","entry"),
+            diff=U.label(p,x+240,y,112,54,"","label",muted,"CENTER"),dot=U.rect(p,x,y,3,54,amber,"ARTWORK")}
         p.rows[i]=r
     end
-    p.note=U.label(p,25,603,1080,63,"",16,muted)
+    p.note=U.label(p,25,603,1080,63,"","copy",muted)
 end
 owner=R.register("TransitionView",{wanted=function() return W.active==B end,start=function(o)
     R.on(o,"@transitions",summary)

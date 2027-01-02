@@ -91,16 +91,16 @@ draw=function()
 end
 local function build()
     p=U.panel(1080,650) B.panel=p
-    F.art.heading(p,388,T("Field review"),25)
+    F.art.heading(p,388,T("Field review"),"masthead")
     p.exact=U.button(p,411,16,220,44,T("Select standard"),function()
         for _,r in ipairs(B.list) do r.active=r.group<=4 end draw()
     end)
     p.exact.helpText="Select the four standard migration groups. This clears optional adaptations and approximate alternatives."
     p.clear=U.button(p,644,16,159,44,T("Clear"),function() for _,r in ipairs(B.list) do r.active=false end draw() end)
     p.back=U.button(p,816,16,240,44,T("Migration"),function() W.open(W.hub,F.migration,B.code) end)
-    p.source=U.label(p,24,80,1030,44,"",19)
+    p.source=U.label(p,24,80,1030,44,"","section")
     for _,f in ipairs({{65,204,"Category"},{276,308,"Setting"},{596,183,"Current draft"},{789,232,"Proposed"}}) do
-        U.label(p,24+f[1],129,f[2],30,T(f[3]),15,muted)
+        U.label(p,24+f[1],129,f[2],30,T(f[3]),"lead",muted)
     end
     p.rows={}
     for i=1,7 do
@@ -112,15 +112,15 @@ local function build()
             end
             draw()
         end)
-        b.mark=U.label(b,14,0,50,47,"",16,amber)
-        b.group=U.label(b,65,0,204,47,"",16,muted)
-        b.label=U.label(b,276,0,308,47,"",17)
-        b.before=U.label(b,596,0,183,47,"",16,muted)
-        b.after=U.label(b,789,0,232,47,"",17,amber)
+        b.mark=U.label(b,14,0,50,47,"","copy",amber)
+        b.group=U.label(b,65,0,204,47,"","copy",muted)
+        b.label=U.label(b,276,0,308,47,"","entry")
+        b.before=U.label(b,596,0,183,47,"","copy",muted)
+        b.after=U.label(b,789,0,232,47,"","entry",amber)
         p.rows[i]=b
     end
-    p.note=U.label(p,24,534,1032,41,"",15,muted)
-    p.page=U.label(p,24,582,113,45,"",16)
+    p.note=U.label(p,24,534,1032,41,"","lead",muted)
+    p.page=U.label(p,24,582,113,45,"","copy")
     p.next=U.button(p,149,582,157,45,T("Next"),function() B.page=B.page%math.ceil(#B.list/7)+1 draw() end)
     p.named=U.button(p,343,582,276,45,T("Legacy profiles"),function() W.open(W.hub,F.legacyProfiles) end)
     p.review=U.button(p,794,582,262,45,T("Review"),review)

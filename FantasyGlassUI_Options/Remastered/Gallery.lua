@@ -26,7 +26,7 @@ local function tile(b,v,name)
     U.paint(b.stripe,s.accent)
     b.name:SetText(T(name))
     b.name:SetTextColor(unpack(s.light))
-    A.title(b.name,23,s)
+    A.title(b.name,"hero",s)
     b.tag:SetText(selected and T("Selected") or T("Preview"))
     b.tag:SetTextColor(unpack(s.light))
     local scene=A.layer(b,"scene",F.finishUI.scenery(s),2,2,306,146,selected and 1 or .8,"BORDER")
@@ -56,7 +56,7 @@ draw=function()
     p.caption:SetText(T(taglines[index]))
     p.caption:SetTextColor(unpack(s.light))
     p.sampleName:SetText(T(v.design).."    /    "..T("Sample data"))
-    A.title(p.sampleName,19,s)
+    A.title(p.sampleName,"section",s)
     U.paint(p.sampleLine,s.accent,s.clean and .84 or .44)
     F.units.format(p.card,v,430,102,false,false)
     F.preview.draw(p.card,F.preview.self({name="Mira",class="MAGE",hp=.74,value=7400,maximum=10000,power=.51,   -- (previews show you)
@@ -72,13 +72,13 @@ end
 local function build()
     p=U.panel(1010,665)
     G.panel=p
-    A.heading(p,356,T("Design Gallery"),24)
+    A.heading(p,356,T("Design Gallery"),"poster")
     p.tabs={}
     for i,name in ipairs(families) do
         local index=i
         p.tabs[i]=U.button(p,395+(i-1)*199,16,191,42,T(name),function() family(index) end)
     end
-    p.caption=U.label(p,26,66,952,36,"",16)
+    p.caption=U.label(p,26,66,952,36,"","copy")
     p.tiles={}
     for i=1,3 do
         local b=U.button(p,26+(i-1)*324,108,310,244,"",function(self)
@@ -91,13 +91,13 @@ local function build()
         b.markBase=U.rect(b,267,10,32,32,{1,1,1},"ARTWORK")
         b.mark=U.rect(b,272,15,22,22,{1,1,1},"OVERLAY")
         b.mark:SetTexture(F.finishUI.root.."Review")
-        b.name=U.label(b,10,146,290,38,"",22,nil,"CENTER")
+        b.name=U.label(b,10,146,290,38,"","feature",nil,"CENTER")
         b.colours={}
         for k=1,3 do b.colours[k]=U.rect(b,106+(k-1)*34,192,30,4,{1,1,1},"ARTWORK") end
-        b.tag=U.label(b,10,203,290,30,"",14,nil,"CENTER")
+        b.tag=U.label(b,10,203,290,30,"","label",nil,"CENTER")
         p.tiles[i]=b
     end
-    p.sampleName=U.label(p,26,373,440,40,"",19)
+    p.sampleName=U.label(p,26,373,440,40,"","section")
     p.sampleLine=U.rect(p,26,415,430,1,{1,1,1},"ARTWORK")
     p.card=F.units.card(p)
     p.card.previewMira=true
@@ -110,11 +110,11 @@ local function build()
         b:RegisterForClicks("LeftButtonUp","RightButtonUp")
         b.key=key
         F.finishUI.icon(b,26,207,24,22)
-        U.label(b,14,3,212,28,T(S.fields[key].label),14,{.75,.83,.92})
-        b.value=U.label(b,14,30,190,34,"",18)
+        U.label(b,14,3,212,28,T(S.fields[key].label),"label",{.75,.83,.92})
+        b.value=U.label(b,14,30,190,34,"","subhead")
         p.options[i]=b
     end
-    p.note=U.label(p,26,536,948,44,"",15,{.76,.86,.98})
+    p.note=U.label(p,26,536,948,44,"","lead",{.76,.86,.98})
     p.cancel=U.button(p,26,592,168,50,T("Cancel"),function() W.back("Studio") end)
     p.reset=U.button(p,206,592,168,50,T("Reset preview"),function()
         G.draft,G.last=F.copy(W.hub.draft),{}

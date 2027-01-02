@@ -86,19 +86,19 @@ end
 local function build()
     p=U.panel(1088,680)
     B.panel=p
-    F.art.heading(p,390,T("Aura studio"),25)
+    F.art.heading(p,390,T("Aura studio"),"masthead")
     p.sample=U.button(p,445,16,133,44,T("Sample"),function() B.sample=true refresh() end)
     p.live=U.button(p,587,16,150,44,T("Snapshot"),function() B.sample=false refresh() end)
     p.unit=U.button(p,746,16,159,44,"",function() B.unit=B.unit=="player" and "target" or "player" refresh() end)
     p.refresh=U.button(p,914,16,150,44,T("Refresh"),refresh)
-    U.label(p,26,80,375,47,T("Aura strip"),20)
-    p.status=U.label(p,445,80,618,47,"",17,muted)
+    U.label(p,26,80,375,47,T("Aura strip"),"headline")
+    p.status=U.label(p,445,80,618,47,"","entry",muted)
     p.settings,p.rows={},{}
     for i,key in ipairs(keys) do
         local b=U.button(p,24,133+(i-1)*62,393,54,"",function(self) S.next(B.work,self.key) refresh() end)
         b.key=key
-        U.label(b,14,1,210,50,T(S.fields[key].label),16)
-        b.value=U.label(b,225,1,150,50,"",16,muted,"RIGHT")
+        U.label(b,14,1,210,50,T(S.fields[key].label),"copy")
+        b.value=U.label(b,225,1,150,50,"","copy",muted,"RIGHT")
         p.settings[i]=b
     end
     p.mine=U.button(p,247,507,170,49,"",function() S.next(B.work,"targetMine") B.unit="target" refresh() end)
@@ -107,19 +107,19 @@ local function build()
         local b=U.button(p,445,133+(i-1)*74,619,66,"",choose)
         b.icon=b:CreateTexture(nil,"ARTWORK")
         W.move(b.icon,b,14,9) b.icon:SetSize(48,48)
-        b.name=U.label(b,77,4,364,31,"",17)
-        b.hint=U.label(b,77,33,364,28,"",14,muted)
-        b.tag=U.label(b,442,0,70,66,"",17,{1,.82,.45},"CENTER")
-        b.timer=U.label(b,515,0,85,66,"",18,nil,"RIGHT")
+        b.name=U.label(b,77,4,364,31,"","entry")
+        b.hint=U.label(b,77,33,364,28,"","label",muted)
+        b.tag=U.label(b,442,0,70,66,"","entry",{1,.82,.45},"CENTER")
+        b.timer=U.label(b,515,0,85,66,"","subhead",nil,"RIGHT")
         p.rows[i]=b
     end
     p.prev=U.button(p,445,507,140,49,T("Previous"),function() B.page=B.page-1 draw() end)
-    p.page=U.label(p,597,507,303,49,"",16,muted,"CENTER")
+    p.page=U.label(p,597,507,303,49,"","copy",muted,"CENTER")
     p.next=U.button(p,924,507,140,49,T("Next"),function() B.page=B.page+1 draw() end)
-    p.note=U.label(p,445,560,620,45,"",15,muted)
-    U.label(p,24,560,390,45,"Select Pinned spell to clear the pin.",15,muted)
+    p.note=U.label(p,445,560,620,45,"","lead",muted)
+    U.label(p,24,560,390,45,"Select Pinned spell to clear the pin.","lead",muted)
     p.cancel=U.button(p,24,611,150,46,T("Cancel"),function() W.back("Layout") end)
-    U.label(p,193,606,395,57,"Enable the HUD and strip for live use. Up to 12 entries are checked.",15,muted)
+    U.label(p,193,606,395,57,"Enable the HUD and strip for live use. Up to 12 entries are checked.","lead",muted)
     p.priority=U.button(p,601,611,239,46,T("Aura priorities"),function()
         for _,k in ipairs(keys) do S.edit(W.hub.draft,k,B.work.values[k]) end
         S.edit(W.hub.draft,"auraPin",B.work.values.auraPin)

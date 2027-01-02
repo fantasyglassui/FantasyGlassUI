@@ -89,19 +89,19 @@ refresh=function(demo)
 end
 local function build()
     p=U.panel(1136,682) B.panel=p
-    F.art.heading(p,396,T("Group alerts"),25)
+    F.art.heading(p,396,T("Group alerts"),"masthead")
     p.sample=U.button(p,422,16,131,44,T("Sample"),function() refresh(true) end)
     p.live=U.button(p,564,16,151,44,T("Snapshot"),function() refresh(false) end)
     p.filter=U.button(p,726,16,196,44,T("Alerts only"),function() B.filtered=not B.filtered B.page=1 draw() end)
     p.cancel=U.button(p,934,16,178,44,T("Cancel"),function() W.back("Layout") end)
     p.keys,p.rows={},{}
-    U.label(p,24,84,392,46,T("Status priority"),20)
-    p.count=U.label(p,447,84,653,46,"",19,muted)
+    U.label(p,24,84,392,46,T("Status priority"),"headline")
+    p.count=U.label(p,447,84,653,46,"","section",muted)
     for i,k in ipairs(keys) do
         local b=U.button(p,24,145+(i-1)*67,391,57,"",function(self) S.next(B.work,self.key) draw() end)
         b.key=k
-        U.label(b,14,0,218,57,T(S.fields[k].label),16)
-        b.value=U.label(b,233,0,144,57,"",16,amber,"RIGHT")
+        U.label(b,14,0,218,57,T(S.fields[k].label),"copy")
+        b.value=U.label(b,233,0,144,57,"","copy",amber,"RIGHT")
         p.keys[i]=b
     end
     p.health=U.button(p,24,496,391,49,T("Roster health"),function() stage() W.open(W.hub,F.healthView) end)
@@ -110,13 +110,13 @@ local function build()
         W.move(f,p,447,145+(i-1)*60)
         U.rect(f,0,0,665,54,{.021,.044,.077})
         f.icon=f:CreateTexture(nil,"ARTWORK") f.icon:SetSize(37,37) W.move(f.icon,f,10,8)
-        f.name=U.label(f,60,1,150,52,"",17)
-        f.hp=U.label(f,209,1,71,52,"",16,nil,"RIGHT")
-        f.detail=U.label(f,298,1,214,52,"",15,muted)
-        f.alert=U.label(f,514,1,135,52,"",16,amber,"RIGHT")
+        f.name=U.label(f,60,1,150,52,"","entry")
+        f.hp=U.label(f,209,1,71,52,"","copy",nil,"RIGHT")
+        f.detail=U.label(f,298,1,214,52,"","lead",muted)
+        f.alert=U.label(f,514,1,135,52,"","copy",amber,"RIGHT")
         p.rows[i]=f
     end
-    p.note=U.label(p,24,580,679,74,"",16,muted)
+    p.note=U.label(p,24,580,679,74,"","copy",muted)
     p.next=U.button(p,728,593,142,48,T("Next"),function() B.page=B.page%math.ceil(#B.shown/7)+1 draw() end)
     p.review=U.previewButton(p,885,593,227,48,T("Review"),function() stage() W.back("Review") end)
 end

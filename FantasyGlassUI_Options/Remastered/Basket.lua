@@ -123,30 +123,30 @@ refresh=function()
 end
 local function build()
     p=U.panel(1144,696) B.panel=p
-    F.art.heading(p,373,T("Merchant basket"),25)
+    F.art.heading(p,373,T("Merchant basket"),"masthead")
     p.mode=U.button(p,406,16,127,44,"",function() B.mode=({Project="All",All="Chain",Chain="Project"})[B.mode] refresh() end)
     p.recipes=U.button(p,544,16,161,44,T("Recipe steps"),function() W.open(W.hub,F.recipeView) end)
     p.prices=U.button(p,716,16,123,44,T("Prices"),function() B.prices=not B.prices refresh() end)
     p.refresh=U.button(p,850,16,137,44,T("Refresh"),refresh)
     p.back=U.button(p,998,16,122,44,T("Back"),function() W.back("Field") end)
     local cols={{"Short",370,93},{"Bundles",478,143},{"Surplus",635,110},{"Merchant",754,153},{"Manual",919,160}}
-    U.label(p,40,82,325,38,T("Material"),17,muted)
-    for _,v in ipairs(cols) do U.label(p,24+v[2],82,v[3],38,T(v[1]),16,muted,"RIGHT") end
+    U.label(p,40,82,325,38,T("Material"),"entry",muted)
+    for _,v in ipairs(cols) do U.label(p,24+v[2],82,v[3],38,T(v[1]),"copy",muted,"RIGHT") end
     p.rows={}
     for i=1,6 do
         local b=U.button(p,24,128+(i-1)*68,1096,61,"",inspect)
-        b.label=U.label(b,16,3,350,29,"",17)
-        b.hint=U.label(b,16,32,350,24,"",14,muted)
+        b.label=U.label(b,16,3,350,29,"","entry")
+        b.hint=U.label(b,16,32,350,24,"","label",muted)
         b.cells={}
-        for j,v in ipairs(cols) do b.cells[j]=U.label(b,v[2],0,v[3],61,"",17,j==4 and amber or nil,"RIGHT") end
+        for j,v in ipairs(cols) do b.cells[j]=U.label(b,v[2],0,v[3],61,"","entry",j==4 and amber or nil,"RIGHT") end
         p.rows[i]=b
     end
-    p.total=U.label(p,24,544,724,38,"",18,amber)
-    p.compare=U.label(p,24,582,745,35,"",16)
+    p.total=U.label(p,24,544,724,38,"","subhead",amber)
+    p.compare=U.label(p,24,582,745,35,"","copy")
     p.prev=U.button(p,778,551,122,45,T("Previous"),function() B.page=B.page-1 draw() end)
-    p.page=U.label(p,917,551,73,45,"",16,muted)
+    p.page=U.label(p,917,551,73,45,"","copy",muted)
     p.next=U.button(p,998,551,122,45,T("Next"),function() B.page=B.page+1 draw() end)
-    p.info=U.label(p,24,626,1096,54,"",16,muted)
+    p.info=U.label(p,24,626,1096,54,"","copy",muted)
 end
 owner=R.register("MerchantBasket",{wanted=function() return W.active==B end,start=function(o)
     for _,ev in ipairs({"@projects","PLAYER_MONEY","BAG_UPDATE","BAG_UPDATE_DELAYED","PLAYER_ENTERING_WORLD","MERCHANT_SHOW","MERCHANT_UPDATE","MERCHANT_CLOSED"}) do

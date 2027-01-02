@@ -55,7 +55,7 @@ draw=function()
 end
 local function build()
     p=U.panel(1136,688) B.panel=p
-    F.art.heading(p,342,T("Resource history"),24)
+    F.art.heading(p,342,T("Resource history"),"poster")
     p.source=U.button(p,366,16,195,44,"",function() B.sample=not B.sample B.page=1 draw() end)
     p.record=U.button(p,571,16,277,44,"",function() S.next(B.work,"pointLog") draw() end)
     p.clear=U.button(p,858,16,254,44,"",function()
@@ -65,18 +65,18 @@ local function build()
     for i,k in ipairs({"Points gained","Points lost","Threshold entries","Gaps"}) do
         local x=24+(i-1)*274
         U.rect(p,x,81,265,52,{.018,.035,.056})
-        U.label(p,x+11,81,181,52,T(k),16,muted)
-        p.stats[i]=U.label(p,x+194,81,57,52,"",19,amber,"RIGHT")
+        U.label(p,x+11,81,181,52,T(k),"copy",muted)
+        p.stats[i]=U.label(p,x+194,81,57,52,"","section",amber,"RIGHT")
     end
     U.rect(p,24,145,1088,144,{.013,.025,.041})
     for i=1,H.limit do
         local x=35+(i-1)*18
         local b=U.rect(p,0,0,12,1,amber,"ARTWORK")
-        b.mark=U.label(p,x-3,145,18,23,"",14,amber,"CENTER") p.bars[i]=b
+        b.mark=U.label(p,x-3,145,18,23,"","label",amber,"CENTER") p.bars[i]=b
     end
-    p.count=U.label(p,24,295,703,44,"",16,muted)
+    p.count=U.label(p,24,295,703,44,"","copy",muted)
     p.prev=U.button(p,731,297,144,40,T("Previous"),function() B.page=math.max(1,B.page-1) draw() end)
-    p.page=U.label(p,877,295,90,44,"",16,nil,"CENTER")
+    p.page=U.label(p,877,295,90,44,"","copy",nil,"CENTER")
     p.next=U.button(p,970,297,142,40,T("Next"),function()
         local n=B.sample and 24 or #H.rows
         B.page=math.min(B.page+1,math.max(1,math.ceil(n/6))) draw()
@@ -84,10 +84,10 @@ local function build()
     for i=1,6 do
         local y=346+(i-1)*34
         if i%2==1 then U.rect(p,24,y,1088,34,{.024,.042,.065}) end
-        p.list[i]={time=U.label(p,38,y,174,34,"",16,muted),resource=U.label(p,218,y,208,34,"",17),
-            value=U.label(p,433,y,113,34,"",16),rule=U.label(p,569,y,235,34,"",16,muted),hit=U.label(p,812,y,282,34,"",16,amber,"RIGHT")}
+        p.list[i]={time=U.label(p,38,y,174,34,"","copy",muted),resource=U.label(p,218,y,208,34,"","entry"),
+            value=U.label(p,433,y,113,34,"","copy"),rule=U.label(p,569,y,235,34,"","copy",muted),hit=U.label(p,812,y,282,34,"","copy",amber,"RIGHT")}
     end
-    p.note=U.label(p,24,551,1088,56,"",16,muted)
+    p.note=U.label(p,24,551,1088,56,"","copy",muted)
     p.cancel=U.button(p,24,615,160,48,T("Cancel"),function() W.back("Field") end)
     p.targets=U.button(p,196,615,248,48,T("Resource thresholds"),function()
         S.edit(W.hub.draft,"pointLog",B.work.values.pointLog) W.open(W.hub,F.thresholds)

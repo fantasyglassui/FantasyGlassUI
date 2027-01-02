@@ -76,7 +76,7 @@ local function buildBars()
     a.left=F.units.card(a.scene)
     a.left.previewMira=true
     a.right=F.units.card(a.scene)
-    a.info=U.label(a,14,310,600,51,"",15,muted,"CENTER")
+    a.info=U.label(a,14,310,600,51,"","lead",muted,"CENTER")
     function a.draw(v,s)
         local plan,why=L.plan(v,UIParent:GetWidth(),UIParent:GetHeight(),v.party and 4 or 0)
         local wide=plan and plan.w or math.max(620,L.dimensions(v)*2+16)
@@ -107,7 +107,7 @@ local function buildWarnings()
     local a=makeView("Warnings",484,144,628,371)
     a.scene=U.box(a,nil,nil,1,1)
     a.rows={}
-    a.info=U.label(a,22,308,584,52,"",15,muted,"CENTER")
+    a.info=U.label(a,22,308,584,52,"","lead",muted,"CENTER")
     local examples={{"Rift Bolt","Open"},{"Shadow Ward","Locked"},{"Gale","?"},{"Stone Lance","Open"},{"Cinder","Locked"}}
     function a.draw(v,s)
         local states={}
@@ -142,9 +142,9 @@ local function buildRules()
         local y=16+(i-1)*57
         local row=U.box(a,13,y,602,51)
         row.bg=U.rect(row,0,0,602,51,{0,0,0})
-        U.label(row,14,0,196,51,c[1],16)
-        row.source=U.label(row,212,0,160,51,"",15,muted)
-        row.dest=U.label(row,378,0,205,51,"",18,nil,"RIGHT")
+        U.label(row,14,0,196,51,c[1],"copy")
+        row.source=U.label(row,212,0,160,51,"","lead",muted)
+        row.dest=U.label(row,378,0,205,51,"","subhead",nil,"RIGHT")
         a.rows[i]=row
     end
     function a.draw(v,s)
@@ -244,7 +244,7 @@ local function buildPosition()
     a.reset=U.button(a,176,303,158,46,T("Centre frame"),function()
         B.change(function(d) return translated(d,0,0,"reset") end)
     end)
-    a.info=U.label(a,345,302,264,50,"",15,muted,"RIGHT")
+    a.info=U.label(a,345,302,264,50,"","lead",muted,"RIGHT")
     function a.draw(v,s)
         local plan,why=L.plan(v,UIParent:GetWidth(),UIParent:GetHeight(),v.party and 4 or 0)
         a.select.caption:SetText(B.selection=="lead" and "Player    ›" or "Target    ›")
@@ -285,11 +285,11 @@ local function buildBindings()
             B.index=id
             draw()
         end)
-        b.command=U.label(b,12,4,234,30,"",14,muted)
-        b.keys=U.label(b,12,32,234,36,"",16)
+        b.command=U.label(b,12,4,234,30,"","label",muted)
+        b.keys=U.label(b,12,32,234,36,"","copy")
         a.cells[i]=b
     end
-    U.label(a,17,260,303,35,"Look up a key  /  e.g. SHIFT-2",15,muted)
+    U.label(a,17,260,303,35,"Look up a key  /  e.g. SHIFT-2","lead",muted)
     U.rect(a,14,300,218,48,{.08,.16,.24},"BORDER")
     p.input=U.box(a,23,302,200,44,"EditBox")
     p.input:SetMaxLetters(48)
@@ -303,7 +303,7 @@ local function buildBindings()
         local result=F.bindings.open()
         if result==true then W.hub.draft.values=B.draft.values W.hub.pause() else p.note:SetText(result) end
     end)
-    a.message=U.label(a,384,291,466,66,"",15)
+    a.message=U.label(a,384,291,466,66,"","lead")
     function a.check() a.message:SetText(F.bindings.check(p.input:GetText(),B.index)) end
     function a.draw(v,s)
         for i,b in ipairs(a.cells) do
@@ -366,21 +366,21 @@ end
 local function build()
     p=U.panel(1136,688)
     B.panel=p
-    p.heading=U.label(p,24,12,330,54,"",25)
+    p.heading=U.label(p,24,12,330,54,"","masthead")
     p.tabs,p.fields={},{}
     for i,name in ipairs(tabs) do
         local tab=name
         p.tabs[tab]=U.button(p,363+(i-1)*151,16,144,44,T(name),function() selectTab(tab) end)
     end
-    U.label(p,24,81,442,43,"INTERFACE STUDIO     /     COMBAT & LAYOUT",15,muted)
-    p.title=U.label(p,484,77,627,50,"",17)
+    U.label(p,24,81,442,43,"INTERFACE STUDIO     /     COMBAT & LAYOUT","lead",muted)
+    p.title=U.label(p,484,77,627,50,"","entry")
     for i=1,12 do
         local b=U.button(p,24+(i-1)%2*224,144+math.floor((i-1)/2)*74,216,66,"",function(self,mouse)
             if self.key then edit(self.key,mouse=="RightButton" and -1 or 1) end
         end)
         b:RegisterForClicks("LeftButtonUp","RightButtonUp")
-        b.field=U.label(b,12,2,191,27,"",14,muted)
-        b.value=U.label(b,12,26,191,34,"",17)
+        b.field=U.label(b,12,2,191,27,"","label",muted)
+        b.value=U.label(b,12,26,191,34,"","entry")
         p.fields[i]=b
     end
     buildBars()
@@ -388,7 +388,7 @@ local function build()
     buildRules()
     buildPosition()
     buildBindings()
-    p.note=U.label(p,484,522,622,65,"",15,muted)
+    p.note=U.label(p,484,522,622,65,"","lead",muted)
     p.cancel=U.button(p,24,612,146,48,T("Cancel"),function() W.back("Layout") end)
     p.undo=U.button(p,180,612,172,48,"",function()
         if #B.undo>0 then B.draft.values=table.remove(B.undo) draw() end
@@ -402,7 +402,7 @@ local function build()
         W.hub.draft.values=B.draft.values
         W.open(W.hub,F.actionView)
     end)
-    p.info=U.label(p,553,606,308,58,"Left or right click a setting to cycle.",14,muted,"CENTER")
+    p.info=U.label(p,553,606,308,58,"Left or right click a setting to cycle.","label",muted,"CENTER")
     p.review=U.previewButton(p,878,612,234,48,T("Review"),function()
         W.hub.draft.values=B.draft.values
         W.back("Review")

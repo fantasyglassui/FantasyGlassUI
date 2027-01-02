@@ -56,29 +56,29 @@ end
 local function build()
     p=U.panel(1040,644)
     B.panel=p
-    F.art.heading(p,460,T("Route sections"),25)
+    F.art.heading(p,460,T("Route sections"),"masthead")
     p.refresh=U.button(p,682,16,160,44,T("Refresh"),refresh)
     p.back=U.button(p,854,16,162,44,T("Back"),function() W.open(W.hub,F.atlas) end)
-    p.info=U.label(p,24,78,988,48,"",18)
+    p.info=U.label(p,24,78,988,48,"","subhead")
     for _,r in ipairs({{38,143,"Stop / Map"},{194,314,"Saved order"},{524,306,"Proposed order"},{855,139,"Change"}}) do
-        U.label(p,r[1],126,r[2],44,T(r[3]),16,muted)
+        U.label(p,r[1],126,r[2],44,T(r[3]),"copy",muted)
     end
     p.rows={}
     for i=1,5 do
         local b=U.box(p,24,176+(i-1)*60,992,54)
         U.rect(b,0,0,992,54,{.043,.085,.128})
         b.stripe=U.rect(b,0,0,4,54,muted,"BORDER")
-        b.id=U.label(b,14,0,145,54,"",16,muted)
-        b.name=U.label(b,170,0,314,54,"",16)
-        b.proposed=U.label(b,500,0,306,54,"",16)
-        b.tag=U.label(b,831,0,145,54,"",16,{1,.82,.51})
+        b.id=U.label(b,14,0,145,54,"","copy",muted)
+        b.name=U.label(b,170,0,314,54,"","copy")
+        b.proposed=U.label(b,500,0,306,54,"","copy")
+        b.tag=U.label(b,831,0,145,54,"","copy",{1,.82,.51})
         p.rows[i]=b
     end
     p.prev=U.button(p,24,491,140,48,T("Previous"),function() B.page=B.page-1 draw() end)
     p.next=U.button(p,301,491,140,48,T("Next"),function() B.page=B.page+1 draw() end)
-    p.page=U.label(p,165,491,135,48,"",16,muted,"CENTER")
+    p.page=U.label(p,165,491,135,48,"","copy",muted,"CENTER")
     p.apply=U.button(p,793,491,223,48,T("Apply order"),apply)
-    U.label(p,24,550,987,70,"Each map visit keeps its first and last stop. Straight lines ignore terrain and travel time. Back discards the preview. Use /fgui plan undo to restore the previous order.",16,muted)
+    U.label(p,24,550,987,70,"Each map visit keeps its first and last stop. Straight lines ignore terrain and travel time. Back discards the preview. Use /fgui plan undo to restore the previous order.","copy",muted)
 end
 owner=R.register("Sections",{wanted=function() return W.active==B end,
     start=function(o) R.on(o,"@route",function() clear("Route changed. Refresh to compare again.") end) end})

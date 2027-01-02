@@ -129,7 +129,7 @@ end
 local function build()
     p=U.panel(1156,674)
     B.panel=p
-    F.art.heading(p,324,T("Gear review"),25)
+    F.art.heading(p,324,T("Gear review"),"masthead")
     p.filter=U.button(p,363,16,139,44,"",function()
         B.filter=({All="Candidates",Candidates="Condition",Condition="Unknown",Unknown="All"})[B.filter]
         B.page=1
@@ -146,23 +146,23 @@ local function build()
     end)
     p.refresh=U.button(p,876,16,123,44,T("Refresh"),refresh)
     p.back=U.button(p,1008,16,124,44,T("Back"),function() W.back("Field") end)
-    p.status=U.label(p,24,79,775,48,"",17)
-    p.badge=U.label(p,804,79,326,48,"",16,muted,"RIGHT")
+    p.status=U.label(p,24,79,775,48,"","entry")
+    p.badge=U.label(p,804,79,326,48,"","copy",muted,"RIGHT")
     local columns={{16,143,"Slot"},{164,318,"Equipped"},{491,100,"Level"},{603,142,"Durability"},{756,165,"Bags"},{933,163,"Bank"}}
-    for _,c in ipairs(columns) do U.label(p,c[1]+24,129,c[2],38,T(c[3]),15,muted) end
+    for _,c in ipairs(columns) do U.label(p,c[1]+24,129,c[2],38,T(c[3]),"lead",muted) end
     p.rows={}
     for i=1,6 do
         local b=U.button(p,24,171+(i-1)*63,1108,55,"",open)
         for j,k in ipairs({"slotLabel","title","level","badge","bags","bank"}) do
             local c=columns[j]
-            b[k]=U.label(b,c[1],0,c[2],55,"",16,j==1 and muted or nil)
+            b[k]=U.label(b,c[1],0,c[2],55,"","copy",j==1 and muted or nil)
         end
         p.rows[i]=b
     end
     p.prev=U.button(p,24,577,134,47,T("Previous"),function() if B.ready then B.page=B.page-1 draw() end end)
-    p.page=U.label(p,163,577,100,47,"",16,muted,"CENTER")
+    p.page=U.label(p,163,577,100,47,"","copy",muted,"CENTER")
     p.next=U.button(p,267,577,134,47,T("Next"),function() if B.ready then B.page=B.page+1 draw() end end)
-    U.label(p,424,550,456,103,"Highest readable level per slot and change from equipped gear. Select a row to inspect it. Check eligibility in game.",15,muted)
+    U.label(p,424,550,456,103,"Highest readable level per slot and change from equipped gear. Select a row to inspect it. Check eligibility in game.","lead",muted)
     p.kits=U.button(p,892,577,240,47,T("Gear snapshots"),function() W.open(W.hub,F.kitView) end)
 end
 owner=R.register("GearView",{wanted=function() return W.active==B end,

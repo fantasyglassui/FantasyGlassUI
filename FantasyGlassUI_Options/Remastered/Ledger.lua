@@ -73,29 +73,29 @@ end
 local function build()
     p=U.panel(888,612)
     B.panel=p
-    F.art.heading(p,240,T("Ledger"),23)
+    F.art.heading(p,240,T("Ledger"),"hero")
     p.runs=U.button(p,284,16,139,44,T("Intervals"),function() switch("Analytics") end)
     p.money=U.button(p,433,16,134,44,T("Prices"),function() switch("Gold") end)
     p.trends=U.button(p,577,16,139,44,T("Trends"),function() W.open(W.hub,F.trends) end)
     p.back=U.button(p,726,16,138,44,T("Back"),function() W.back("Home") end)
-    p.summary=U.label(p,24,66,840,64,"",16)
+    p.summary=U.label(p,24,66,840,64,"","copy")
     local tint={.69,.88,1}
-    p.header=U.label(p,36,130,356,28,"",14,tint)
-    p.measure=U.label(p,644,130,206,28,"",14,tint,"RIGHT")
+    p.header=U.label(p,36,130,356,28,"","label",tint)
+    p.measure=U.label(p,644,130,206,28,"","label",tint,"RIGHT")
     p.rows={}
     for i=1,5 do
         local b=U.box(p,24,164+(i-1)*55,840,49)
         U.rect(b,0,0,840,49,{.014,.028,.052})
-        b.label=U.label(b,12,0,204,49,"",16)
+        b.label=U.label(b,12,0,204,49,"","copy")
         U.rect(b,224,23,388,2,{.15,.24,.32},"BORDER")
         U.rect(b,417,7,2,35,{.48,.59,.71},"BORDER")
         b.bar=U.rect(b,418,19,10,10,tint,"ARTWORK")
-        b.value=U.label(b,620,0,206,49,"",16,nil,"RIGHT")
+        b.value=U.label(b,620,0,206,49,"","copy",nil,"RIGHT")
         p.rows[i]=b
     end
-    p.empty=U.label(p,24,206,840,94,"No entries to display.",18,tint,"CENTER")
+    p.empty=U.label(p,24,206,840,94,"No entries to display.","subhead",tint,"CENTER")
     p.previous=U.button(p,24,456,118,44,T("Previous"),function() B.page=B.page-1 draw() end)
-    p.page=U.label(p,148,456,80,44,"",16,nil,"CENTER")
+    p.page=U.label(p,148,456,80,44,"","copy",nil,"CENTER")
     p.next=U.button(p,234,456,118,44,T("Next"),function() B.page=B.page+1 draw() end)
     p.actions={}
     for i,op in ipairs({"start","stop","cancel"}) do
@@ -117,7 +117,7 @@ local function build()
     p.input:SetScript("OnEnterPressed",submit)
     p.input:SetScript("OnEscapePressed",function(e) e:ClearFocus() end)
     p.find=U.button(p.entry,302,0,172,44,T("Find item"),submit)
-    p.tip=U.label(p,24,520,836,68,"",15,tint)
+    p.tip=U.label(p,24,520,836,68,"","lead",tint)
 end
 owner=R.register("Ledger",{
     wanted=function() return W.active==B end,

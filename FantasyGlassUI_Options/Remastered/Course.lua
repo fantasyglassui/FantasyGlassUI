@@ -60,38 +60,38 @@ local function change(op)
 end
 local function build()
     p=U.panel(1120,684) B.panel=p
-    F.art.heading(p,356,T("Route guide"),25)
+    F.art.heading(p,356,T("Route guide"),"masthead")
     p.enable=U.button(p,379,16,215,44,"",function() S.next(B.work,"routeGuide") draw() end)
     p.radius=U.button(p,605,16,219,44,"",function() S.next(B.work,"routeRadius") draw() end)
     p.refresh=U.button(p,835,16,128,44,T("Refresh"),refresh)
     p.cancel=U.button(p,974,16,122,44,T("Cancel"),function() W.back("Field") end)
-    U.label(p,28,92,386,38,T("Direction"),20,muted,"CENTER")
+    U.label(p,28,92,386,38,T("Direction"),"headline",muted,"CENTER")
     U.rect(p,82,299,278,1,muted,"BORDER")
     U.rect(p,220,162,1,276,muted,"BORDER")
     for _,d in ipairs({{"N",201,131},{"W",37,282},{"E",365,282},{"S",201,435}}) do
-        U.label(p,d[2],d[3],40,33,d[1],18,muted,"CENTER")
+        U.label(p,d[2],d[3],40,33,d[1],"subhead",muted,"CENTER")
     end
     p.dot=U.box(p,nil,nil,18,18)
     U.rect(p.dot,0,0,18,18,{.04,.07,.09})
     U.rect(p.dot,3,3,12,12,amber,"OVERLAY")
-    p.location=U.label(p,24,477,396,45,"",21,amber,"CENTER")
-    p.delta=U.label(p,24,522,396,38,"",16,muted,"CENTER")
+    p.location=U.label(p,24,477,396,45,"","banner",amber,"CENTER")
+    p.delta=U.label(p,24,522,396,38,"","copy",muted,"CENTER")
     p.floors=U.button(p,696,87,161,46,T("Map floors"),function() stage() W.open(W.hub,F.floors,"plan") end)
-    p.title=U.label(p,459,87,230,47,"",21)
+    p.title=U.label(p,459,87,230,47,"","banner")
     p.route=U.button(p,869,87,227,46,T("Route progress"),function() stage() W.open(W.hub,F.itinerary) end)
     p.rows={}
     for i=1,5 do
         local b=U.box(p,nil,nil,637,62)
         W.move(b,p,459,149+(i-1)*70)
         U.rect(b,0,0,637,62,{.022,.049,.077})
-        b.title=U.label(b,14,1,611,31,"",18,i==1 and amber or nil)
-        b.coords=U.label(b,14,31,611,27,"",15,muted)
+        b.title=U.label(b,14,1,611,31,"","subhead",i==1 and amber or nil)
+        b.coords=U.label(b,14,31,611,27,"","lead",muted)
         p.rows[i]=b
     end
     p.done=U.button(p,459,513,243,47,T("Mark visited"),function() change("done") end)
     p.undo=U.button(p,714,513,156,47,T("Undo"),function() change("undo") end)
     p.review=U.previewButton(p,882,513,214,47,T("Review"),function() stage() W.back("Review") end)
-    p.note=U.label(p,24,583,1072,70,"",16,muted)
+    p.note=U.label(p,24,583,1072,70,"","copy",muted)
 end
 owner=R.register("Course",{wanted=function() return W.active==B end,start=function(o)
     for _,ev in ipairs({"@route","@progress","PLAYER_ENTERING_WORLD","ZONE_CHANGED_NEW_AREA"}) do R.on(o,ev,refresh) end

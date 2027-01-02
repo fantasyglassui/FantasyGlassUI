@@ -7,28 +7,28 @@ local p,draw
 local function build()
     p=U.panel(1020,654)
     B.panel=p
-    U.label(p,24,15,207,48,T("Client trial"),24)
+    U.label(p,24,15,207,48,T("Client trial"),"poster")
     p.checks=U.button(p,236,16,150,44,T("Client checks"),function() W.open(W.hub,F.clientChecks) end)
     p.timeline=U.button(p,395,16,120,44,T("Timeline"),function() W.open(W.hub,F.timeline) end)
     p.refresh=U.button(p,524,16,110,44,T("Refresh"),function() draw() end)
     p.frames=U.button(p,644,16,196,44,T("Unit Frame Designer"),function() W.open(W.hub,F.frameDesigner) end)
     p.back=U.button(p,850,16,146,44,T("Back"),function() W.back("Home") end)
-    p.version=U.label(p,24,72,970,38,"",16,{.79,.89,1})
+    p.version=U.label(p,24,72,970,38,"","copy",{.79,.89,1})
     U.rect(p,24,122,466,451,{.012,.024,.046})
     U.rect(p,504,122,492,451,{.012,.024,.046})
-    U.label(p,42,132,410,38,T("Interaction review"),19)
-    p.owner=U.label(p,42,176,434,60,"",15)
+    U.label(p,42,132,410,38,T("Interaction review"),"section")
+    p.owner=U.label(p,42,176,434,60,"","lead")
     p.rows={}
     for i=1,12 do
         local y=242+(i-1)*26
         local row={}
         for k,box in ipairs({{43,48},{95,68},{166,178},{350,120}}) do
-            row[k]=U.label(p,box[1],y,box[2],25,"",14,k==3 and {.65,.87,1} or nil)
+            row[k]=U.label(p,box[1],y,box[2],25,"","label",k==3 and {.65,.87,1} or nil)
         end
         p.rows[i]=row
     end
-    U.label(p,524,132,442,38,T("Trial counters"),19)
-    p.stats=U.label(p,524,169,452,125,"",15)
+    U.label(p,524,132,442,38,T("Trial counters"),"section")
+    p.stats=U.label(p,524,169,452,125,"","lead")
     for i,op in ipairs({"start","stop","clear"}) do
         local key=op
         p[key]=U.button(p,524+(i-1)*155,300,143,42,T(({"Start","Stop","Clear"})[i]),function()
@@ -36,8 +36,8 @@ local function build()
             draw()
         end)
     end
-    U.label(p,524,359,414,40,T("Encounter recap"),19)
-    p.notes=U.label(p,524,402,449,110,"",15)
+    U.label(p,524,359,414,40,T("Encounter recap"),"section")
+    p.notes=U.label(p,524,402,449,110,"","lead")
     p.toggle=U.button(p,524,516,274,40,"",function()
         local draft=W.hub.draft
         S.edit(draft,"encounterNotes",not draft.values.encounterNotes)
@@ -47,7 +47,7 @@ local function build()
         F.recap.command("clear")
         draw()
     end)
-    p.info=U.label(p,26,577,966,68,"",15,{.77,.87,.99})
+    p.info=U.label(p,26,577,966,68,"","lead",{.77,.87,.99})
 end
 draw=function()
     local boundary=F.client.boundary

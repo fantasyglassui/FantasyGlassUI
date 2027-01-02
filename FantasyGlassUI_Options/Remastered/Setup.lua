@@ -95,7 +95,7 @@ end
 local function build()
     p=U.panel(1080,660)
     A.panel=p
-    F.art.heading(p,331,T("Guided setup"),24)
+    F.art.heading(p,331,T("Guided setup"),"poster")
     p.tabs,p.options={},{}
     for i,name in ipairs(tabs) do
         local page=i
@@ -105,7 +105,7 @@ local function build()
             draw()
         end)
     end
-    p.title=U.label(p,26,79,544,48,"",21)
+    p.title=U.label(p,26,79,544,48,"","banner")
     for i=1,14 do
         local id=i
         p.options[i]=U.button(p,24+(i-1)%2*277,140+math.floor((i-1)/2)*56,268,49,"",function()
@@ -113,7 +113,7 @@ local function build()
             selectOption(id)
         end)
     end
-    p.tip=U.label(p,26,530,542,63,"",15,{.77,.87,.98})
+    p.tip=U.label(p,26,530,542,63,"","lead",{.77,.87,.98})
     U.rect(p,592,88,464,436,{.011,.025,.05},"BORDER")
     p.shadow=U.rect(p,592,88,464,324,{0,0,0},"ARTWORK")
     p.border=F.finishUI.edge(p,592,88,464,436)
@@ -133,13 +133,13 @@ local function build()
     end)
     p.legacy.captionFloor=16
     p.legacy.helpText=T("Review your 16.2 profile for this character. Nothing changes until you apply it.")
-    p.family=U.label(p,617,248,414,42,"",21)
+    p.family=U.label(p,617,248,414,42,"","banner")
     p.card=F.units.card(p)
     p.card.previewMira=true
     W.move(p.card,p,623,292)
-    p.details=U.label(p,616,409,418,76,"",16)
-    p.fit=U.label(p,616,480,418,42,"",15,{1,.84,.53})
-    p.status=U.label(p,595,530,458,64,"",14,{.84,.9,1})
+    p.details=U.label(p,616,409,418,76,"","copy")
+    p.fit=U.label(p,616,480,418,42,"","lead",{1,.84,.53})
+    p.status=U.label(p,595,530,458,64,"","label",{.84,.9,1})
     p.cancel=U.button(p,24,599,136,44,T("Cancel"),function() A.session=nil W.back("Home") end)
     p.pause=U.button(p,170,599,151,44,T("Pause"),function()
         A.session={work=A.work,page=A.page,base=A.base}

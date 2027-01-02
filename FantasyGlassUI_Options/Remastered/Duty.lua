@@ -122,21 +122,21 @@ refresh=function()
 end
 local function build()
     p=U.panel(1136,688) B.panel=p
-    F.art.heading(p,324,T("Role overview"),25)
+    F.art.heading(p,324,T("Role overview"),"masthead")
     p.source=U.button(p,350,16,131,44,"",function() B.sample=not B.sample refresh() end)
     p.refresh=U.button(p,492,16,137,44,T("Refresh"),refresh)
     p.labels=U.button(p,640,16,232,44,"",function() S.next(B.work,"roles") draw() end)
     p.art=U.button(p,883,16,229,44,"",function() S.next(B.work,"roleArt") draw() end)
     p.roles,p.cards={},{}
-    U.label(p,25,84,396,53,T("Role distribution"),19,muted)
-    p.title=U.label(p,454,84,492,53,"",18)
+    U.label(p,25,84,396,53,T("Role distribution"),"section",muted)
+    p.title=U.label(p,454,84,492,53,"","subhead")
     p.next=U.button(p,949,87,163,43,"",function() B.page=B.page%math.ceil(B.summary[B.index].count/6)+1 draw() end)
     for i,name in ipairs(roles) do
         local b=U.button(p,24,146+(i-1)*98,400,90,"",function(self) B.index,B.page=self.i,1 draw() end)
         b.i=i b.icon=b:CreateTexture(nil,"ARTWORK") W.move(b.icon,b,12,8) b.icon:SetSize(36,36)
-        U.label(b,60,5,204,41,T(name),18)
-        b.count=U.label(b,255,6,130,39,"",18,amber,"RIGHT")
-        b.detail=U.label(b,15,42,369,35,"",14,muted)
+        U.label(b,60,5,204,41,T(name),"subhead")
+        b.count=U.label(b,255,6,130,39,"","subhead",amber,"RIGHT")
+        b.detail=U.label(b,15,42,369,35,"","label",muted)
         b.bar=U.rect(b,15,79,1,3,amber,"ARTWORK") p.roles[i]=b
     end
     for i=1,6 do
@@ -144,7 +144,7 @@ local function build()
         W.move(card,p,454+340*((i-1)%2),146+132*math.floor((i-1)/2))
         p.cards[i]=card
     end
-    p.note=U.label(p,24,541,1086,56,"",16,muted)
+    p.note=U.label(p,24,541,1086,56,"","copy",muted)
     p.cancel=U.button(p,24,615,154,48,T("Cancel"),function() W.back("Layout") end)
     p.triage=U.button(p,190,615,216,48,T("Raid health"),function() W.open(W.hub,F.triage,B.sample and "" or "live") end)
     p.review=U.previewButton(p,888,615,224,48,T("Review"),function()

@@ -136,7 +136,7 @@ end
 local function build()
     p=U.panel(946,598)
     M.panel=p
-    F.art.heading(p,334,T("Migration").."    /    16.2.1",23)
+    F.art.heading(p,334,T("Migration").."    /    16.2.1","hero")
     p.transfer=U.button(p,361,16,178,44,T("Field review"),function()
         local code=p.input:GetText()
         W.open(W.hub,F.transfer,code~="" and code or nil)
@@ -153,7 +153,7 @@ local function build()
     p.input:SetMaxLetters(98305)
     p.input:SetScript("OnEscapePressed",function(self) self:ClearFocus() end)
     p.input:SetScript("OnEnterPressed",function(self) inspect(self:GetText()) end)
-    p.status=U.label(p,26,198,892,54,"",16,{.8,.91,1})
+    p.status=U.label(p,26,198,892,54,"","copy",{.8,.91,1})
     p.groups={}
     for i,label in ipairs({"Comfort","Visual design","Placement","Group","Adaptations"}) do
         local index=i
@@ -164,12 +164,12 @@ local function build()
                 update()
             end
         end)
-        U.label(b,12,0,202,44,T(label),16)
-        b.value=U.label(b,222,0,124,44,"",15,nil,"RIGHT")
+        U.label(b,12,0,202,44,T(label),"copy")
+        b.value=U.label(b,222,0,124,44,"","lead",nil,"RIGHT")
         p.groups[i]=b
     end
     U.rect(p,404,258,518,238,{.012,.023,.046},"BORDER")
-    p.notes=U.label(p,420,264,486,226,"",15)
+    p.notes=U.label(p,420,264,486,226,"","lead")
     p.notes:SetJustifyV("TOP")
     p.fields={}
     for i=1,4 do
@@ -187,7 +187,7 @@ local function build()
         end)
     end
     p.prev=U.button(p,414,451,138,39,T("Previous"),function() M.page=M.page-1 update() end)
-    p.page=U.label(p,558,451,209,39,"",15,nil,"CENTER")
+    p.page=U.label(p,558,451,209,39,"","lead",nil,"CENTER")
     p.next=U.button(p,774,451,138,39,T("Next"),function() M.page=M.page+1 update() end)
     p.details=U.button(p,24,518,192,52,T("Choose fields"),function() M.details=not M.details update() end)
     p.pair=U.button(p,228,518,389,52,T("Pair review"),function()

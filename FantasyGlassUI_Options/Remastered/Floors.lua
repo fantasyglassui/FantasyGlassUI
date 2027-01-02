@@ -150,12 +150,12 @@ refresh=function(want)
 end
 local function build()
     p=U.panel(1136,690) B.panel=p
-    F.art.heading(p,330,T("Map floors"),25)
+    F.art.heading(p,330,T("Map floors"),"masthead")
     p.source=U.button(p,348,16,218,44,"",function() B.planner=not B.planner refresh() end)
     p.refresh=U.button(p,577,16,158,44,T("Refresh"),function() refresh() end)
     p.atlas=U.button(p,746,16,179,44,T("Atlas"),function() W.open(W.hub,F.atlas) end)
     p.back=U.button(p,936,16,176,44,T("Back"),function() W.back("Field") end)
-    p.current=U.label(p,26,80,516,48,"",17,muted)
+    p.current=U.label(p,26,80,516,48,"","entry",muted)
     p.map=U.button(p,24,135,516,48,"",function() select(B.index%#B.maps+1) end)
     p.grid=U.box(p,24,196,516,338)
     U.rect(p.grid,0,0,516,338,{.012,.026,.043})
@@ -167,18 +167,18 @@ local function build()
     for i=1,40 do p.marks[i]=U.rect(p.grid,0,0,8,8,amber,"ARTWORK") end
     p.cross=U.box(p.grid,0,0,14,14)
     U.rect(p.cross,0,6,14,2,{1,1,1}) U.rect(p.cross,6,0,2,14,{1,1,1})
-    p.direction=U.label(p,26,545,512,52,"",19,amber,"CENTER")
+    p.direction=U.label(p,26,545,512,52,"","section",amber,"CENTER")
     for i=1,6 do
         local b=U.button(p,572,88+(i-1)*75,540,68,"",function(self) B.selected=self.row draw() end)
-        b.title=U.label(b,14,1,508,36,"",18) b.detail=U.label(b,14,37,508,28,"",15,muted)
+        b.title=U.label(b,14,1,508,36,"","subhead") b.detail=U.label(b,14,37,508,28,"","lead",muted)
         p.rows[i]=b
     end
-    p.count=U.label(p,572,545,204,48,"",16,muted)
+    p.count=U.label(p,572,545,204,48,"","copy",muted)
     p.next=U.button(p,783,545,126,48,T("Next"),function()
         local list=B.maps[B.index].rows B.page=B.page%math.ceil(#list/6)+1 B.selected=list[1+6*(B.page-1)] draw()
     end)
     p.pin=U.button(p,920,545,192,48,T("Use as pin"),pin)
-    p.note=U.label(p,24,604,1088,67,"",16,muted)
+    p.note=U.label(p,24,604,1088,67,"","copy",muted)
 end
 owner=R.register("MapFloors",{wanted=function() return W.active==B end,start=function(o)
     for _,ev in ipairs({"@journal","@route","PLAYER_ENTERING_WORLD","ZONE_CHANGED","ZONE_CHANGED_NEW_AREA","ZONE_CHANGED_INDOORS"}) do R.on(o,ev,stale) end

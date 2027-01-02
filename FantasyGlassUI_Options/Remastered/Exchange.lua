@@ -76,7 +76,7 @@ function B.copyWhole()
 end
 local function build()
     p=U.panel(1136,688) B.panel=p
-    F.art.heading(p,458,T("Design exchange"),25)
+    F.art.heading(p,458,T("Design exchange"),"masthead")
     p.copy=U.button(p,300,16,262,44,T("Copy saved design"),function()
         p.input:SetText(S.export())
         clear(T("Select and copy the code."))
@@ -100,19 +100,19 @@ local function build()
         local b=U.button(p,24+(i-1)*368,157,352,48,"",filter)
         b.index=i p.filters[i]=b
     end
-    U.label(p,42,220,414,40,T("Setting"),16,muted)
-    U.label(p,466,220,308,40,T("Current draft"),16,muted,"CENTER")
-    U.label(p,788,220,308,40,T("Shared design"),16,amber,"CENTER")
+    U.label(p,42,220,414,40,T("Setting"),"copy",muted)
+    U.label(p,466,220,308,40,T("Current draft"),"copy",muted,"CENTER")
+    U.label(p,788,220,308,40,T("Shared design"),"copy",amber,"CENTER")
     p.rows={}
     for i=1,6 do
         local y=265+(i-1)*48
         if i%2==1 then U.rect(p,24,y,1088,47,{.012,.025,.044},"BORDER") end
-        p.rows[i]={field=U.label(p,42,y,414,47,"",17),prior=U.label(p,466,y,308,47,"",16,muted,"CENTER"),
-            after=U.label(p,788,y,308,47,"",16,nil,"CENTER")}
+        p.rows[i]={field=U.label(p,42,y,414,47,"","entry"),prior=U.label(p,466,y,308,47,"","copy",muted,"CENTER"),
+            after=U.label(p,788,y,308,47,"","copy",nil,"CENTER")}
     end
-    p.note=U.label(p,26,563,1084,41,"",16,muted)
+    p.note=U.label(p,26,563,1084,41,"","copy",muted)
     p.prev=U.button(p,24,612,204,52,T("Previous"),function() B.page=B.page-1 draw() end)
-    p.page=U.label(p,240,612,100,52,"",16,nil,"CENTER")
+    p.page=U.label(p,240,612,100,52,"","copy",nil,"CENTER")
     p.next=U.button(p,352,612,204,52,T("Next"),function() B.page=B.page+1 draw() end)
     p.review=U.button(p,720,612,392,52,T("Review"),stage)
 end

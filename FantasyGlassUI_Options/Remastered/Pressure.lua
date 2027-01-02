@@ -39,33 +39,33 @@ draw=function()
 end
 local function build()
     p=U.panel(1136,688) B.panel=p
-    F.art.heading(p,388,T("Queue pressure"),25)
+    F.art.heading(p,388,T("Queue pressure"),"masthead")
     p.mode=U.button(p,409,16,186,44,"",function() B.earlier=not B.earlier B.page=1 draw() end)
     p.profiler=U.button(p,606,16,166,44,T("Profiler"),function() W.open(W.hub,F.profileView) end)
     p.bench=U.button(p,783,16,182,44,T("Benchmarks"),function() W.open(W.hub,F.benchmarks) end)
     p.back=U.button(p,976,16,136,44,T("Back"),function() W.back("Home") end)
-    p.summary=U.label(p,25,79,1085,50,"",18)
+    p.summary=U.label(p,25,79,1085,50,"","subhead")
     p.stats,p.bins,p.rows={},{},{}
     for i,key in ipairs({"Peak depth","Deferrals","Over budget","Long jobs","Untimed jobs"}) do
         local x=24+(i-1)*220
         U.rect(p,x,137,207,94,{.012,.027,.048})
-        U.label(p,x+8,141,191,37,T(key),16,muted,"CENTER")
-        p.stats[i]=U.label(p,x+9,178,189,46,"",23,amber,"CENTER")
+        U.label(p,x+8,141,191,37,T(key),"copy",muted,"CENTER")
+        p.stats[i]=U.label(p,x+9,178,189,46,"","hero",amber,"CENTER")
     end
-    U.label(p,24,244,414,43,T("Wait in frames"),18,muted)
-    U.label(p,504,244,244,43,T("Owner"),18,muted)
-    U.label(p,749,244,358,43,T("Jobs / delayed / max wait"),16,muted,"RIGHT")
+    U.label(p,24,244,414,43,T("Wait in frames"),"subhead",muted)
+    U.label(p,504,244,244,43,T("Owner"),"subhead",muted)
+    U.label(p,749,244,358,43,T("Jobs / delayed / max wait"),"copy",muted,"RIGHT")
     for i,label in ipairs(labels) do
         local y=294+(i-1)*43
-        U.label(p,25,y,73,38,label,17)
+        U.label(p,25,y,73,38,label,"entry")
         U.rect(p,105,y+14,255,9,{.10,.15,.22})
-        p.bins[i]={bar=U.rect(p,105,y+14,1,9,amber,"ARTWORK"),count=U.label(p,365,y,96,38,"",16,nil,"RIGHT")}
+        p.bins[i]={bar=U.rect(p,105,y+14,1,9,amber,"ARTWORK"),count=U.label(p,365,y,96,38,"","copy",nil,"RIGHT")}
         if i%2==1 then U.rect(p,493,y,619,41,{.014,.032,.055}) end
-        p.rows[i]={owner=U.label(p,505,y,267,40,"",17),values=U.label(p,778,y,318,40,"",17,amber,"RIGHT")}
+        p.rows[i]={owner=U.label(p,505,y,267,40,"","entry"),values=U.label(p,778,y,318,40,"","entry",amber,"RIGHT")}
     end
     p.runtime=U.button(p,24,558,232,44,T("Runtime report"),function() W.open(W.hub,F.runtimeView) end)
     p.next=U.button(p,884,558,228,44,"",function() B.page=B.page%math.ceil(#B.data.owners/6)+1 draw() end)
-    p.note=U.label(p,24,611,1088,58,"",16,muted)
+    p.note=U.label(p,24,611,1088,58,"","copy",muted)
 end
 function B.open(hub)
     if not p then build() end

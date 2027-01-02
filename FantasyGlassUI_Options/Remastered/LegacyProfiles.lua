@@ -54,36 +54,36 @@ load=function()
 end
 local function build()
     p=U.panel(1096,680) B.panel=p
-    F.art.heading(p,469,T("Legacy profiles"),25)
+    F.art.heading(p,469,T("Legacy profiles"),"masthead")
     p.migration=U.button(p,521,16,206,44,T("Migration"),function() W.open(W.hub,F.migration) end)
     p.refresh=U.button(p,739,16,162,44,T("Refresh"),load)
     p.back=U.button(p,913,16,159,44,T("Back"),function() W.back("Home") end)
-    p.heading=U.label(p,24,89,461,44,"",19)
-    p.selected=U.label(p,531,89,538,44,"",21)
-    p.design=U.label(p,531,136,538,40,"",17,amber)
+    p.heading=U.label(p,24,89,461,44,"","section")
+    p.selected=U.label(p,531,89,538,44,"","banner")
+    p.design=U.label(p,531,136,538,40,"","entry",amber)
     p.rows,p.groups={},{}
     for i=1,7 do
         local b=U.button(p,24,147+(i-1)*52,471,46,"",function(self) B.selected=self.item draw() end)
-        b.title=U.label(b,14,0,326,46,"",17)
-        b.tag=U.label(b,343,0,113,46,"",15,amber,"RIGHT")
+        b.title=U.label(b,14,0,326,46,"","entry")
+        b.tag=U.label(b,343,0,113,46,"","lead",amber,"RIGHT")
         p.rows[i]=b
     end
     for i,title in ipairs(groups) do
         local b=U.box(p,nil,nil,541,45)
         W.move(b,p,531,196+(i-1)*52)
         U.rect(b,0,0,541,45,{.035,.067,.097})
-        U.label(b,15,0,361,45,T(title),16,muted)
-        b.value=U.label(b,384,0,137,45,"",18,nil,"RIGHT")
+        U.label(b,15,0,361,45,T(title),"copy",muted)
+        b.value=U.label(b,384,0,137,45,"","subhead",nil,"RIGHT")
         p.groups[i]=b
     end
     p.prev=U.button(p,24,526,148,46,T("Previous"),function() page(B.page-1) end)
-    p.page=U.label(p,183,526,123,46,"",16,muted,"CENTER")
+    p.page=U.label(p,183,526,123,46,"","copy",muted,"CENTER")
     p.next=U.button(p,338,526,157,46,T("Next"),function() page(B.page+1) end)
     p.review=U.button(p,795,526,277,46,T("Field review"),function()
         if not F.legacy.read(nil,true,B.selected) then return preview() end
         W.open(W.hub,F.transfer,B.selected)
     end)
-    p.note=U.label(p,24,593,1048,64,"",16,muted)
+    p.note=U.label(p,24,593,1048,64,"","copy",muted)
 end
 function B.open(hub)
     if not p then build() end

@@ -51,37 +51,37 @@ end
 local function build()
     p=U.panel(1040,616)
     B.panel=p
-    F.art.heading(p,411,T("Components"),26)
-    p.status=U.label(p,447,16,411,44,"",16,muted,"RIGHT")
+    F.art.heading(p,411,T("Components"),"marquee")
+    p.status=U.label(p,447,16,411,44,"","copy",muted,"RIGHT")
     p.back=U.button(p,878,16,138,44,T("Back"),function() W.back("Studio") end)
     p.fields,p.recipes,p.samples={},{},{}
-    U.label(p,24,81,370,44,T("Interface Studio"),21)
+    U.label(p,24,81,370,44,T("Interface Studio"),"banner")
     for i,key in ipairs(keys) do
         local b=U.button(p,24,136+(i-1)*69,426,60,"",function(self) S.next(B.work,self.key) draw() end)
         b.key=key
-        U.label(b,17,0,242,60,T(S.fields[key].label),16)
-        b.value=U.label(b,265,0,144,60,"",16,muted,"RIGHT")
+        U.label(b,17,0,242,60,T(S.fields[key].label),"copy")
+        b.value=U.label(b,265,0,144,60,"","copy",muted,"RIGHT")
         p.fields[i]=b
     end
-    U.label(p,480,81,450,44,T("Presets"),21)
+    U.label(p,480,81,450,44,T("Presets"),"banner")
     for i,r in ipairs(recipes) do
         local n=i
         p.recipes[i]=U.button(p,480+(i-1)*181,136,173,60,T(r[1]),function() choose(n) end)
     end
     U.rect(p,480,218,535,254,{.012,.021,.038})
-    p.name=U.label(p,501,225,484,46,"",20)
+    p.name=U.label(p,501,225,484,46,"","headline")
     for i,name in ipairs({"Glass","Fantasy","Celestial"}) do
         local n=i
         p.samples[i]=U.button(p,501+(i-1)*166,285,159,48,T(name),function() B.sample=n draw() end)
     end
     p.tag=U.rect(p,501,353,490,11,{0,0,0},"BORDER")
     p.track=U.rect(p,501,353,343,11,{1,1,1},"ARTWORK")
-    U.label(p,501,371,489,39,T("Sample data").."    /    70%",16)
-    p.note=U.label(p,501,402,485,58,"",15,muted)
+    U.label(p,501,371,489,39,T("Sample data").."    /    70%","copy")
+    p.note=U.label(p,501,402,485,58,"","lead",muted)
     p.reset=U.button(p,24,501,201,48,T("Reset preview"),restore)
     p.review=U.previewButton(p,235,501,215,48,T("Review"),review)
-    U.label(p,482,490,531,71,"Preview only. Review sends these five settings to your open draft. Back discards this preview.",15,muted)
-    U.label(p,24,560,990,41,"Save applied controls with /fgui components save NAME. Load them from Search or /fgui components load NAME.",15,muted)
+    U.label(p,482,490,531,71,"Preview only. Review sends these five settings to your open draft. Back discards this preview.","lead",muted)
+    U.label(p,24,560,990,41,"Save applied controls with /fgui components save NAME. Load them from Search or /fgui components load NAME.","lead",muted)
 end
 function B.open(hub)
     if not p then build() end

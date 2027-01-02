@@ -40,30 +40,30 @@ local function refresh()
 end
 local function build()
     p=U.panel(1130,696) B.panel=p
-    F.art.heading(p,395,T("Session review"),25)
+    F.art.heading(p,395,T("Session review"),"masthead")
     p.history=U.button(p,400,16,204,44,T("Upgrade review"),function() W.open(W.hub,F.handoff) end)
     p.refresh=U.button(p,616,16,142,44,T("Refresh"),refresh)
     p.checks=U.button(p,770,16,196,44,T("Client checks"),function() W.open(W.hub,F.clientChecks) end)
     p.back=U.button(p,978,16,127,44,T("Back"),function() W.back("Home") end)
-    p.status=U.label(p,24,79,1080,51,"",19,muted)
+    p.status=U.label(p,24,79,1080,51,"","section",muted)
     p.pages={}
     for i=1,18 do
         local b=U.button(p,24,125+(i-1)*26,570,24,"",jump) b.index=i
-        b.name=U.label(b,14,0,299,24,"",17)
-        b.count=U.label(b,319,0,83,24,"",16,nil,"CENTER")
-        b.state=U.label(b,407,0,146,24,"",16,amber,"RIGHT")
+        b.name=U.label(b,14,0,299,24,"","entry")
+        b.count=U.label(b,319,0,83,24,"","copy",nil,"CENTER")
+        b.state=U.label(b,407,0,146,24,"","copy",amber,"RIGHT")
         b.fill=U.rect(b,13,24,1,2,{.32,.79,.71},"ARTWORK")
         p.pages[i]=b
     end
-    p.client=U.label(p,620,142,483,53,"",18)
-    p.source=U.label(p,620,197,483,51,"",16,muted)
-    p.data=U.label(p,620,248,483,64,"",16)
-    p.health=U.label(p,620,312,483,44,"",16,amber)
-    p.packs=U.label(p,620,361,483,123,"",17,muted)
+    p.client=U.label(p,620,142,483,53,"","subhead")
+    p.source=U.label(p,620,197,483,51,"","copy",muted)
+    p.data=U.label(p,620,248,483,64,"","copy")
+    p.health=U.label(p,620,312,483,44,"","copy",amber)
+    p.packs=U.label(p,620,361,483,123,"","entry",muted)
     p.install=U.button(p,620,489,485,42,T("Installation review"),function() W.open(W.hub,F.installView) end)
     p.compat=U.button(p,620,540,235,48,T("Client compatibility"),function() W.open(W.hub,F.compatibility) end)
     p.healthView=U.button(p,865,540,240,48,T("Module health"),function() W.open(W.hub,F.stability) end)
-    p.note=U.label(p,24,604,810,74,"",16,muted)
+    p.note=U.label(p,24,604,810,74,"","copy",muted)
     p.retest=U.button(p,852,615,253,49,T("Trial comparison"),function() W.open(W.hub,F.retest) end)
 end
 function B.open(hub)

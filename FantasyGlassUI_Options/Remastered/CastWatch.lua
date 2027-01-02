@@ -79,12 +79,12 @@ observe=function()
 end
 local function build()
     p=U.panel(1120,674) B.panel=p
-    F.art.heading(p,422,T("Cast watch"),25)
+    F.art.heading(p,422,T("Cast watch"),"masthead")
     p.refresh=U.button(p,456,16,156,44,T("Snapshot"),observe)
     p.studio=U.button(p,623,16,173,44,T("Cast studio"),function() stage() W.open(W.hub,F.castStudio) end)
     p.review=U.previewButton(p,807,16,145,44,T("Review"),function() stage() W.back("Review") end)
     p.cancel=U.button(p,963,16,133,44,T("Cancel"),function() W.back("Layout") end)
-    p.count=U.label(p,24,87,382,40,"",20)
+    p.count=U.label(p,24,87,382,40,"","headline")
     U.rect(p,24,136,231,46,{.016,.031,.055})
     p.input=U.box(p,38,136,207,46,"EditBox")
     p.input:SetFontObject(GameFontHighlight) p.input:SetAutoFocus(false) p.input:SetMaxLetters(12)
@@ -98,19 +98,19 @@ local function build()
     end
     for i,k in ipairs({"watchMode","plateFilter","castPriority"}) do
         local x=457+(i-1)*217
-        U.label(p,x,90,201,36,T(i==1 and "Watch mode" or S.fields[k].label),16,muted)
+        U.label(p,x,90,201,36,T(i==1 and "Watch mode" or S.fields[k].label),"copy",muted)
         local b=U.button(p,x,136,205,46,"",function(self) S.next(B.work,self.key) draw() end)
         b.key=k p[k]=b
     end
-    U.label(p,458,198,636,47,"Choose a cast with a readable ID or enter its number on the left.",16,muted)
+    U.label(p,458,198,636,47,"Choose a cast with a readable ID or enter its number on the left.","copy",muted)
     for i=1,4 do
         local b=U.button(p,458,251+(i-1)*81,638,71,"",adopt)
-        b.title=U.label(b,16,3,420,34,"",18)
-        b.detail=U.label(b,16,37,420,30,"",15,muted)
-        b.value=U.label(b,440,0,179,71,"",18,amber,"RIGHT")
+        b.title=U.label(b,16,3,420,34,"","subhead")
+        b.detail=U.label(b,16,37,420,30,"","lead",muted)
+        b.value=U.label(b,440,0,179,71,"","subhead",amber,"RIGHT")
         p.casts[i]=b
     end
-    p.note=U.label(p,24,599,1072,56,"",16,muted)
+    p.note=U.label(p,24,599,1072,56,"","copy",muted)
 end
 owner=R.register("CastWatch",{wanted=function() return W.active==B end,start=function(o)
     for _,ev in ipairs({"PLAYER_TARGET_CHANGED","PLAYER_FOCUS_CHANGED","PLAYER_ENTERING_WORLD","INSTANCE_ENCOUNTER_ENGAGE_UNIT"}) do R.on(o,ev,clear) end

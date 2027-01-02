@@ -47,7 +47,7 @@ end
 local function build()
     p=U.panel(1088,658)
     B.panel=p
-    F.art.heading(p,465,T("Personal constellation"),25)
+    F.art.heading(p,465,T("Personal constellation"),"masthead")
     p.themes={}
     for i,design in ipairs(designs) do
         local name=design
@@ -69,16 +69,16 @@ local function build()
         b.caption:SetSize(70,22)
         p.sites[i]=b
     end
-    p.name=U.label(p,733,91,330,44,"",20)
-    p.order=U.label(p,733,147,330,68,"",18,{.83,.89,1})
-    U.label(p,733,230,330,34,T("Starting patterns"),16)
+    p.name=U.label(p,733,91,330,44,"","headline")
+    p.order=U.label(p,733,147,330,68,"","subhead",{.83,.89,1})
+    U.label(p,733,230,330,34,T("Starting patterns"),"copy")
     p.sample={}
     for i,item in ipairs(samples) do
         local pattern=item[2]
         p.sample[i]=U.button(p,733,275+(i-1)*57,328,48,T(item[1]),function() update(pattern) end)
     end
     p.apply=U.button(p,733,470,328,52,"",function() B.useTheme=not B.useTheme draw() end)
-    p.note=U.label(p,29,532,1030,54,"",15,{.83,.9,1})
+    p.note=U.label(p,29,532,1030,54,"","lead",{.83,.9,1})
     p.cancel=U.button(p,26,589,143,46,T("Cancel"),function() W.back("Studio") end)
     p.clear=U.button(p,181,589,143,46,T("Clear"),function() update("") end)
     p.undo=U.button(p,336,589,161,46,T("Undo edit"),function()

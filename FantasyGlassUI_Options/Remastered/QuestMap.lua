@@ -131,12 +131,12 @@ refresh=function(map,id)
 end
 local function build()
     p=U.panel(1136,696) B.panel=p
-    F.art.heading(p,327,T("Quest maps"),25)
+    F.art.heading(p,327,T("Quest maps"),"masthead")
     p.level=U.button(p,351,16,181,44,"",function() level(B.index%#B.maps+1) end)
     p.here=U.button(p,543,16,194,44,T("Current map"),function() level(B.localIndex) end)
     p.refresh=U.button(p,748,16,191,44,T("Refresh"),function() refresh() end)
     p.back=U.button(p,950,16,162,44,T("Back"),function() W.back("Field") end)
-    p.title=U.label(p,27,86,525,46,"",19)
+    p.title=U.label(p,27,86,525,46,"","section")
     p.grid=U.box(p,25,143,525,338)
     U.rect(p.grid,0,0,525,338,{.014,.038,.065})
     for i=0,5 do
@@ -148,26 +148,26 @@ local function build()
         local w=i==40 and 26 or 22
         local b=U.box(p.grid,nil,nil,w,w)
         U.rect(b,0,0,w,w,i==40 and amber or {.13,.32,.43},"ARTWORK")
-        b.label=U.label(b,0,0,w,w,"",14,i==40 and {.04,.06,.08} or nil,"CENTER")
+        b.label=U.label(b,0,0,w,w,"","label",i==40 and {.04,.06,.08} or nil,"CENTER")
         p.marks[i]=b
     end
     p.cross=U.box(p.grid,nil,nil,12,12)
     U.rect(p.cross,5,0,2,12,{1,1,1},"OVERLAY") U.rect(p.cross,0,5,12,2,{1,1,1},"OVERLAY")
-    p.name=U.label(p,25,490,525,56,"",17,amber)
-    p.objective=U.label(p,25,548,525,61,"",16)
+    p.name=U.label(p,25,490,525,56,"","entry",amber)
+    p.objective=U.label(p,25,548,525,61,"","copy")
     for i=1,6 do
         local b=U.button(p,581,90+(i-1)*70,531,63,"",function(self) B.selected=self.row draw() end)
-        b.name=U.label(b,16,2,496,33,"",17) b.state=U.label(b,16,34,496,25,"",15,muted)
+        b.name=U.label(b,16,2,496,33,"","entry") b.state=U.label(b,16,34,496,25,"","lead",muted)
         p.rows[i]=b
     end
-    p.page=U.label(p,583,515,268,40,"",16,muted)
+    p.page=U.label(p,583,515,268,40,"","copy",muted)
     p.next=U.button(p,873,513,239,43,T("Next"),function()
         B.page=B.page%math.ceil(#B.maps[B.index].rows/6)+1
         B.selected=B.maps[B.index].rows[6*(B.page-1)+1] draw()
     end)
     p.pin=U.button(p,581,567,257,46,T("Use as pin"),pin)
     p.quest=U.button(p,850,567,262,46,T("Objective"),inspect)
-    p.note=U.label(p,25,615,795,73,"",15,muted)
+    p.note=U.label(p,25,615,795,73,"","lead",muted)
     p.log=U.button(p,850,629,262,46,T("Objectives"),function() W.open(W.hub,F.objectiveView) end)
 end
 owner=R.register("QuestMap",{wanted=function() return W.active==B end,start=function(o)

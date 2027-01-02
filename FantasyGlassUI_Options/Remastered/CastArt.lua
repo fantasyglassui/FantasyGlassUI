@@ -31,29 +31,29 @@ draw=function()
 end
 local function build()
     p=U.panel(1140,705) B.panel=p
-    F.art.heading(p,399,T("Cast artwork"),25)
+    F.art.heading(p,399,T("Cast artwork"),"masthead")
     p.direction=U.button(p,423,16,176,44,"",function() B.channel=not B.channel draw() end)
     p.step=U.button(p,610,16,275,44,"",function() B.time=B.time>=3.5 and .5 or B.time+.5 draw() end)
     p.cancel=U.button(p,896,16,220,44,T("Cancel"),function() W.back("Layout") end)
     p.controls,p.tracks,p.labels={},{},{}
     for i,k in ipairs(keys) do
         local b=U.button(p,24,110+72*(i-1),346,61,"",function(self) S.next(B.work,self.key) draw() end)
-        b.key=k U.label(b,13,0,187,61,T(S.fields[k].label),16)
-        b.value=U.label(b,200,0,133,61,"",16,amber,"RIGHT")
+        b.key=k U.label(b,13,0,187,61,T(S.fields[k].label),"copy")
+        b.value=U.label(b,200,0,133,61,"","copy",amber,"RIGHT")
         p.controls[i]=b
     end
     for i=1,9 do
         local y=91+(i-1)*56
-        p.labels[i]=U.label(p,389,y,121,49,"",15,muted,"RIGHT")
+        p.labels[i]=U.label(p,389,y,121,49,"","lead",muted,"RIGHT")
         local m=U.box(p,528,y,588,49)
         U.rect(m,0,0,588,49,{.016,.028,.054})
-        m.caption=U.label(m,15,0,309,34,"",17)
-        m.note=U.label(m,327,0,247,34,"",16,amber,"RIGHT")
+        m.caption=U.label(m,15,0,309,34,"","entry")
+        m.note=U.label(m,327,0,247,34,"","copy",amber,"RIGHT")
         m.progress=U.rect(m,0,43,1,6,muted,"ARTWORK")
         E.track(m) p.tracks[i]=m
     end
     p.studio=U.button(p,24,543,346,49,T("Cast studio"),function() stage() W.open(W.hub,F.castStudio) end)
-    p.note=U.label(p,24,605,787,80,"",16,muted)
+    p.note=U.label(p,24,605,787,80,"","copy",muted)
     p.review=U.previewButton(p,843,621,273,51,T("Review"),function() stage() W.back("Review") end)
 end
 function B.open(hub)

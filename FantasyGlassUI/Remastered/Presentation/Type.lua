@@ -6,18 +6,36 @@ if not F then return end
 --   F.type.face(kind, s) -> file, stem ("Game" for the game's font). kind: text, heading, name, number.
 --   F.type.set(fontString, step, s, opts) sets it (opts.kind for another face, opts.outline), returns the stem.
 -- Steps: {px at Text size 100, smallest px, how much of the Text size they follow, face, extra px}. The card steps
--- (body, name, value) follow it whole, as 17.0's cards always have; the window steps follow a quarter of it, as their
--- boxes are fixed (200 % gives 125 %): a long caption is then cut and its full text shown on focus (U.hint).
+-- (body, name, value) follow it whole, as 17.0's cards always have; the window steps follow half of it (200 % gives
+-- 150 %), as their boxes are fixed: a label that no longer fits shrinks back toward its size at 100 (F.type.refit),
+-- and a long button caption is cut with its full text shown on focus (U.hint).
+--   F.type.base(step) -> its px at Text size 100. F.type.refit(fontString) fits a studio label (U.label) to its box.
 local Type={}
 F.type=Type
 local function designs() return type(F.style)=="table" and F.style.designs or {} end
 Type.media="Interface\\AddOns\\FantasyGlassUI\\Media\\"
+-- (17.0 in Fantasy Glass UI: studio text grows with Text size) How much of the Text size the window steps follow.
+-- Their boxes are fixed, so a label that no longer fits shrinks back toward its size at 100 (U.label, never below it)
+-- and a button caption that still does not fit is cut, its full text in the hover hint (tests/fgui_dev/labels17.lua).
+local win=.5
+Type.window=win
 Type.steps={
     body={13,12,1,"text"}, name={13,12,1,"name",1}, value={13,12,1,"number"},
-    caption={12,11,.25,"text"}, small={13,12,.25,"text"}, label={14,12,.25,"text"}, lead={15,13,.25,"text"},
-    heading={15,13,.25,"heading"}, readout={15,13,.25,"number"}, title={20,17,.25,"heading"},
-    figure={20,16,.25,"number"}, display={29,24,.25,"heading"},
+    caption={12,11,win,"text"}, small={13,12,win,"text"}, label={14,12,win,"text"}, lead={15,13,win,"text"},
+    heading={15,13,win,"heading"}, readout={15,13,win,"number"}, title={20,17,win,"heading"},
+    figure={20,16,win,"number"}, display={29,24,win,"heading"},
+    -- The studio's words, one step per size it uses (the size at 100 is the same as the pixel size it had):
+    -- running text, list entries, subheads and section headings, then the headlines and page titles (which the
+    -- window's finish draws in the design's heading font).
+    copy={16,14,win,"text"}, entry={17,15,win,"text"}, subhead={18,16,win,"text"}, section={19,16,win,"text"},
+    headline={20,17,win,"text"}, banner={21,18,win,"text"}, feature={22,18,win,"text"}, hero={23,19,win,"text"},
+    poster={24,20,win,"text"}, masthead={25,21,win,"text"}, marquee={26,22,win,"text"}, crest={28,23,win,"text"},
+    page={30,25,win,"text"}, showcase={32,26,win,"text"},
 }
+-- The steps of the studio's words by their size at 100 (tools and the source scan of labels17.lua use it).
+Type.ladder={[12]="caption",[13]="small",[14]="label",[15]="lead",[16]="copy",[17]="entry",[18]="subhead",[19]="section",
+    [20]="headline",[21]="banner",[22]="feature",[23]="hero",[24]="poster",[25]="masthead",[26]="marquee",[28]="crest",
+    [29]="display",[30]="page",[32]="showcase"}
 -- One heading and one number font per design family, all in FantasyGlassUI/Media under the SIL Open Font License
 -- (the -OFL.txt beside each). Words stay in the game's font (every letter the client has), or Atkinson Hyperlegible.
 -- Every number font has tabular digits (all ten as wide), so "780" and "410" take the same room and nothing beside
@@ -86,6 +104,12 @@ function Type.face(kind,s)
     if script and scripts[script] then return Type.media..file..".ttf",file end
     return game(kind),"Game"
 end
+-- A step's size at Text size 100 (a number is its own size).
+function Type.base(step)
+    if type(step)=="number" then return step end
+    local d=Type.steps[step]
+    return d and d[1]+(d[5] or 0) or nil
+end
 function Type.kind(step)
     local d=type(step)=="string" and Type.steps[step]
     return d and d[4] or "text"
@@ -94,14 +118,44 @@ function Type.set(fs,step,s,opts)
     if not fs or not fs.SetFont then return end
     local kind=opts and opts.kind or Type.kind(step)
     local size=Type.size(step,s,opts)
+    if fs.uiMax and size>fs.uiMax then size=fs.uiMax end   -- (studio text grows with Text size) a label's own cap
     local flags=opts and opts.outline and "OUTLINE" or ""
     local file,name=Type.face(kind,s)
+    local ok,accepted
     if name~="Game" then
-        local ok,accepted=pcall(fs.SetFont,fs,file,size,flags)
-        if ok and not F.client.hidden(accepted) and accepted then return name end
-        file,name=game(kind),"Game"
+        ok,accepted=pcall(fs.SetFont,fs,file,size,flags)
+        if not (ok and not F.client.hidden(accepted) and accepted) then file,name=game(kind),"Game" end
     end
-    pcall(fs.SetFont,fs,file,size,flags)
+    if name=="Game" then pcall(fs.SetFont,fs,file,size,flags) end
+    if fs.uiFit then
+        -- (studio text grows with Text size) the size this text has at Text size 100 is the least it shrinks to
+        local base=context(s)
+        fs.uiFull,fs.uiFloor=size,type(step)=="number" and size or
+            Type.size(step,{family=base.family,typeface=base.typeface,font=100},opts)
+        Type.refit(fs)
+    end
     return name
+end
+-- (17.0 in Fantasy Glass UI: studio text grows with Text size) A studio label (U.label) whose text no longer fits its
+-- fixed box at a larger Text size shrinks one pixel at a time, in its own face, back toward its size at 100 and never
+-- below it. At Text size 100 (or for a pinned pixel size) there is nothing to do. A secret text is never measured
+-- (F.ui.clipped reads through F.client), so it keeps its full size.
+function Type.refit(fs)
+    local full,floor=fs.uiFull,fs.uiFloor
+    if not full or not floor or full<=floor then return end
+    local ok,file,size,flags=pcall(fs.GetFont,fs)
+    if not ok or type(file)~="string" or F.client.hidden(size) then return end
+    local clipped=F.ui and F.ui.clipped
+    if not clipped then return end
+    local function try(px) pcall(fs.SetFont,fs,file,px,flags) return not clipped(fs) end
+    -- The full size first (one measure when it fits), then the largest size that fits, halving the gap each time.
+    if (type(size)=="number" and math.abs(size-full)<=.01 and not clipped(fs)) or try(full) then return full end
+    local low,high=floor,full-1     -- low: known to be the least; high: the most that may still fit
+    while low<high do
+        local mid=math.floor((low+high+1)/2)
+        if try(mid) then low=mid else high=mid-1 end
+    end
+    pcall(fs.SetFont,fs,file,low,flags)
+    return low
 end
 -- (end one type system)

@@ -91,37 +91,37 @@ local function load(sample)
 end
 local function build()
     p=U.panel(1120,704) B.panel=p
-    F.art.heading(p,411,T("Subgroup health"),25)
+    F.art.heading(p,411,T("Subgroup health"),"masthead")
     p.sample=U.button(p,442,16,174,44,T("Sample"),function() load(true) end)
     p.live=U.button(p,628,16,238,44,T("Snapshot"),function() load(false) end)
     p.back=U.button(p,878,16,218,44,T("Cancel"),function() W.back("Layout") end)
     p.controls,p.rows,p.units={},{},{}
     for i,k in ipairs(keys) do
         local b=U.button(p,24+(i-1)*361,82,350,54,"",function(self) S.next(B.work,self.key) draw() end)
-        b.key=k U.label(b,14,0,201,54,T(S.fields[k].label),16)
-        b.value=U.label(b,215,0,121,54,"",16,amber,"RIGHT") p.controls[i]=b
+        b.key=k U.label(b,14,0,201,54,T(S.fields[k].label),"copy")
+        b.value=U.label(b,215,0,121,54,"","copy",amber,"RIGHT") p.controls[i]=b
     end
-    p.summary=U.label(p,28,146,497,43,"",17,muted,"RIGHT")
-    p.detail=U.label(p,564,146,531,43,"",16,muted)
+    p.summary=U.label(p,28,146,497,43,"","entry",muted,"RIGHT")
+    p.detail=U.label(p,564,146,531,43,"","copy",muted)
     for i=1,8 do
         local b=U.button(p,24,195+(i-1)*50,509,44,"",function(self) B.selected=self.index draw() end)
         b.index=i b.bars={}
-        U.label(b,15,0,59,44,"G"..i,18)
+        U.label(b,15,0,59,44,"G"..i,"subhead")
         for j=1,5 do b.bars[j]=U.rect(b,59+j*26,10,19,30,amber,"ARTWORK") end
-        b.reading=U.label(b,223,0,268,44,"",17,nil,"RIGHT") p.rows[i]=b
+        b.reading=U.label(b,223,0,268,44,"","entry",nil,"RIGHT") p.rows[i]=b
     end
     for i=1,5 do
         local b=U.box(p,564,195+(i-1)*70,532,62)
         U.rect(b,0,0,532,62,{.019,.043,.072})
-        b.name=U.label(b,16,0,241,62,"",18)
-        b.low=U.label(b,260,0,109,62,"",16,amber)
-        b.value=U.label(b,368,0,145,62,"",17,nil,"RIGHT") p.units[i]=b
+        b.name=U.label(b,16,0,241,62,"","subhead")
+        b.low=U.label(b,260,0,109,62,"","copy",amber)
+        b.value=U.label(b,368,0,145,62,"","entry",nil,"RIGHT") p.units[i]=b
     end
     p.alert=U.button(p,564,544,532,46,T("Group alerts"),function()
         for _,key in ipairs(keys) do S.edit(W.hub.draft,key,B.work.values[key]) end
         W.open(W.hub,F.alertView)
     end)
-    p.note=U.label(p,25,602,778,83,"",16,muted)
+    p.note=U.label(p,25,602,778,83,"","copy",muted)
     p.review=U.previewButton(p,826,617,270,52,T("Review"),function()
         for _,key in ipairs(keys) do S.edit(W.hub.draft,key,B.work.values[key]) end
         W.back("Review")

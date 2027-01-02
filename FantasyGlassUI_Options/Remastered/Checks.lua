@@ -221,11 +221,11 @@ end
 local function build()
     p=U.panel(1116,680)
     B.panel=p
-    F.art.heading(p,402,T("Client checks"),25)
+    F.art.heading(p,402,T("Client checks"),"masthead")
     p.compat=U.button(p,420,16,184,44,T("Compatibility"),function() W.open(W.hub,F.compatibility) end)
-    p.build=U.label(p,614,16,295,44,"",16,muted,"RIGHT")
+    p.build=U.label(p,614,16,295,44,"","copy",muted,"RIGHT")
     p.back=U.button(p,930,16,162,44,T("Back"),function() W.open(W.hub,F.trialView) end)
-    p.status=U.label(p,24,81,638,44,"",16)
+    p.status=U.label(p,24,81,638,44,"","copy")
     p.pending=U.button(p,674,81,203,44,T("Next untested"),function()
         for step=1,#trials do
             local i=(B.index+step-1)%#trials+1
@@ -239,23 +239,23 @@ local function build()
     p.rows,p.states={},{}
     for i=1,6 do
         local b=U.button(p,24,142+(i-1)*54,448,48,"",function(self) B.index=self.index draw() end)
-        b.label=U.label(b,14,0,293,48,"",16)
-        b.result=U.label(b,308,0,125,48,"",15,muted,"RIGHT")
+        b.label=U.label(b,14,0,293,48,"","copy")
+        b.result=U.label(b,308,0,125,48,"","lead",muted,"RIGHT")
         p.rows[i]=b
     end
     p.card=U.rect(p,493,142,599,318,{.014,.026,.046})
-    p.title=U.label(p,515,154,551,45,"",22)
-    p.command=U.label(p,515,200,551,39,"",17,{1,.83,.52})
-    p.detail=U.label(p,515,235,550,108,"",17)
-    U.label(p,515,342,541,46,T("Record your observation"),15,muted)
+    p.title=U.label(p,515,154,551,45,"","feature")
+    p.command=U.label(p,515,200,551,39,"","entry",{1,.83,.52})
+    p.detail=U.label(p,515,235,550,108,"","entry")
+    U.label(p,515,342,541,46,T("Record your observation"),"lead",muted)
     for i,k in ipairs(states) do
         local index=i
         p.states[i]=U.button(p,514+(i-1)*141,392,133,48,T(k),function() marks[B.index]=index draw() end)
     end
     p.prev=U.button(p,24,477,142,44,T("Previous"),function() B.index=math.max(1,B.index-6) draw() end)
-    p.page=U.label(p,170,477,158,44,"",15,nil,"CENTER")
+    p.page=U.label(p,170,477,158,44,"","lead",nil,"CENTER")
     p.next=U.button(p,330,477,142,44,T("Next"),function() B.index=math.min(#trials,B.index+6) draw() end)
-    U.label(p,497,468,594,65,T("Copy your results before logout or reload."),15,muted)
+    U.label(p,497,468,594,65,T("Copy your results before logout or reload."),"lead",muted)
     U.rect(p,24,552,826,51,{.01,.02,.04})
     p.copy=U.box(p,37,552,799,51,"EditBox")
     p.copy:SetFontObject(GameFontHighlight)
@@ -269,7 +269,7 @@ local function build()
         if C.locked(boundary) or W.active~=B or not p:IsVisible() then return end
         p.copy:SetText(line) p.copy:SetFocus() p.copy:HighlightText()
     end)
-    U.label(p,25,609,814,52,T("Each page has six marks. Press Ctrl+C to copy."),15,muted)
+    U.label(p,25,609,814,52,T("Each page has six marks. Press Ctrl+C to copy."),"lead",muted)
     p.session=U.button(p,864,610,228,45,T("Session review"),function() W.open(W.hub,F.preflight) end)
 end
 function B.open(hub,request)

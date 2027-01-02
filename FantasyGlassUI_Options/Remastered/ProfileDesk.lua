@@ -314,7 +314,7 @@ refresh=function()
 end
 local function build()
     p=U.panel(1136,688) B.panel=p
-    F.art.heading(p,210,T("Profiles"),26)
+    F.art.heading(p,210,T("Profiles"),"marquee")
     p.tabs={}
     for i,k in ipairs(tabs) do
         local mode=modes[i]
@@ -329,12 +329,12 @@ local function build()
     for i,title in ipairs({"Character","Recovery","Optional packs"}) do
         local x=(i-1)*366
         U.rect(o,x,0,356,416,{.014,.025,.05,.74})
-        U.label(o,x+18,4,322,57,T(title),21,amber)
+        U.label(o,x+18,4,322,57,T(title),"banner",amber)
         U.rect(o,x+18,63,320,1,{.24,.37,.51})
     end
     for i=1,14 do
         local x,y=math.floor((i-1)/5)*366+18,72+((i-1)%5)*67
-        p.info[i]={name=U.label(o,x,y,315,24,"",15,muted),value=U.label(o,x,y+23,315,33,"",18)}
+        p.info[i]={name=U.label(o,x,y,315,24,"","lead",muted),value=U.label(o,x,y+23,315,33,"","subhead")}
     end
     for i,item in ipairs({{"Upgrade review",F.handoff},{"Recovery points",F.recoveryView},{"Session review",F.preflight}}) do
         local view=item[2]
@@ -342,12 +342,12 @@ local function build()
     end
     p.editor=U.box(p,24,82,1088,510)
     local e=p.editor e.panel=p
-    p.sourceTitle=U.label(e,0,0,320,46,"",18,amber)
+    p.sourceTitle=U.label(e,0,0,320,46,"","subhead",amber)
     p.sources={}
     for i=1,6 do
         local b=U.button(e,0,53+(i-1)*65,318,60,"",function(self) choose(self.index) end)
-        b.name=U.label(b,15,3,286,29,"",17)
-        b.info=U.label(b,15,30,286,25,"",14,muted)
+        b.name=U.label(b,15,3,286,29,"","entry")
+        b.info=U.label(b,15,30,286,25,"","label",muted)
         p.sources[i]=b
     end
     p.nextSource=U.button(e,0,453,318,47,"",function()
@@ -357,20 +357,20 @@ local function build()
     p.clear=U.button(e,0,453,318,47,"",function() manage("clear") end)
     p.filter=U.button(e,347,0,244,45,"",function() B.group=B.group%#filters+1 B.page=1 draw() end)
     p.all=U.button(e,602,0,210,45,"",setGroup)
-    p.selected=U.label(e,821,0,262,45,"",17,amber,"RIGHT")
-    U.label(e,395,52,260,53,T("Setting"),16,muted)
-    U.label(e,664,52,196,53,T("Current draft"),16,muted)
-    U.label(e,869,52,212,53,T("Proposed"),16,amber)
+    p.selected=U.label(e,821,0,262,45,"","entry",amber,"RIGHT")
+    U.label(e,395,52,260,53,T("Setting"),"copy",muted)
+    U.label(e,664,52,196,53,T("Current draft"),"copy",muted)
+    U.label(e,869,52,212,53,T("Proposed"),"copy",amber)
     p.rows={}
     for i=1,6 do
         local b=U.button(e,347,104+(i-1)*56,741,51,"",selectRow)
-        b.sign=U.label(b,6,0,34,51,"",21,amber,"CENTER")
-        b.name=U.label(b,48,0,260,51,"",16)
-        b.before=U.label(b,317,0,192,51,"",16,muted)
-        b.after=U.label(b,522,0,208,51,"",16)
+        b.sign=U.label(b,6,0,34,51,"","banner",amber,"CENTER")
+        b.name=U.label(b,48,0,260,51,"","copy")
+        b.before=U.label(b,317,0,192,51,"","copy",muted)
+        b.after=U.label(b,522,0,208,51,"","copy")
         p.rows[i]=b
     end
-    p.message=U.label(e,385,157,660,163,"",18,muted,"CENTER")
+    p.message=U.label(e,385,157,660,163,"","subhead",muted,"CENTER")
     p.next=U.button(e,347,453,214,47,"",function() B.page=B.page%math.ceil(#B.filtered/6)+1 draw() end)
     p.review=U.button(e,828,453,260,47,T("Review changes"),stage)
     -- (17.0 in Fantasy Glass UI: role profiles) the Roles tab
@@ -391,11 +391,11 @@ local function build()
         local b=U.button(rb,(c-1)*366,60+(rowOf[c]-1)*54,356,48,"",function(self,mouse)
             if self.key then B.cycle(self.key,mouse=="RightButton" and -1 or 1) end
         end)
-        b.name=U.label(b,14,0,160,48,"",16)
-        b.value=U.label(b,176,0,166,48,"",16,amber,"RIGHT")
+        b.name=U.label(b,14,0,160,48,"","copy")
+        b.value=U.label(b,176,0,166,48,"","copy",amber,"RIGHT")
         p.roleRows[i]=b
     end
-    U.label(rb,0,336,356,30,T("Save current as"),16,amber)
+    U.label(rb,0,336,356,30,T("Save current as"),"copy",amber)
     U.rect(rb,0,370,356,46,{.012,.025,.044})
     p.saveName=U.box(rb,12,370,336,46,"EditBox")
     p.saveName:SetFontObject(GameFontHighlight) p.saveName:SetAutoFocus(false)
@@ -409,11 +409,11 @@ local function build()
     p.saveButton.helpText=T("Saves your applied settings (not the unapplied draft) as a profile you can link. Out of combat only.")
     p.deleteButton=U.button(rb,546,370,176,46,T("Delete"),function() B.remove() end)
     p.deleteButton.helpText=T("Deletes the saved profile named in the box. A link to it then changes nothing.")
-    p.saveStatus=U.label(rb,732,336,356,80,"",15,muted)
-    p.savedList=U.label(rb,0,420,800,30,"",14,muted)
-    p.roleNote=U.label(rb,0,450,800,56,"",15,muted)
+    p.saveStatus=U.label(rb,732,336,356,80,"","lead",muted)
+    p.savedList=U.label(rb,0,420,800,30,"","label",muted)
+    p.roleNote=U.label(rb,0,450,800,56,"","lead",muted)
     p.roleReview=U.button(rb,828,453,260,47,T("Review changes"),function() W.back("Review") end)
-    p.note=U.label(p,25,597,1085,72,"",16,muted)
+    p.note=U.label(p,25,597,1085,72,"","copy",muted)
 end
 function B.open(hub,mode)
     if not p then build() end
