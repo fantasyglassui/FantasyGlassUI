@@ -301,7 +301,7 @@ function Units.draw(f,model,unit)
 end
 
 local E=F.encounter
-local tokens={"player","target","party1","party2","party3","party4"}
+local tokens={"player","target"}   -- (17.0 in Fantasy Glass UI: clickable party and raid frames) party rows: the header's buttons
 local function update(unit,identity,override)
     local f=override or Units.cards[unit]
     if not f then return end
@@ -326,11 +326,74 @@ local function update(unit,identity,override)
     Units.draw(f,model,unit)
     if f.groupKind and newIdentity and (not f.alertData or f.petRow) then F.group.refresh(f,unit,true) end
 end
+-- (17.0 in Fantasy Glass UI: clickable party and raid frames) The party rows are the cards in the party header's secure
+-- buttons (Gameplay/Clicks.lua). Units.party[token] and Units.cards[token] (party1-4) are the card whose button has
+-- that unit now, kept by the button's "unit" (the game's header sets it, in a fight too); the player's own row is
+-- Units.party.player. The header stands where the plan puts the rows (plan.partyX/Y, with Move's partyDX/DY) and
+-- sorts as partyOrder does (Role: the game's ASSIGNEDROLE grouping); its buttons are plan.span x plan.row, 8 apart.
+local P={}
+Units.partyHeader=P
+if F.clicks then F.clicks.party=P end
+local function partyCards(fn) if P.header then F.clicks.each(P.header,function(b) if b.card17 then fn(b.card17,b) end end) end end
+Units.partyCards=partyCards
+local function remember()
+    local order={}
+    partyCards(function(card,b)
+        local u=card.unit17
+        if u and b:IsShown() then order[#order+1]=u end
+    end)
+    Units.partyOrder=order
+end
+function P.assign(b,unit)
+    local card=b.card17
+    if not card then return end
+    local old=card.unit17
+    if old and old~=unit then
+        if Units.party[old]==card then Units.party[old]=nil end
+        if old~="player" and Units.cards[old]==card then Units.cards[old]=nil end
+    end
+    card.unit17=unit
+    if P.dress and card.dressed~=P.dress then P.dress(card) end   -- (a card made since the last arrange, in a fight too)
+    if unit then
+        Units.party[unit]=card
+        if unit~="player" then Units.cards[unit]=card end
+    end
+    remember()
+    card.wasMissing=true
+    if not unit or not card.eligible then card:Hide() return end
+    P.update(unit,true,card)
+end
+function P.card(b)
+    local f=Units.card(b)
+    f:EnableMouse(false)
+    L.place(f,b,0,0)
+    f.eligible=P.eligible==true
+    f:Hide()
+    return f
+end
+-- The header's wish: where, how big, in which order, and whether the game shows it (in a party) or not at all. With
+-- party rows on it stays armed while solo or in a raid too (laid out as for a party of four): the game's driver shows
+-- it the moment a party forms, in a fight as well, where the add-on could not.
+function P.sync(plan,v,shown)
+    F.clicks.apply()                               -- (the bindings, from the settings: out of combat, or after it)
+    if not P.header then
+        if not shown then return end
+        P.header=F.clicks.header("FantasyGlassUI17Party",{size=5,card=P.card,assign=P.assign})
+        if not P.header then return end
+    end
+    if not shown or not plan then F.clicks.config(P.header,nil) return end
+    F.clicks.config(P.header,{show=F.clicks.PARTY,point="TOP",x=plan.x+plan.partyX+plan.span/2,y=plan.y+plan.partyY,attrs={
+        showParty=true,showRaid=false,showSolo=false,showPlayer=v.partySelf==true,point="TOP",xOffset=0,yOffset=-8,
+        groupBy=v.partyOrder=="Role" and "ASSIGNEDROLE" or false,groupingOrder=v.partyOrder=="Role" and "TANK,HEALER,DAMAGER,NONE" or false,
+        fguiW=plan.span,fguiH=plan.row}})
+end
+-- (end clickable party and raid frames)
+P.update=update
 local function arrange()
     Units.switching=nil
     R.cancel(R.owners.Units)
     Units.partyOrder={}
-    for _,card in pairs(Units.party) do card.eligible=false card:Hide() end
+    partyCards(function(card) card.eligible=false card:Hide() end)   -- (17.0 in Fantasy Glass UI: clickable party and raid frames)
     local v=F.current
     local n=v.party and C.get(IsInRaid)~=true and C.get(IsInGroup)~=false and 4 or 0
     local opponents=v.links=="Opponents" and E.opponents() or nil
@@ -342,47 +405,41 @@ local function arrange()
     Units.warning=reason or plan and (plan.adjustment or plan.reflow and F.T("Monitor reflowed to fit the available height."))
     Units.root:Hide()
     E.stop()
-    if not plan then return end
+    if not plan then P.sync(nil,v,false) return end   -- (clickable party and raid frames: the header too, out of combat)
     L.place(Units.root,UIParent,plan.x,plan.y)
     Units.root:SetSize(plan.w,plan.h)
-    local order={}
-    if n>0 then
-        if v.partySelf then order[#order+1]="player" end
-        for i=1,4 do order[#order+1]="party"..i end
-    end
-    Units.partyOrder=F.group.order(order,v.partyOrder)
-    local positions={}
     local style=F.style.forView(v)
-    for i,u in ipairs(order) do positions[u]=i end
     for i,u in ipairs(tokens) do
         local f=Units.cards[u]
-        f.eligible=i<=2 or n>0
-        if i<=2 then
-            L.place(f,Units.root,i==1 and plan.px or plan.tx,i==1 and plan.py or plan.ty)
-            Units.format(f,v,plan.span,plan.height,i==2,nil,nil,nil,style)
-        elseif f.eligible then
-            L.place(f,Units.root,plan.partyX,plan.partyY+(positions[u]-1)*(plan.row+8))
-            Units.format(f,v,plan.span,plan.baseRow,false,true,true,"Party",style)
-        end
+        f.eligible=true
+        L.place(f,Units.root,i==1 and plan.px or plan.tx,i==1 and plan.py or plan.ty)
+        Units.format(f,v,plan.span,plan.height,i==2,nil,nil,nil,style)
         update(u,true)
     end
-    if positions.player then
-        local self=Units.party.player or Units.card(Units.root)
-        Units.party.player=self
-        self.eligible=true
-        L.place(self,Units.root,plan.partyX,plan.partyY+(positions.player-1)*(plan.row+8))
-        Units.format(self,v,plan.span,plan.baseRow,false,true,true,"Party",style)
-        update("player",true,self)
+    -- (17.0 in Fantasy Glass UI: clickable party and raid frames) the rows: the header's buttons, each card its button's unit
+    P.sync(n>0 and plan or v.party and L.plan(v,UIParent:GetWidth(),UIParent:GetHeight(),4,opponents) or nil,v,v.party==true)
+    local dress
+    dress=function(card)
+        Units.format(card,v,plan.span,plan.baseRow,false,true,true,"Party",style)
+        card.dressed=dress
     end
+    P.dress,P.eligible=dress,n>0
+    partyCards(function(card,b)
+        card.eligible=n>0
+        dress(card)
+        local u=card.unit17
+        if n>0 and u and b:IsShown() then update(u,true,card) else card:Hide() end
+    end)
+    remember()
     Units.root:Show()
     E.arrange(plan)
     if n>0 and (v.groupDetail or v.partyPets or v.alertMode~="Off") then
-        for _,u in ipairs(order) do F.group.refresh(Units.party[u],u) end
+        for _,u in ipairs(Units.partyOrder) do F.group.refresh(Units.party[u],u) end
     end
 end
 -- Only the six known card tokens get a reusable deferred reader.
 local readers={}
-for _,key in ipairs(tokens) do
+for _,key in ipairs({"player","target","party1","party2","party3","party4"}) do
     local unit=key
     readers[unit]=function() update(unit) end
 end
@@ -397,10 +454,7 @@ local function start(o)
     if not Units.root then
         Units.root=U.box(UIParent,nil,nil,1,1)
         Units.root:EnableMouse(false)
-        for i,unit in ipairs(tokens) do
-            Units.cards[unit]=Units.card(Units.root)
-            if i>2 then Units.party[unit]=Units.cards[unit] end
-        end
+        for _,unit in ipairs(tokens) do Units.cards[unit]=Units.card(Units.root) end
     end
     for _,ev in ipairs({"@settings","PLAYER_ENTERING_WORLD","UI_SCALE_CHANGED","DISPLAY_SIZE_CHANGED","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED"}) do
         R.on(o,ev,arrange)
@@ -436,6 +490,7 @@ local function start(o)
         Units.switching=true
         R.cancel(o)
         Units.root:Hide()
+        partyCards(function(card) card:Hide() end)   -- (17.0 in Fantasy Glass UI: clickable party and raid frames) in their buttons
         E.stop()
         if not R.schedule(o,"control",1,arrange) then arrange() end
     end)
@@ -494,4 +549,7 @@ R.register("Units",{world=true,wanted=function() return F.current.hud end,start=
     Units.switching=nil
     Units.partyOrder={}
     if Units.root then Units.root:Hide() end
+    -- (17.0 in Fantasy Glass UI: clickable party and raid frames) the rows and their header (out of combat; in one, after it)
+    partyCards(function(card) card.eligible=false card:Hide() end)
+    if P.header then F.clicks.config(P.header,nil) end
 end})

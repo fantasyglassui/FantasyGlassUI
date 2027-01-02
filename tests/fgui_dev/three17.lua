@@ -58,7 +58,7 @@ test('FantasyGlassUI.toc: every saved variable kept, 16.x files first, then 17.0
     assert(files[#files]=='Remastered\\Bootstrap\\Launch.lua','and ends with Launch.lua')
     local count=0 for i=first17,#files do count=count+1 end
     for _,f in ipairs(files) do if f=='Remastered\\Gameplay\\GroupCooldowns.lua' then count=count-1 end end   -- (17.0 in Fantasy Glass UI: group cooldowns) one new file, counted apart
-    assert(count==55,'all 55 of 17.0\'s core files: '..count)
+    assert(count==56,'all 56 of 17.0\'s core files (Gameplay/Clicks.lua: clickable frames): '..count)
     -- 16.x's own glue comes before 17.0, as when 17.0 was a folder that loaded after the core
     local at={} for i,f in ipairs(files) do at[f]=i end
     assert(at['Remaster17.lua'] and at['Look17.lua'] and at['Remaster17.lua']<first17)
@@ -74,7 +74,7 @@ test('FantasyGlassUI_Options.toc: the 16.x options, then the whole studio, still
         assert(read('FantasyGlassUI_Options/'..f:gsub('\\','/')),f..' is there')
     end
     assert(last16<first17 and files[first17]=='Remastered\\Menu.lua' and files[#files]=='Remastered\\Hub.lua')
-    assert(#files-first17+1==106,'all 106 studio files')   -- (17.0 in Fantasy Glass UI: test mode) TestMode.lua is the 106th
+    assert(#files-first17+1==107,'all 107 studio files')   -- (17.0 in Fantasy Glass UI) TestMode.lua and ClickCasting.lua
 end)
 
 test('FantasyGlassUI_Locales.toc: the 16.x words, then 17.0\'s, still on demand',function()

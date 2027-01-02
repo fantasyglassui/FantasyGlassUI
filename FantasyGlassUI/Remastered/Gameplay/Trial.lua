@@ -66,7 +66,7 @@ local function fullRoster()
     if not (F.current.raid and R.owners.Raid.state=="Active" and not g.pending
         and g.count==40 and C.get(IsInRaid)==true and C.number(GetNumGroupMembers)==40
         and g.root:IsVisible()) then return false end
-    for i=1,40 do if not g.cells[i]:IsVisible() then return false end end
+    for i=1,40 do if not (g.cells[i] and g.cells[i]:IsVisible()) then return false end end   -- (17.0: clickable frames) a slot may wait
     return true
 end
 -- These subscriptions belong to Core, so they can be checked even after

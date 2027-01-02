@@ -2433,6 +2433,40 @@ local iconsTerms={
     {"The 17.0 frames are off. Type /fgui hud on first.","Die 17.0-Fenster sind aus. Gib zuerst /fgui hud on ein.","Les cadres 17.0 sont désactivés. Tapez d’abord /fgui hud on.","Los marcos de 17.0 están apagados. Escribe primero /fgui hud on.","I riquadri 17.0 sono spenti. Scrivi prima /fgui hud on.","Os quadros da 17.0 estão desligados. Digite primeiro /fgui hud on.","Рамки 17.0 выключены. Сначала введите /fgui hud on.","17.0 프레임이 꺼져 있습니다. 먼저 /fgui hud on을 입력하세요.","17.0 框体已关闭。请先输入 /fgui hud on。"},
 }
 -- (end icon tooltips, designer cues and test mode)
+-- (17.0 in Fantasy Glass UI: click-casting) clickable party and raid frames and the click-casting page
+-- (Configuration/Settings.lua clickCast, clickSpec1-4; FantasyGlassUI_Options/Remastered/ClickCasting.lua); same columns as beta4Terms
+local clickTerms={
+    {"Click-casting","Klickzauber","Sorts au clic","Lanzar con clic","Lancio al clic","Lançar com clique","Заклинания по щелчку","클릭 시전","点击施法"},
+    {"Click bindings, spec 1","Klickbelegung, Spezialisierung 1","Clics, spécialisation 1","Clics, especialización 1","Clic, specializzazione 1","Cliques, especialização 1","Щелчки, специализация 1","클릭 지정, 전문화 1","点击绑定，专精 1"},
+    {"Click bindings, spec 2","Klickbelegung, Spezialisierung 2","Clics, spécialisation 2","Clics, especialización 2","Clic, specializzazione 2","Cliques, especialização 2","Щелчки, специализация 2","클릭 지정, 전문화 2","点击绑定，专精 2"},
+    {"Click bindings, spec 3","Klickbelegung, Spezialisierung 3","Clics, spécialisation 3","Clics, especialización 3","Clic, specializzazione 3","Cliques, especialização 3","Щелчки, специализация 3","클릭 지정, 전문화 3","点击绑定，专精 3"},
+    {"Click bindings, spec 4","Klickbelegung, Spezialisierung 4","Clics, spécialisation 4","Clics, especialización 4","Clic, specializzazione 4","Cliques, especialização 4","Щелчки, специализация 4","클릭 지정, 전문화 4","点击绑定，专精 4"},
+    {"Menu","Menü","Menu","Menú","Menu","Menu","Меню","메뉴","菜单"},
+    {"Macro","Makro","Macro","Macro","Macro","Macro","Макрос","매크로","宏"},
+    {"That binding cannot be saved.","Diese Belegung kann nicht gespeichert werden.","Cette association ne peut pas être enregistrée.","No se puede guardar esa asignación.","Questa assegnazione non può essere salvata.","Essa atribuição não pode ser salva.","Это назначение нельзя сохранить.","이 지정은 저장할 수 없습니다.","无法保存该绑定。"},
+    {"Left button","Linke Taste","Bouton gauche","Botón izquierdo","Tasto sinistro","Botão esquerdo","Левая кнопка","왼쪽 버튼","左键"},
+    {"Right button","Rechte Taste","Bouton droit","Botón derecho","Tasto destro","Botão direito","Правая кнопка","오른쪽 버튼","右键"},
+    {"Middle button","Mittlere Taste","Bouton du milieu","Botón central","Tasto centrale","Botão do meio","Средняя кнопка","가운데 버튼","中键"},
+    {"Button 4","Taste 4","Bouton 4","Botón 4","Tasto 4","Botão 4","Кнопка 4","버튼 4","按键 4"},
+    {"Button 5","Taste 5","Bouton 5","Botón 5","Tasto 5","Botão 5","Кнопка 5","버튼 5","按键 5"},
+    {"No modifier","Ohne Zusatztaste","Sans modificateur","Sin modificador","Nessun modificatore","Sem modificador","Без модификатора","보조 키 없음","无修饰键"},
+    {"Shift","Umschalt","Maj","Mayús","Maiusc","Shift","Shift","Shift","Shift"},
+    {"Ctrl","Strg","Ctrl","Ctrl","Ctrl","Ctrl","Ctrl","Ctrl","Ctrl"},
+    {"Alt","Alt","Alt","Alt","Alt","Alt","Alt","Alt","Alt"},
+    {"%d bindings brought over from 16.x.","%d Belegungen aus 16.x übernommen.","%d associations reprises de 16.x.","%d asignaciones traídas de 16.x.","%d assegnazioni riprese da 16.x.","%d atribuições trazidas da 16.x.","Перенесено назначений из 16.x: %d.","16.x에서 %d개 지정을 가져왔습니다.","已从 16.x 带入 %d 个绑定。"},
+    {"Nothing to bring over from 16.x.","Aus 16.x gibt es nichts zu übernehmen.","Rien à reprendre de 16.x.","No hay nada que traer de 16.x.","Niente da riprendere da 16.x.","Nada a trazer da 16.x.","Из 16.x переносить нечего.","16.x에서 가져올 것이 없습니다.","16.x 中没有可带入的内容。"},
+    {"Spec %d","Spezialisierung %d","Spécialisation %d","Especialización %d","Specializzazione %d","Especialização %d","Специализация %d","전문화 %d","专精 %d"},
+    {"current","aktuell","actuelle","actual","attuale","atual","текущая","현재","当前"},
+    {"Not set","Nicht belegt","Non défini","Sin asignar","Non impostato","Não definido","Не назначено","지정 안 됨","未设置"},
+    {"Spell book","Zauberbuch","Grimoire","Libro de hechizos","Libro degli incantesimi","Grimório","Книга заклинаний","마법책","法术书"},
+    {"Bring over 16.x bindings","16.x-Belegungen übernehmen","Reprendre les associations de 16.x","Traer las asignaciones de 16.x","Riprendi le assegnazioni di 16.x","Trazer atribuições da 16.x","Перенести назначения из 16.x","16.x 지정 가져오기","带入 16.x 绑定"},
+    {"No helpful spells in your spell book to list.","Dein Zauberbuch hat keine hilfreichen Zauber zum Auflisten.","Votre grimoire n’a aucun sort bénéfique à lister.","Tu libro de hechizos no tiene hechizos de ayuda que mostrar.","Il tuo libro degli incantesimi non ha incantesimi benefici da elencare.","Seu grimório não tem feitiços de ajuda para listar.","В вашей книге заклинаний нет полезных заклинаний для списка.","마법책에 표시할 이로운 주문이 없습니다.","你的法术书中没有可列出的增益法术。"},
+    {"A plain left click no longer targets. A modifier is usually the better choice.","Ein einfacher Linksklick wählt dann kein Ziel mehr. Eine Zusatztaste ist meist besser.","Un simple clic gauche ne cible plus. Un modificateur est souvent un meilleur choix.","Un clic izquierdo simple ya no selecciona objetivo. Un modificador suele ser mejor opción.","Un semplice clic sinistro non seleziona più il bersaglio. Di solito è meglio un modificatore.","Um clique esquerdo simples não seleciona mais o alvo. Um modificador costuma ser a melhor escolha.","Обычный левый щелчок больше не выбирает цель. Обычно лучше выбрать модификатор.","일반 왼쪽 클릭으로 더 이상 대상을 지정하지 않습니다. 보통 보조 키가 더 좋습니다.","普通左键点击将不再选中目标。通常使用修饰键更好。"},
+    {"A plain right click no longer opens the menu. A modifier is usually the better choice.","Ein einfacher Rechtsklick öffnet dann kein Menü mehr. Eine Zusatztaste ist meist besser.","Un simple clic droit n’ouvre plus le menu. Un modificateur est souvent un meilleur choix.","Un clic derecho simple ya no abre el menú. Un modificador suele ser mejor opción.","Un semplice clic destro non apre più il menu. Di solito è meglio un modificatore.","Um clique direito simples não abre mais o menu. Um modificador costuma ser a melhor escolha.","Обычный правый щелчок больше не открывает меню. Обычно лучше выбрать модификатор.","일반 오른쪽 클릭으로 더 이상 메뉴가 열리지 않습니다. 보통 보조 키가 더 좋습니다.","普通右键点击将不再打开菜单。通常使用修饰键更好。"},
+    {"Click-casting is off: clicks target and open the menu. Turn it on to use these.","Klickzauber ist aus: Klicks wählen ein Ziel und öffnen das Menü. Schalte ihn ein, um diese zu nutzen.","Les sorts au clic sont désactivés : les clics ciblent et ouvrent le menu. Activez-les pour utiliser ceci.","Lanzar con clic está desactivado: los clics seleccionan objetivo y abren el menú. Actívalo para usar esto.","Il lancio al clic è disattivato: i clic selezionano il bersaglio e aprono il menu. Attivalo per usarli.","Lançar com clique está desligado: cliques selecionam o alvo e abrem o menu. Ligue para usar estes.","Заклинания по щелчку выключены: щелчки выбирают цель и открывают меню. Включите, чтобы использовать это.","클릭 시전이 꺼져 있습니다: 클릭은 대상 지정과 메뉴 열기만 합니다. 사용하려면 켜세요.","点击施法已关闭：点击只会选中目标和打开菜单。开启后即可使用。"},
+    {"Changes apply out of combat. Each spec keeps its own bindings.","Änderungen gelten außerhalb des Kampfes. Jede Spezialisierung behält ihre eigene Belegung.","Les changements s’appliquent hors combat. Chaque spécialisation garde ses propres associations.","Los cambios se aplican fuera de combate. Cada especialización guarda sus propias asignaciones.","Le modifiche si applicano fuori dal combattimento. Ogni specializzazione ha le sue assegnazioni.","As mudanças valem fora de combate. Cada especialização guarda suas próprias atribuições.","Изменения вступают в силу вне боя. У каждой специализации свои назначения.","변경 사항은 전투 밖에서 적용됩니다. 전문화마다 지정이 따로 저장됩니다.","更改在非战斗中生效。每个专精保留各自的绑定。"},
+}
+-- (end click-casting)
 local locales={}
 for code,list in pairs(words) do
     local t={}
@@ -2492,6 +2526,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(statusTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: member status)
     for _,row in ipairs(brezTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: group cooldowns)
     for _,row in ipairs(iconsTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: icon tooltips, designer cues and test mode)
+    for _,row in ipairs(clickTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: click-casting)
     locales[code]=t
 end
 -- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).

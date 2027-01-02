@@ -2,7 +2,7 @@ local F=_G.FantasyGlassUI17   -- (17.0: three core folders) its own table, not t
 if not F then return end
 local R,U,C,L=F.runtime,F.units,F.client,F.layout
 local G=F.group
-local grid={cells={},tokens={},headers={},readers={},formatEpoch=0}
+local grid={cells={},tokens={},headers={},readers={},formatEpoch=0,all={}}
 F.raid=grid
 -- (17.0 in Fantasy Glass UI: colour vision) a meaning colour for colorVision (Style.lua); the call site's own colour without it
 local function meaning(kind,key,v,typical) local m=F.style and F.style.meaning if m then return m(kind,key,v,typical) end return typical end
@@ -80,6 +80,114 @@ local function refresh(index,checkAura,reuseBars)
         G.refresh(card,token,true)
     end
 end
+-- (17.0 in Fantasy Glass UI: clickable party and raid frames) The cells are the cards in the raid headers' secure buttons
+-- (Gameplay/Clicks.lua): one header for Roster, Role and Group (rows of rect.columns, as 17.0 lays them out; Role and
+-- Group the game's own ASSIGNEDROLE and GROUP grouping), or one per subgroup for Bands. grid.cells[i] is the card whose
+-- button has raid<i> now (the game's header sets it, in a fight too); grid.all every card. A header stands where the
+-- roster's dock puts it (with Move's raidDX/DY); its buttons are rect.width x rect.height, 6 apart (bands 10).
+local H={bands={}}
+grid.raidHeaders=H
+if F.clicks then F.clicks.raid=H end
+for i=1,40 do
+    local token,index="raid"..i,i
+    grid.tokens[token]=i
+    grid.readers[token]=function()
+        local card=grid.cells[index]
+        if not card then return end
+        local identity=card.needsIdentity
+        card.needsIdentity=nil
+        refresh(index,identity,identity)
+    end
+end
+local function live(b) return F.clicks.active(b.header17) end
+function H.assign(b,unit)
+    local card=b.card17
+    if not card then return end
+    if not live(b) then unit=nil end
+    local old=card.raidToken
+    if old==unit and (not unit or grid.cells[grid.tokens[unit]]==card) then return end
+    if old then
+        local i=grid.tokens[old]
+        if i and grid.cells[i]==card then grid.cells[i]=nil end
+    end
+    retire(card)
+    card.raidToken=unit
+    local i=unit and grid.tokens[unit]
+    card.readHealth=i and grid.readers[unit] or nil
+    if not i then return end
+    local other=grid.cells[i]
+    if other and other~=card then other.raidToken=nil other.readHealth=nil retire(other) end
+    grid.cells[i]=card
+    if grid.view and card.formatEpoch~=grid.formatEpoch then
+        U.format(card,grid.view,grid.cellWidth,L.groupMetrics(grid.view),false,true,grid.view.raidCues,"Raid",F.style.forView(grid.view))
+        card.formatEpoch=grid.formatEpoch
+    end
+    card.portraitDirty=true
+    if not grid.pending and not H.syncing and i<=grid.count then refresh(i,true) end
+end
+function H.card(b)
+    local f=U.card(b)
+    f:EnableMouse(false)
+    L.place(f,b,0,0)
+    f.currentSample,f.nextSample={},{}
+    f:Hide()
+    grid.all[#grid.all+1]=f
+    return f
+end
+local function header(name)
+    return F.clicks.header(name,{size=name=="FantasyGlassUI17Raid" and 40 or 5,card=H.card,assign=H.assign})
+end
+-- Each header's wish (out of combat; in a fight the last one waits for its end), then every button's unit again.
+function H.sync(rect,v)
+    F.clicks.apply()                               -- (the bindings, from the settings: out of combat, or after it)
+    local bands=rect and v.raidOrder=="Bands" and rect.bands
+    if rect and not H.all then H.all=header("FantasyGlassUI17Raid") end
+    if bands and not H.bands[1] then for g=1,8 do H.bands[g]=header("FantasyGlassUI17RaidGroup"..g) end end
+    local common={showRaid=true,showParty=false,showSolo=false,showPlayer=true,sortMethod="INDEX",xOffset=6,yOffset=0,point="LEFT",
+        fguiW=rect and rect.width,fguiH=rect and rect.height}
+    local function wish(extra,x,y)
+        local a={}
+        for k,value in pairs(common) do a[k]=value end
+        for k,value in pairs(extra) do a[k]=value end
+        return {show=F.clicks.RAID,point="TOPLEFT",x=x,y=y,attrs=a}
+    end
+    if H.all then
+        if rect and not bands then
+            local mode=v.raidOrder
+            F.clicks.config(H.all,wish({groupFilter=false,unitsPerColumn=rect.columns,maxColumns=math.ceil(40/rect.columns),columnSpacing=6,
+                columnAnchorPoint="TOP",groupBy=mode=="Role" and "ASSIGNEDROLE" or mode=="Group" and "GROUP" or false,
+                groupingOrder=mode=="Role" and "TANK,HEALER,DAMAGER,NONE" or mode=="Group" and "1,2,3,4,5,6,7,8" or false},rect.x,rect.y))
+        else F.clicks.config(H.all,nil) end
+    end
+    local row={}
+    if bands then
+        for r,g in ipairs(bands) do row[g]=r end
+        local extra=#bands
+        for g=1,8 do if not row[g] then extra=extra+1 row[g]=extra end end   -- (a group made in a fight: under the others)
+    end
+    for g=1,8 do
+        local h=H.bands[g]
+        if h then
+            if bands then
+                F.clicks.config(h,wish({groupFilter=tostring(g),unitsPerColumn=false,maxColumns=false,columnSpacing=false,columnAnchorPoint=false,
+                    groupBy=false,groupingOrder=false},rect.x+rect.gutter,rect.y+(row[g]-1)*(rect.height+10)))
+            else F.clicks.config(h,nil) end
+        end
+    end
+    H.syncing=true                            -- (the caller draws every cell once after this)
+    H.each(function(b) if b.card17 then H.assign(b,b:GetAttribute("unit")) end end)
+    H.syncing=nil
+end
+-- Out of a raid the headers stay armed, laid out as for forty: the game's driver shows them the moment a raid forms,
+-- in a fight as well, where the add-on could not. The next arrange (the roster change) lays them out properly.
+function H.armed(v)
+    return L.roster(v,UIParent:GetWidth(),UIParent:GetHeight(),40,F.encounter.plan,nil)
+end
+function H.each(fn)
+    F.clicks.each(H.all,fn)
+    for g=1,8 do F.clicks.each(H.bands[g],fn) end
+end
+-- (end clickable party and raid frames)
 local function arrange()
     grid.pending=false
     grid.byUnit,grid.building,grid.summaries={},false,nil
@@ -89,18 +197,20 @@ local function arrange()
     root:Hide()
     grid.count,grid.warning,grid.bounds,grid.order=0,nil,nil,nil
     for _,label in ipairs(grid.headers) do label:Hide() end
-    for _,card in ipairs(grid.cells) do retire(card) end
+    for _,card in ipairs(grid.all) do retire(card) end   -- (17.0 in Fantasy Glass UI: clickable party and raid frames) every card
     local membership=C.get(IsInRaid)
     local t=F.trial and F.trial.run
     if membership~=true then
         if t and t.inside then t.full=false end
         if membership~=false then grid.warning=F.T("Roster size unavailable. Keep using game frames.") end
+        H.sync(H.armed(v),v)
         return
     end
     local count=C.number(GetNumGroupMembers)
     if t and t.inside and count~=40 then t.full=false end
     if not count or count<1 or count>40 or count~=math.floor(count) then
         grid.warning=F.T("Roster size unavailable. Keep using game frames.")
+        H.sync(H.armed(v),v)
         return
     end
     local sw,sh=UIParent:GetWidth(),UIParent:GetHeight()
@@ -113,6 +223,7 @@ local function arrange()
     if not rect then
         if t and t.inside then t.full=false end
         grid.warning=F.T("Raid companion would overlap. Game roster retained.")
+        H.sync(nil,v)
         return
     end
     grid.count=count
@@ -129,8 +240,8 @@ local function arrange()
     grid.screenW,grid.screenH,grid.encounter=sw,sh,F.encounter.plan
     grid.warning=rect.adjustment
     local width=rect.width
-    local order,positions=G.formation(count,v.raidOrder,groups,roles,rect)
-    grid.order=order
+    grid.order=G.formation(count,v.raidOrder,groups,roles,rect)
+    H.sync(rect,v)   -- (17.0 in Fantasy Glass UI: clickable party and raid frames) the headers place the cells
     local summaries={}
     grid.summaries=summaries
     grid.building=true
@@ -164,32 +275,22 @@ local function arrange()
     root:Show()
     local style=F.style.forView(v)
     local metric=L.groupMetrics(v)
-    for i=1,count do
-        local f=grid.cells[i]
-        if not f then
-            f=U.card(root)
-            grid.cells[i]=f
-            f.raidToken="raid"..i
-            f.currentSample,f.nextSample={},{}
-            grid.tokens[f.raidToken]=i
-            local index=i
-            -- Each token owns one pending sample. A later aura or vehicle
-            -- event upgrades that read and a health event cannot downgrade it.
-            f.readHealth=function()
-                local identity=f.needsIdentity
-                f.needsIdentity=nil
-                refresh(index,identity,identity)
-            end
-            grid.readers[f.raidToken]=f.readHealth
-        end
-        L.place(f,root,positions[i].x,positions[i].y)
+    -- (17.0 in Fantasy Glass UI: clickable party and raid frames) every card dressed; each cell with a unit drawn. Each
+    -- token owns one pending sample (grid.readers): a later aura or vehicle event upgrades that read and a health event
+    -- cannot downgrade it.
+    for _,f in ipairs(grid.all) do
         if f.formatEpoch~=grid.formatEpoch then
             U.format(f,v,width,metric,false,true,v.raidCues,"Raid",style)
             f.formatEpoch=grid.formatEpoch
         end
-        f.portraitDirty=true
-        f.needsIdentity,f.matched=nil,nil
-        refresh(i,true)
+    end
+    for i=1,count do
+        local f=grid.cells[i]
+        if f then
+            f.portraitDirty=true
+            f.needsIdentity,f.matched=nil,nil
+            refresh(i,true)
+        end
     end
     grid.building=false
     for _,g in ipairs(summaries) do
@@ -210,7 +311,7 @@ local function sameFormation()
         for i=1,grid.count do if grid.groups[i]~=G.subgroup(i) then return false end end
     elseif mode=="Role" then
         for i=1,grid.count do
-            if grid.roles[i]~=C.get(UnitGroupRolesAssigned,grid.cells[i].raidToken) then return false end
+            if grid.roles[i]~=C.get(UnitGroupRolesAssigned,"raid"..i) then return false end
         end
     end
     return true
@@ -222,9 +323,11 @@ local function resample(combatEdge)
     if not grid.root:IsShown() then grid.root:Show() end
     for i=1,grid.count do
         local card=grid.cells[i]
-        card.needsIdentity=nil
-        card.portraitDirty=true
-        refresh(i,true,combatEdge)
+        if card then                              -- (clickable party and raid frames: a slot may wait for its button)
+            card.needsIdentity=nil
+            card.portraitDirty=true
+            refresh(i,true,combatEdge)
+        end
     end
     grid.building=false
     for _,summary in ipairs(grid.summaries) do summary.paint() end
@@ -266,18 +369,19 @@ R.register("Raid",{world=true,wanted=function() return F.current.raid end,
         R.on(o,"PLAYER_ROLES_ASSIGNED",changed)
         local function requestIdentity(card,token)
             card.needsIdentity=true
+            local read=grid.readers[token]   -- (clickable party and raid frames: the token's reader)
             local job=o.jobs[token]
-            if job and job.rank==1 and job.callback==card.readHealth then
+            if job and job.rank==1 and job.callback==read then
                 R.replaced=R.replaced+1
                 o.merged=o.merged+1
-            elseif not R.schedule(o,token,1,card.readHealth) then card.readHealth() end
+            elseif not R.schedule(o,token,1,read) then read() end
         end
         for _,ev in ipairs({"UNIT_ENTERED_VEHICLE","UNIT_EXITED_VEHICLE"}) do
             R.on(o,ev,function(_,token)
                 if C.hidden(token) or grid.pending then return end
                 local index=grid.tokens[token]
-                if index and index<=grid.count then
-                    local card=grid.cells[index]
+                local card=index and index<=grid.count and grid.cells[index]
+                if card then
                     if card.painted then retire(card) updateGroup(index) end
                     requestIdentity(card,token)
                 end
@@ -287,7 +391,7 @@ R.register("Raid",{world=true,wanted=function() return F.current.raid end,
         for _,event in ipairs({"UNIT_HEALTH","UNIT_MAXHEALTH","UNIT_NAME_UPDATE","UNIT_CONNECTION","UNIT_FLAGS","UNIT_POWER_UPDATE","UNIT_MAXPOWER","UNIT_DISPLAYPOWER","UNIT_HEAL_PREDICTION","UNIT_ABSORB_AMOUNT_CHANGED","UNIT_AURA"}) do
             R.on(o,event,function(ev,token)
                 local i=grid.tokens[token]
-                if not grid.pending and i and i<=grid.count then
+                if not grid.pending and i and i<=grid.count and grid.cells[i] then
                     if ev=="UNIT_NAME_UPDATE" or ev=="UNIT_CONNECTION" then
                         R.cancel(o,token)
                         grid.cells[i].needsIdentity=nil
@@ -298,7 +402,7 @@ R.register("Raid",{world=true,wanted=function() return F.current.raid end,
                             if card.matched then card.matched=nil U.effectCue(card) end   -- (17.0 in Fantasy Glass UI: card polish)
                             requestIdentity(card,token)
                         end
-                    elseif not R.schedule(o,token,1,grid.cells[i].readHealth) then refresh(i) end
+                    elseif not R.schedule(o,token,1,grid.readers[token]) then refresh(i) end
                 end
             end,event~="UNIT_NAME_UPDATE" and event~="UNIT_CONNECTION" and event~="UNIT_AURA" and grid.readers or nil,grid.tokens)
         end
@@ -310,6 +414,7 @@ R.register("Raid",{world=true,wanted=function() return F.current.raid end,
         grid.pending=false grid.byUnit={}
         grid.groups,grid.roles,grid.view,grid.summaries,grid.encounter=nil,nil,nil,nil,nil
         if grid.root then grid.root:Hide() end
-        for _,card in ipairs(grid.cells) do retire(card) end
+        for _,card in ipairs(grid.all) do retire(card) end
         grid.count,grid.warning,grid.bounds,grid.order=0,nil,nil,nil
+        H.sync(nil,F.current)   -- (17.0 in Fantasy Glass UI: clickable party and raid frames) the headers down (after a fight)
     end})

@@ -32,7 +32,7 @@ local function coverage()
             if g.count==0 and not g.warning then raid="0/0"
             elseif g.count>0 and g.root:IsVisible() then
                 local n=0
-                for i=1,g.count do if g.cells[i]:IsVisible() then n=n+1 end end
+                for i=1,g.count do if g.cells[i] and g.cells[i]:IsVisible() then n=n+1 end end   -- (17.0: clickable frames)
                 raid=n.."/"..g.count
                 incomplete=n~=g.count
             end
