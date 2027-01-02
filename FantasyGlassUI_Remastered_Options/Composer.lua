@@ -69,13 +69,15 @@ local function preview(v,s)
     local group=A.section==3
     local unit=c.lead
     F.units.format(unit,v,410,96,false,false)
-    F.units.draw(unit,{name="Mira",class="MAGE",hp=.63,value=6300,maximum=10000,power=.42,
-        incoming=.22,shield=v.shields and .18 or nil})
+    F.preview.draw(unit,F.preview.self({name="Mira",class="MAGE",hp=.63,value=6300,maximum=10000,power=.42,   -- (previews show you)
+        incoming=.22,shield=v.shields and .18 or nil},v))
     F.units.format(c.other,v,410,group and 70 or 96,true,group,group)
-    F.units.draw(c.other,{name=group and "Tess" or "Warden",class="WARRIOR",
+    local other={name=group and "Tess" or "Warden",class="WARRIOR",
         hp=group and .41 or .09,value=group and 4100 or 900,maximum=10000,power=.67,
         role=group and "HEALER" or nil,threshold=v.low,
-        effect=group and v.debuff~="Off" and v.debuff or nil})
+        effect=group and v.debuff~="Off" and v.debuff or nil}
+    -- (previews show you) the group sample: your first member; the pair's: your target
+    F.preview.draw(c.other,group and F.preview.member(1,other,v) or F.preview.target(other,v))
     U.paint(c.cast,s.secondary)
     c.cast:SetWidth(v.cast and 274 or 1)
     c.spell:SetText(v.cast and "Rift Bolt     /     0.8 s" or T("Target cast").."   ·   "..T("Off"))
@@ -177,3 +179,5 @@ end
 function A.release()
     A.draft,A.history=nil,nil
 end
+-- (17.0 in Fantasy Glass UI: previews show you) a roster or target change while open redraws the preview
+F.preview.watch(function() if W.active==A and A.draft and p and p:IsShown() then render() end end)

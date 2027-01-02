@@ -59,8 +59,8 @@ draw=function()
     A.title(p.sampleName,19,s)
     U.paint(p.sampleLine,s.accent,s.clean and .84 or .44)
     F.units.format(p.card,v,430,102,false,false)
-    F.units.draw(p.card,{name="Mira",class="MAGE",hp=.74,value=7400,maximum=10000,power=.51,
-        incoming=.12,shield=v.shields and .18 or nil})
+    F.preview.draw(p.card,F.preview.self({name="Mira",class="MAGE",hp=.74,value=7400,maximum=10000,power=.51,   -- (previews show you)
+        incoming=.12,shield=v.shields and .18 or nil},v))
     for _,b in ipairs(p.options) do
         b.value:SetText(T(S.display(b.key,G.draft.values[b.key])))
         b:highlight(G.draft.values[b.key]~=W.hub.draft.values[b.key])
@@ -140,3 +140,5 @@ function G.open(hub)
     draw()
 end
 function G.release() G.draft,G.last=nil,nil end
+-- (17.0 in Fantasy Glass UI: previews show you) a roster or target change while open redraws the sample card
+F.preview.watch(function() if W.active==G and G.draft and p and p:IsShown() then draw() end end)

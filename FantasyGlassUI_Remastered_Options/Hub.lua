@@ -114,6 +114,19 @@ local function ink(label,colour)
     label:SetTextColor(unpack(colour))
 end
 local Z=F.finishUI
+-- (17.0 in Fantasy Glass UI: previews show you) the preview card: you, or your target when Target is chosen (a sample
+-- when there is none, or with previewSelf off); the amounts stay the sample's. Redrawn alone on a roster or target change.
+function Hub.sampleCard(v)
+    Hub.sampleView=v
+    F.units.format(p.sample,v,352,96,Hub.target==true,false)
+    local percent=Hub.target and 42 or 78
+    local m={name="Mira",hp=percent/100,value=percent*100,maximum=10000,power=.64,class="MAGE",incoming=.11}
+    F.preview.draw(p.sample,Hub.target and F.preview.target(m,v) or F.preview.self(m,v))
+end
+F.preview.isOpen=function() return Hub.draft~=nil or Hub.moving==true end
+F.preview.watch(function()
+    if p and p:IsShown() and Hub.sampleView and Hub.draft then Hub.sampleCard(Hub.sampleView) end
+end)
 local function showPreview(v,s)
     A.panel(p,s)
     local trim=Z.mix(s.title,{1,.91,.73},.32)
@@ -175,9 +188,7 @@ local function showPreview(v,s)
     W.move(p.previewSide,p,1104,decorated and 352 or 110)
     p.previewSide.caption:SetText(T(Hub.target and "Target" or "Player"))
     p.previewSide.helpText=T("Preview").."  /  "..T(Hub.target and "Player" or "Target")
-    F.units.format(p.sample,v,352,96,Hub.target==true,false)
-    local percent=Hub.target and 42 or 78
-    F.units.draw(p.sample,{name="Mira",hp=percent/100,value=percent*100,maximum=10000,power=.64,class="MAGE",incoming=.11})
+    Hub.sampleCard(v)
     local fit,err=F.layout.plan(v,UIParent:GetWidth(),UIParent:GetHeight(),v.party and 4 or 0)
     local size=fit and (fit.w.." × "..fit.h.."\n"..T(v.layout)) or err
     p.caption:SetText(decorated and T(v.quality).."  ·  "..T(v.motion).."  ·  "..v.font.."%" or T("Layout"))
@@ -852,6 +863,7 @@ local function build()
         if Hub.moving or F.rehearsal.active or F.desk.active or F.workspace.active then return end
         Hub.draft=nil
         Hub.query=nil
+        F.preview.finish()          -- (previews show you: the studio closed, nothing listens)
     end)
 end
 -- (17.0 in Fantasy Glass UI: one Move for everything) Move mode is F.moveMode (Move.lua): clear handles over every
@@ -917,6 +929,7 @@ function Hub.open(page,draft,query)
     go(page=="Rehearse" and "Studio" or page=="Tools" and "Home" or page)
     if F.client.locked(boundary) or not Hub.draft then Hub.pause() return end
     p:Show()
+    F.preview.begin()               -- (17.0 in Fantasy Glass UI: previews show you: follow the group and target while open)
     F.style.enter(p,F.current)
     if page=="Rehearse" then F.rehearsal.open(Hub) end
     if page=="Journey" then F.workspace.open(Hub,F.journey,query) end
@@ -1038,6 +1051,7 @@ function Hub.close()
     if Hub.moving then Hub.moving=false end
     F.moveMode.close(true)      -- (one Move for everything: every handle, sample, grid and the key frame)
     if p then p:Hide() end
+    F.preview.finish()
     Hub.target=nil
     Hub.draft,Hub.origin,Hub.query,Hub.link,Hub.picker=nil,nil,nil,nil,nil
     if p then p.pick:Hide() end

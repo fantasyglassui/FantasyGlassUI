@@ -89,8 +89,9 @@ local function buildBars()
         local scale=centre(a.scene,a,wide,pair+bar.h+22,308)
         for i,c in ipairs({a.left,a.right}) do
             F.units.format(c,v,span,height,i==2)
-            F.units.draw(c,{name=i==1 and "Mira" or "Warden",class=i==1 and "MAGE" or "WARRIOR",
-                hp=i==1 and .78 or .42,power=.62,maximum=100,value=i==1 and 78 or 42})
+            local m={name=i==1 and "Mira" or "Warden",class=i==1 and "MAGE" or "WARRIOR",
+                hp=i==1 and .78 or .42,power=.62,maximum=100,value=i==1 and 78 or 42}
+            F.preview.draw(c,i==1 and F.preview.self(m,v) or F.preview.target(m,v))   -- (previews show you)
             L.place(c,a.scene,i==1 and 0 or wide-span,y+(i==2 and stacked and height+10 or 0))
         end
         sampleSlots(a.scene,a.slots,v,s,bar,top and 0 or pair+22)
@@ -264,8 +265,9 @@ local function buildPosition()
             L.place(h,a.scene,player and plan.px or plan.tx,(player and plan.py or plan.ty)-minY+8)
             L.place(h.rule,h,0,-6)
             F.units.format(h.frame,v,w,plan.height,not player)
-            F.units.draw(h.frame,{name=player and "Player" or "Target",class=player and "MAGE" or "WARRIOR",
-                hp=player and .66 or .31,power=.54,maximum=100,value=player and 66 or 31})
+            local m={name=player and "Player" or "Target",class=player and "MAGE" or "WARRIOR",
+                hp=player and .66 or .31,power=.54,maximum=100,value=player and 66 or 31}
+            F.preview.draw(h.frame,player and F.preview.self(m,v) or F.preview.target(m,v))   -- (previews show you)
         end
         p.note:SetText(plan.adjustment and (plan.adjustment..". Showing the base pair. Reduce the offsets.")
             or plan.clamped and "HUD moved inside the safe area. Use Move to adjust the entire group."
@@ -415,3 +417,5 @@ function B.release()
     B.tab,B.draft,B.undo,B.drag=nil,nil,nil,nil
     disconnect()
 end
+-- (17.0 in Fantasy Glass UI: previews show you) a roster or target change while open redraws the previews
+F.preview.watch(function() if W.active==B and B.draft and p and p:IsShown() then draw() end end)

@@ -2340,6 +2340,25 @@ local smoothTerms={
     {"Damage trail","Schadensspur","Traînée de dégâts","Rastro de daño","Scia del danno","Rastro de dano","След урона","피해 잔상","伤害残影"},
 }
 -- (end smooth bars)
+-- (17.0 in Fantasy Glass UI: previews show you; same columns as beta4Terms)
+local previewTerms={
+    {"Show me in previews","Mich in Vorschauen zeigen","Me montrer dans les aperçus","Mostrarme en las vistas previas","Mostrami nelle anteprime","Mostrar-me nas prévias","Показывать меня в предпросмотре","미리보기에 내 캐릭터 표시","在预览中显示我"},
+    {"You and your target, as the game names them. Health and power are samples.",
+        "Du und dein Ziel, wie das Spiel sie nennt. Gesundheit und Energie sind Beispiele.",
+        "Vous et votre cible, tels que le jeu les nomme. La vie et la puissance sont des exemples.",
+        "Tú y tu objetivo, tal como los nombra el juego. La salud y el poder son de ejemplo.",
+        "Tu e il tuo bersaglio, come li chiama il gioco. Salute e potere sono di esempio.",
+        "Você e seu alvo, como o jogo os nomeia. Vida e poder são exemplos.",
+        "Вы и ваша цель под именами из игры. Здоровье и ресурс: примерные значения.",
+        "게임에 표시되는 이름 그대로의 나와 대상입니다. 생명력과 자원은 예시입니다.",
+        "你和你的目标，使用游戏中的名字。生命值和能量为示例。"},
+    {"Names from this fight. Health and power are samples.","Namen aus diesem Kampf. Gesundheit und Energie sind Beispiele.",
+        "Noms de ce combat. La vie et la puissance sont des exemples.","Nombres de este combate. La salud y el poder son de ejemplo.",
+        "Nomi da questo combattimento. Salute e potere sono di esempio.","Nomes desta luta. Vida e poder são exemplos.",
+        "Имена из этого боя. Здоровье и ресурс: примерные значения.","이 전투의 이름입니다. 생명력과 자원은 예시입니다.",
+        "来自本场战斗的名字。生命值和能量为示例。"},
+}
+-- (end previews show you)
 local locales={}
 for code,list in pairs(words) do
     local t={}
@@ -2394,6 +2413,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(colorTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: colour vision)
     for _,row in ipairs(idleTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: quiet when idle)
     for _,row in ipairs(smoothTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: smooth bars)
+    for _,row in ipairs(previewTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: previews show you)
     locales[code]=t
 end
 -- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).

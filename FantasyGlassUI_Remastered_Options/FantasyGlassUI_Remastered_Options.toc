@@ -10,6 +10,7 @@
 
 Menu.lua
 Workspace.lua
+Preview.lua
 Arrange.lua
 Setup.lua
 Access.lua

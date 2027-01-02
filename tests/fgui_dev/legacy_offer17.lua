@@ -66,6 +66,9 @@ local function Setup(offer, locked)
     F.art = setmetatable({}, { __index = function() return function() end end })
     F.finishUI = setmetatable({ edge = function() return {} end }, { __index = function() return function() end end })
     F.units = setmetatable({ card = function() return Widget() end }, { __index = function() return function() end end })
+    -- (previews show you) the studio's preview helpers (Preview.lua): samples as they are
+    F.preview = setmetatable({ self = function(m) return m end, target = function(m) return m end, member = function(_, m) return m end },
+        { __index = function() return function() end end })
     F.layout = { simulate = function() return { warnings = {} } end }
     F.library = { comfort = {} }
     F.client.locked = function() return locked and true or false end

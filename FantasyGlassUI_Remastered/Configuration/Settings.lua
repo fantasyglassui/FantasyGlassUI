@@ -319,6 +319,13 @@ field("barMotion","Bar motion","Smooth",{"Smooth","Instant"},"Studio")
 field("damageTrail","Damage trail",true,toggle,"Studio")
 S.fields.barMotion.optional,S.fields.damageTrail.optional=true,true
 -- (end smooth bars)
+-- (17.0 in Fantasy Glass UI: previews show you) The studio's previews show you, your group and your target in place of
+-- the sample people (FantasyGlassUI_Remastered_Options/Preview.lua); off: samples only, for players who stream or
+-- record. Polish only, nothing in the game changes, so on. Optional: saved data from before lacks it. Personal: share
+-- codes leave it out.
+field("previewSelf","Show me in previews",true,toggle,"Studio")
+S.fields.previewSelf.optional,S.fields.previewSelf.personal=true,true
+-- (end previews show you)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}
